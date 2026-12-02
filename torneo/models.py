@@ -1,7 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
-from django.conf import settings
+from django.contrib.auth.models import User
 
 # Create your models here.
 
@@ -110,7 +110,7 @@ class Inscripcion(models.Model):
     ]
 
     inscripcion_usuario = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
+        User,
         on_delete=models.RESTRICT,
         related_name = "inscripciones",
     )

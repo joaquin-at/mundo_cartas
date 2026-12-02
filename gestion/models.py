@@ -1,4 +1,4 @@
-from django.conf import settings
+from django.contrib.auth.models import User
 from django.db import models
 
 
@@ -12,7 +12,7 @@ class ComentarioSugerencia(models.Model):
     ]
 
     usuario = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
+        User,
         on_delete=models.PROTECT,
         related_name="comentarios_sugerencias",
     )
@@ -39,7 +39,7 @@ class ComentarioSugerencia(models.Model):
     respuesta = models.TextField(max_length=1000, blank=True, default="")
     fecha_respuesta = models.DateTimeField(null=True, blank=True)
     respondido_por = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
+        User,
         on_delete=models.SET_NULL,
         related_name="respuestas_comentarios",
         null=True,
