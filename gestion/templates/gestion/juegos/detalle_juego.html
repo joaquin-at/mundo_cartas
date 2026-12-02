@@ -1,4 +1,4 @@
-{% extends "gestion/base_juegos.html" %}
+{% extends "gestion/juegos/base_juegos.html" %}
 {% load static %}
 {% block titulo %}{{ juego.juego_nombre }}{% endblock %}
 {% block contenido %}
@@ -18,8 +18,7 @@
     <div class="games-events">
         {% for torneo in torneos %}
         <article class="panel panel-pad">
-            {% include "torneo/_imagen_juego.html" %}
-            <h3>{{ torneo.torneo_nombre }}</h3>
+            {% include "torneo/componentes/_imagen_juego.html" %}            <h3>{{ torneo.torneo_nombre }}</h3>
             <p>Fecha: {{ torneo.torneo_inicio|date:"d/m/Y H:i" }}</p>
             <p>Inscripción: ${{ torneo.torneo_precio|floatformat:0 }}</p>
             <p>Cupos disponibles: {{ torneo.cupos_disponibles }}</p>
