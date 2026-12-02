@@ -51,7 +51,7 @@ def listar_torneos(request):
 
     return render(
         request,
-        "torneo/listar.html",
+        "torneo/publico/listar.html",
         {"torneos": torneos}
     )
 
@@ -193,34 +193,27 @@ def admin_listar_torneos(request):
 
     return render(
         request,
-        "torneo/admin_listar.html",
+        "torneo/admin/torneos/admin_listar.html",
         {"torneos": torneos}
     )
 
 
-# CREAR TORNEO
+
 @administrador_requerido
 def admin_crear_torneo(request):
+    form = TorneoForm()
 
     if request.method == "POST":
         form = TorneoForm(request.POST)
 
         if form.is_valid():
             form.save()
-
-            messages.success(
-                request,
-                "Torneo creado correctamente."
-            )
-
+            messages.success(request, "Torneo creado correctamente.")
             return redirect("admin_listar_torneos")
-
-    else:
-        form = TorneoForm()
 
     return render(
         request,
-        "torneo/admin_torneo_formulario.html",
+        "torneo/admin/torneos/admin_torneo_formulario.html",
         {
             "form": form,
             "titulo": "Crear torneo",
@@ -234,11 +227,10 @@ def admin_crear_torneo(request):
 def admin_actualizar_torneo(request, pk):
     torneo = get_object_or_404(Torneo, pk=pk)
 
+    form = TorneoForm(instance=torneo)
+
     if request.method == "POST":
-        form = TorneoForm(
-            request.POST,
-            instance=torneo
-        )
+        form = TorneoForm(request.POST, instance=torneo)
 
         if form.is_valid():
             form.save()
@@ -249,12 +241,10 @@ def admin_actualizar_torneo(request, pk):
             )
 
             return redirect("admin_listar_torneos")
-    else:
-        form = TorneoForm(instance=torneo)
 
     return render(
         request,
-        "torneo/admin_torneo_formulario.html",
+        "torneo/admin/torneos/admin_torneo_formulario.html",
         {
             "form": form,
             "torneo": torneo,
@@ -262,6 +252,7 @@ def admin_actualizar_torneo(request, pk):
             "texto_boton": "Guardar cambios",
         }
     )
+
 
 
 # CANCELAR TORNEO
@@ -289,9 +280,10 @@ def admin_cancelar_torneo(request, pk):
 
     return render(
         request,
-        "torneo/admin_cancelar.html",
+        "torneo/admin/torneos/admin_cancelar.html",
         {"torneo": torneo}
     )
+
 
 
 # ELIMINAR TORNEO DEFINITIVAMENTE
@@ -306,33 +298,32 @@ def admin_eliminar_torneo(request, pk):
 
     estado_respuesta = 200
 
-    if request.method == "POST":
-        if form.is_valid():
-            try:
-                with transaction.atomic():
-                    torneo.delete()
+    if request.method == "POST" and form.is_valid():
+        try:
+            with transaction.atomic():
+                torneo.delete()
 
-            except (ProtectedError, RestrictedError):
-                form.add_error(
-                    None,
-                    "No se puede eliminar porque existen registros "
-                    "relacionados. Puedes cancelar el torneo para conservarlos."
-                )
-                estado_respuesta = 409
-
-            else:
-                messages.success(
-                    request,
-                    "Torneo eliminado definitivamente."
-                )
-                return redirect("admin_listar_torneos")
+        except (ProtectedError, RestrictedError):
+            form.add_error(
+                None,
+                "No se puede eliminar porque existen registros "
+                "relacionados. Puedes cancelar el torneo para conservarlos."
+            )
+            estado_respuesta = 409
 
         else:
-            estado_respuesta = 400
+            messages.success(
+                request,
+                "Torneo eliminado definitivamente."
+            )
+            return redirect("admin_listar_torneos")
+
+    elif request.method == "POST":
+        estado_respuesta = 400
 
     return render(
         request,
-        "torneo/admin_eliminar.html",
+        "torneo/admin/torneos/admin_eliminar.html",
         {
             "torneo": torneo,
             "form": form,
@@ -371,7 +362,7 @@ def admin_listar_juegos(request):
 
     return render(
         request,
-        "torneo/admin_juegos.html",
+        "torneo/admin/juegos/admin_juegos.html",
         {
             "juegos": juegos,
             "busqueda": busqueda,
@@ -402,7 +393,7 @@ def admin_crear_juego(request):
 
     return render(
         request,
-        "torneo/admin_juego_formulario.html",
+        "torneo/admin/juegos/admin_juego_formulario.html",
         {
             "form": form,
             "titulo": "Crear juego",
@@ -435,7 +426,7 @@ def admin_actualizar_juego(request, pk):
 
     return render(
         request,
-        "torneo/admin_juego_formulario.html",
+        "torneo/admin/juegos/admin_juego_formulario.html",
         {
             "form": form,
             "juego": juego,
@@ -465,7 +456,7 @@ def admin_desactivar_juego(request, pk):
 
     return render(
         request,
-        "torneo/admin_juego_desactivar.html",
+        "torneo/admin/juegos/admin_juego_desactivar.html",
         {"juego": juego}
     )
 
@@ -483,7 +474,7 @@ def admin_resultados_torneos(request):
         .order_by("liga_nombre")
     )
 
-    return render(request, "torneo/admin_resultados.html", {
+    return render(request, "torneo/admin/resultados/admin_resultados.html", {
         "torneos": torneos,
         "ligas": ligas,
     })
@@ -513,7 +504,7 @@ def admin_resultados_detalle(request, pk):
 
         if resultado is not None and resultado.participo:
             inscripcion.puntos_torneo = resultado.puntos_torneo_guardados
-    return render(request, "torneo/admin_resultados_detalle.html", {
+    return render(request, "torneo/admin/resultados/admin_resultados_detalle.html", {
         "torneo": torneo,
         "inscripciones": inscripciones,
     })
@@ -580,7 +571,7 @@ def admin_registrar_resultado(request, pk, inscripcion_id):
 
         return redirect("admin_resultados_detalle", pk=torneo.pk)
 
-    return render(request, "torneo/admin_resultado_form.html", {
+    return render(request, "torneo/admin/resultados/admin_resultado_form.html", {
         "torneo": torneo,
         "inscripcion": inscripcion,
         "form": form,
@@ -595,7 +586,7 @@ def admin_clasificacion_liga(request, pk):
 
     return render(
         request,
-        "torneo/admin_clasificacion_liga.html",
+        "torneo/admin/ligas/admin_clasificacion_liga.html",
         {
             "liga": liga,
             "clasificacion": clasificacion,
@@ -628,7 +619,7 @@ def admin_configurar_puntuacion(request):
 
     return render(
         request,
-        "torneo/admin_configurar_puntuacion.html",
+        "torneo/admin/puntuacion/admin_configurar_puntuacion.html",
         {
             "form": form,
             "regla": regla,
