@@ -79,28 +79,40 @@ class JuegoForm(forms.ModelForm):
             "juego_imagen": forms.ClearableFileInput(attrs={"accept": "image/png,image/jpeg,image/webp", "class": "admin-game-file"}),
         }
 
+
     def clean_juego_nombre(self):
         nombre = self.cleaned_data["juego_nombre"].strip()
+        nombre_normalizado = normalizar_nombre(nombre)
         juegos = Juego.objects.all()
+
         if self.instance.pk:
             juegos = juegos.exclude(pk=self.instance.pk)
-        nombre_normalizado = normalizar_nombre(nombre)
-        if any(
-            normalizar_nombre(existente) == nombre_normalizado
-            for existente in juegos.values_list("juego_nombre", flat=True)
-        ):
-            raise forms.ValidationError("Ya existe un juego con ese nombre.")
+
+        for juego in juegos:
+            if normalizar_nombre(juego.juego_nombre) == nombre_normalizado:
+                raise forms.ValidationError(
+                    "Ya existe un juego con ese nombre."
+                )
         return nombre
+
+
 
 
     def clean_juego_imagen(self):
         imagen = self.cleaned_data.get("juego_imagen")
         if isinstance(imagen, UploadedFile):
             if imagen.size > 5 * 1024 * 1024:
-                raise forms.ValidationError("La imagen no puede superar los 5 MB.")
-            if getattr(getattr(imagen, "image", None), "format", None) not in {"PNG", "JPEG", "WEBP"}:
-                raise forms.ValidationError("Selecciona una imagen PNG, JPG o WebP.")
+                raise forms.ValidationError(
+                    "La imagen no puede superar los 5 MB."
+                )
+            formato = imagen.image.format
+
+            if formato not in ["PNG", "JPEG", "WEBP"]:
+                raise forms.ValidationError(
+                    "Selecciona una imagen PNG, JPG o WebP."
+                )
         return imagen
+
 
 class ConfirmarEliminarTorneoForm(forms.Form):
     confirmar_eliminacion = forms.BooleanField(

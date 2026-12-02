@@ -31,7 +31,7 @@ from .forms import SolicitudDesactivacionForm
 def inicioView(request):
     juegos = Juego.objects.filter(juego_activo=True).order_by("juego_nombre")
     tarjetas = [_presentacion_juego(juego) for juego in juegos]
-    return render(request, "gestion/index.html", {"tarjetas_inicio": tarjetas})
+    return render(request, "gestion/inicio/index.html", {"tarjetas_inicio": tarjetas})
 
 @login_required
 def panel_administrador(request):
@@ -43,7 +43,7 @@ def panel_administrador(request):
     if not es_administrador:
         return redirect("inicio")
 
-    return render(request, "gestion/panel_administrador.html")
+    return render(request, "gestion/administracion/panel_administrador.html")
 
 @login_required
 @require_http_methods(["GET", "POST"])
@@ -105,7 +105,7 @@ def _mostrar_perfil(request, form_perfil=None, form_comentario=None, form_foto=N
         if fila["jugador_id"] == request.user.pk
     ]
 
-    return render(request, "gestion/mi_perfil.html", {
+    return render(request, "gestion/perfil/mi_perfil.html", {
         "form": form_perfil,
         "editar_perfil": form_perfil.is_bound or request.GET.get("editar") == "1",
         "torneos_inscritos": torneos_inscritos,
@@ -147,7 +147,7 @@ def clasificacion(request):
 
     return render(
         request,
-        "gestion/clasificacion.html",{"ranking": ranking,},
+        "gestion/clasificacion/clasificacion.html",{"ranking": ranking,},
     )
 
 
@@ -162,13 +162,13 @@ def listar_juegos(request):
         _presentacion_juego(juego) for juego in juegos
         if not filtro or filtro in _nombre_normalizado(juego.juego_nombre)
     ]
-    return render(request, "gestion/juegos.html", {"tarjetas": tarjetas, "busqueda": busqueda})
+    return render(request, "gestion/juegos/juegos.html", {"tarjetas": tarjetas, "busqueda": busqueda})
 
 
 def detalle_juego(request, pk):
     juego = get_object_or_404(Juego, pk=pk, juego_activo=True)
     torneos = juego.torneos.filter(torneo_estado="Publicado").select_related("torneo_juego").order_by("torneo_inicio")
-    return render(request, "gestion/detalle_juego.html", {
+    return render(request, "gestion/juegos/detalle_juego.html", {
         "tarjeta": _presentacion_juego(juego), "juego": juego, "torneos": torneos,
     })
 
@@ -189,7 +189,7 @@ def historial_torneos(request):
         .order_by("-inscripcion_torneo__torneo_inicio")
     )
 
-    return render(request, "gestion/historial_torneos.html", {
+    return render(request, "gestion/perfil/historial_torneos.html", {
         "historial": historial,
     })
 
@@ -289,7 +289,7 @@ def admin_comentarios_sugerencias(request):
     )
     filtros_accion = filtros.copy()
     filtros_accion["pagina"] = pagina.number
-    return render(request, "gestion/admin_comentarios.html", {
+    return render(request, "gestion/comentarios/admin_comentarios.html", {
         "comentarios": pagina, "archivo": archivo,
         "estado": filtros.get("estado", ""),
         "usuario": filtros.get("usuario", ""),
@@ -385,6 +385,6 @@ def admin_responder_comentario(request, pk):
             comentario.save(update_fields=["respuesta", "respondido_por", "fecha_respuesta", "revisado"])
         return _volver_comentarios(request)
     filtros = request.POST.get("filtros", "") if request.method == "POST" else request.GET.get("filtros", "")
-    return render(request, "gestion/admin_responder_comentario.html", {
+    return render(request, "gestion/comentarios/admin_responder_comentario.html", {
         "comentario": comentario, "form": form, "filtros_accion": filtros,
     })

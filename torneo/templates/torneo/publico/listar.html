@@ -40,8 +40,7 @@
         <section class="torneos-grid">
             {% for torneo in torneos %}
                 <article class="panel panel-pad torneo-card">
-            {% include "torneo/_imagen_juego.html" %}
-
+            {% include "torneo/componentes/_imagen_juego.html" %}
                     <span class="status-pill">
                         {{ torneo.torneo_estado }}
                     </span>

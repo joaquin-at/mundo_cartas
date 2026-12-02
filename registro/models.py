@@ -1,4 +1,4 @@
-from django.conf import settings
+from django.contrib.auth.models import User
 from django.db import models
 from django.core.validators import FileExtensionValidator
 from pathlib import Path
@@ -32,7 +32,7 @@ class Perfil(models.Model):
     )
 
     user = models.OneToOneField(
-        settings.AUTH_USER_MODEL,
+        User,
         on_delete=models.CASCADE,
         related_name="perfil",
     )
