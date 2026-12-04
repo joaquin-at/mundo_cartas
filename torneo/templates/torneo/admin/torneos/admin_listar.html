@@ -1,9 +1,7 @@
 {% extends "gestion/base_admin.html" %}
-
 {% block titulo_pagina %}
 Listar torneos
 {% endblock %}
-
 {% block contenido %}
 
 <section class="admin-page-heading">
@@ -25,16 +23,14 @@ Listar torneos
 </div>
 
 <section class="torneos-grid">
-
     {% for torneo in torneos %}
         <article class="panel panel-pad torneo-card">
-            {% include "torneo/componentes/_imagen_juego.html" %}       
+            {% include "torneo/componentes/_imagen_juego.html" %}
             <span class="status-pill">
                 {{ torneo.torneo_estado }}
             </span>
 
             <h2>{{ torneo.torneo_nombre }}</h2>
-
             <div class="torneo-datos">
                 <p>
                     <strong>Juego:</strong>
@@ -65,7 +61,7 @@ Listar torneos
 
             <div class="admin-acciones">
                 <a class="button button-primary"
-                   href="{% url 'admin_actualizar_torneo' torneo.pk %}">
+                href="{% url 'admin_actualizar_torneo' torneo.pk %}">
                     Actualizar
                 </a>
 
@@ -74,16 +70,13 @@ Listar torneos
                 {% endif %}
                 <a class="button button-danger" href="{% url 'admin_eliminar_torneo' torneo.pk %}">Eliminar definitivamente</a>
             </div>
-
         </article>
-
     {% empty %}
+
         <div class="panel panel-pad">
             <h2>No hay torneos registrados</h2>
             <p>Crea un torneo para comenzar.</p>
         </div>
     {% endfor %}
-
 </section>
-
 {% endblock %}

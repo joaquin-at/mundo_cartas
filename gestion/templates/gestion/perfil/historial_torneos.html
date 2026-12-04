@@ -5,11 +5,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
     <title>Mundo Cartas | Historial de torneos</title>
-
     {% include "gestion/componentes/fuentes.html" %}
-
     <link rel="stylesheet" href="{% static 'gestion/recursos/css/main.css' %}">
     <link rel="stylesheet" href="{% static 'gestion/recursos/css/perfil-jugador.css' %}?v=20261119-1">
     <link rel="stylesheet" href="{% static 'gestion/recursos/css/navbar.css' %}?v=20261116-4">
@@ -17,33 +14,22 @@
 </head>
 
 <body class="player-page">
-
     {% include "gestion/componentes/navbar.html" %}
-
     <main class="wrap page-main">
-
         <div class="profile-layout">
-
             <aside class="panel perfil-lateral">
-
                 <div class="perfil-lateral-usuario">
-
                     {% include "gestion/componentes/avatar_usuario.html" with usuario=user clase="perfil-avatar" only %}
-
                     <h2>{{ user.username }}</h2>
-
                     <p>{{ user.email|default:"Sin registrar" }}</p>
-
                     <a class="button button-primary button-small"
                        href="{% url 'mi_perfil' %}?editar=1#editar-perfil">
                         Editar perfil
                     </a>
-
                 </div>
 
                 <nav class="perfil-lateral-menu"
                      aria-label="Secciones del perfil">
-
                     <a href="{% url 'mi_perfil' %}#mis-datos">
                         Resumen
                     </a>
@@ -61,19 +47,13 @@
                     <a href="{% url 'mi_perfil' %}#mis-puntos">
                         Mis puntos
                     </a>
-
                 </nav>
-
             </aside>
 
             <div class="profile-sections">
-
                 <section class="page-intro">
-
                     <span class="eyebrow">Participación</span>
-
                     <h1>Historial de torneos</h1>
-
                     <p>
                         Consulta el historial de los torneos
                         en los que te has inscrito.
@@ -87,7 +67,6 @@
                 </section>
 
                 <section class="panel panel-pad historial-panel">
-
                     <div class="perfil-titulo">
                         <div>
                             <span class="eyebrow">Mis participaciones</span>
@@ -96,11 +75,8 @@
                     </div>
 
                     <div class="historial-listado">
-
                         {% for inscripcion in historial %}
-
                             <div class="torneo-jugador">
-
                                 {% with imagen=inscripcion.inscripcion_torneo.torneo_juego|imagen_juego %}
                                     <div class="torneo-jugador-imagen">
                                         {% if imagen %}
@@ -115,7 +91,6 @@
                                 {% endwith %}
 
                                 <div class="torneo-jugador-info">
-
                                     <h4>
                                         {{ inscripcion.inscripcion_torneo.torneo_nombre }}
                                     </h4>
@@ -149,14 +124,11 @@
                                     o cancelado, aparecerá aquí.
                                 </span>
                             </div>
-
                         {% endfor %}
-
                     </div>
                 </section>
             </div>
         </div>
     </main>
-
 </body>
 </html>

@@ -12,11 +12,13 @@
     <link rel="stylesheet" href="{% static 'gestion/recursos/css/navbar.css' %}?v=20261116-4">
     <link rel="stylesheet" href="{% static 'gestion/recursos/css/game-cards.css' %}?v=20261116-4">
 </head>
+
 <body class="games-page">
     {% include "gestion/componentes/navbar.html" %}
     <main class="wrap games-content">
         {% block contenido %}{% endblock %}
     </main>
+    
     <footer class="site-footer">
         <div class="wrap footer-inner"><p>Mundo Cartas · Comunidad TCG</p></div>
     </footer>

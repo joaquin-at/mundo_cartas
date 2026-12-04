@@ -6,7 +6,7 @@ from .forms import JuegoForm
 @admin.register(Juego)
 class JuegoAdmin(admin.ModelAdmin):
     form = JuegoForm
-    list_display = ("id", "juego_nombre", "juego_activo")
+    list_display = ("id", "juego_nombre", "juego_tipo", "juego_activo")
 
 
 @admin.register(Liga)
@@ -53,7 +53,8 @@ class InscripcionAdmin(admin.ModelAdmin):
     )
 
     readonly_fields = ("inscripcion_fecha",)
-    
+
+
 @admin.register(ResultadoTorneo)
 class ResultadoTorneoAdmin(admin.ModelAdmin):
     list_display = (

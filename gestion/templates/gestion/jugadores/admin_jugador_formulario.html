@@ -20,6 +20,9 @@
         {% endif %}
     </div>
     {% endif %}
+    {% if mostrar_cambio_contrasena %}
+    <p><a class="comentarios-boton" href="{% url 'admin_cambiar_contrasena_jugador' jugador.pk %}">Restablecer contraseña</a></p>
+    {% endif %}
     <form method="post">
         {% csrf_token %}
         {{ form.non_field_errors }}

@@ -11,8 +11,9 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.debug import sensitive_post_parameters
 
-from registro.forms import CustomUserCreationForm, PerfilUsuarioForm
+from registro.forms import CustomUserCreationForm, PerfilUsuarioForm, RestablecerContrasenaForm
 from registro.models import Perfil, Rol
 from .forms import ConfirmarAccionJugadorForm, SolicitudDesactivacionForm
 from .views import _exigir_administrador, _mostrar_perfil
@@ -54,7 +55,7 @@ def admin_listar_jugadores(request):
     jugadores = jugadores.annotate(inscripciones_total=Count("inscripciones", distinct=True))
     pagina = Paginator(jugadores.order_by("username", "pk"), 20).get_page(request.GET.get("pagina"))
     filtros = urlencode({"q": busqueda, "estado": estado})
-    return render(request, "gestion/admin_jugadores.html", {
+    return render(request, "gestion/jugadores/admin_jugadores.html", {
         "jugadores": pagina, "busqueda": busqueda, "estado": estado,
         "filtros": filtros,
     })
@@ -76,7 +77,7 @@ def admin_crear_jugador(request):
         else:
             messages.success(request, "Jugador creado correctamente.")
             return redirect("admin_listar_jugadores")
-    return render(request, "gestion/admin_jugador_formulario.html", {
+    return render(request, "gestion/jugadores/admin_jugador_formulario.html", {
         "form": form, "titulo": "Crear jugador", "texto_boton": "Crear jugador",
         "descripcion": "La cuenta se creará activa y con el rol Jugador. Todos los campos marcados con * son obligatorios.",
     })
@@ -92,9 +93,30 @@ def admin_editar_jugador(request, pk):
         form.save()
         messages.success(request, "Datos del jugador actualizados correctamente.")
         return redirect("admin_listar_jugadores")
-    return render(request, "gestion/admin_jugador_formulario.html", {
+    return render(request, "gestion/jugadores/admin_jugador_formulario.html", {
         "form": form, "jugador": jugador, "titulo": "Editar jugador", "texto_boton": "Guardar cambios",
         "descripcion": "Actualiza sus datos personales. La contraseña, el rol y el historial se conservan.",
+        "mostrar_cambio_contrasena": True,
+    })
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+@sensitive_post_parameters("new_password1", "new_password2")
+def admin_cambiar_contrasena_jugador(request, pk):
+    _exigir_administrador(request)
+    jugador = _buscar_jugador(pk)
+    form = RestablecerContrasenaForm(
+        user=jugador, data=request.POST if request.method == "POST" else None,
+    )
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Contraseña del jugador restablecida correctamente.")
+        return redirect("admin_listar_jugadores")
+    return render(request, "gestion/jugadores/admin_jugador_formulario.html", {
+        "form": form, "jugador": jugador, "titulo": "Restablecer contraseña",
+        "texto_boton": "Guardar nueva contraseña",
+        "descripcion": "Establece una nueva contraseña para este jugador. Sus sesiones anteriores dejarán de ser válidas. Su historial y el estado de su cuenta se conservan.",
     })
 
 
@@ -132,7 +154,7 @@ def admin_estado_jugador(request, pk, accion):
         messages.success(request, mensajes[accion])
         return redirect("admin_listar_jugadores")
     titulo, descripcion = opciones[accion]
-    return render(request, "gestion/admin_jugador_formulario.html", {
+    return render(request, "gestion/jugadores/admin_jugador_formulario.html", {
         "form": form, "jugador": jugador, "titulo": titulo,
         "texto_boton": titulo, "descripcion": descripcion,
     })

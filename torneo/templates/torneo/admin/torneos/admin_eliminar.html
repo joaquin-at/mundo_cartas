@@ -1,6 +1,7 @@
 {% extends "gestion/base_admin.html" %}
 {% block titulo_pagina %}Eliminar torneo definitivamente{% endblock %}
 {% block contenido %}
+
 <section class="admin-page-heading"><span class="eyebrow">Gestión de torneos</span><h1>Eliminar torneo definitivamente</h1></section>
 <section class="panel panel-pad admin-formulario">
     <h2>{{ torneo.torneo_nombre }}</h2>
@@ -12,6 +13,7 @@
         <label class="admin-game-checkbox" for="{{ form.confirmar_eliminacion.id_for_label }}">
             {{ form.confirmar_eliminacion }} {{ form.confirmar_eliminacion.label }}
         </label>
+        
         {% for error in form.confirmar_eliminacion.errors %}<p class="form-error" role="alert">{{ error }}</p>{% endfor %}
         <div class="admin-acciones">
             <button class="button button-danger" type="submit">Eliminar definitivamente</button>

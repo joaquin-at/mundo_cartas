@@ -60,7 +60,7 @@ pipenv run python manage.py migrate
 pipenv run python manage.py createsuperuser
 ```
 
-Las migraciones también precargan los nueve juegos. El superusuario accede a `/admin/`; para usar el panel de Mundo Cartas, asígnale el rol `Administrador`:
+Las migraciones crean la estructura de la base de datos sin precargar juegos. El catálogo se administra desde Gestión de juegos. El superusuario accede a `/admin/`; para usar el panel de Mundo Cartas, asígnale el rol `Administrador`:
 
 ```powershell
 pipenv run python manage.py shell
