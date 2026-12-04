@@ -69,11 +69,20 @@ class TorneoForm(forms.ModelForm):
 class JuegoForm(forms.ModelForm):
     class Meta:
         model = Juego
-        fields = ["juego_nombre", "juego_imagen", "juego_activo"]
-        labels = {"juego_nombre": "Nombre del juego", "juego_imagen": "Imagen del juego", "juego_activo": "Juego activo"}
-        help_texts = {"juego_imagen": "Opcional. PNG, JPG o WebP, hasta 5 MB. Si existe una imagen predeterminada para este juego, se mostrará; de lo contrario, quedará sin imagen.", "juego_activo": "Los juegos activos aparecen en el catálogo y se pueden seleccionar para nuevos torneos."}
+        fields = ["juego_nombre", "juego_tipo", "juego_imagen", "juego_activo"]
+        labels = {
+            "juego_nombre": "Nombre del juego",
+            "juego_tipo": "Tipo de juego",
+            "juego_imagen": "Imagen del juego",
+            "juego_activo": "Juego activo",
+        }
+        help_texts = {
+            "juego_imagen": "Opcional. PNG, JPG o WebP, hasta 5 MB. Si no subes una imagen o quitas la actual, el juego se mostrará sin imagen.",
+            "juego_activo": "Los juegos activos aparecen en el catálogo y se pueden seleccionar para nuevos torneos.",
+        }
         widgets = {
             "juego_nombre": forms.TextInput(attrs={"class": "torneo-input", "autofocus": True}),
+            "juego_tipo": forms.Select(attrs={"class": "torneo-input"}),
             "juego_imagen": forms.ClearableFileInput(attrs={"accept": "image/png,image/jpeg,image/webp", "class": "admin-game-file"}),
         }
 

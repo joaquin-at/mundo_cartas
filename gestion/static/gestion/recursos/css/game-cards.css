@@ -61,15 +61,6 @@
   transform: none;
 }
 
-.game-card .game-photo img[src$="/juegos/warhammer-40k.jpg"] {
-  object-fit: cover;
-}
-
-.game-card .game-photo img[src$="/juegos/riftbound-lol.png"] {
-  background: #ffffff;
-  object-fit: cover;
-}
-
 .game-card .game-card-copy {
   display: flex;
   flex: 1;

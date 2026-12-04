@@ -6,7 +6,14 @@ from django.contrib.auth.models import User
 # Create your models here.
 
 class Juego(models.Model):
+    TIPOS = [
+        ("cartas", "Juego de cartas"),
+        ("miniaturas", "Juego de miniaturas"),
+        ("otro", "Otro juego"),
+    ]
+
     juego_nombre = models.CharField(max_length=100, unique=True)
+    juego_tipo = models.CharField(max_length=20, choices=TIPOS, default="cartas")
     juego_activo = models.BooleanField(default=True)
     juego_imagen = models.ImageField(upload_to="juegos/", blank=True)
 

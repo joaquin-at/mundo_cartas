@@ -20,7 +20,7 @@
 
 <section class="game-grid game-grid-page" aria-label="Catálogo de juegos">
     {% for tarjeta in tarjetas %}
-    <article class="game-card game-card-{{ tarjeta.tema }}">
+    <article class="game-card">
         {% if tarjeta.imagen_url %}
         <div class="game-photo">
             <img src="{{ tarjeta.imagen_url }}" alt="Imagen de {{ tarjeta.juego.juego_nombre }}" loading="lazy">
