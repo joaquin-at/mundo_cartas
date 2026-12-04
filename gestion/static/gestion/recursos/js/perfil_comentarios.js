@@ -42,6 +42,5 @@ document.addEventListener("DOMContentLoaded", function () {
         boton.textContent = "Enviar";
     });
 
-
     actualizarContador();
 });

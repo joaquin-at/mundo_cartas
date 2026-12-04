@@ -5,14 +5,12 @@ Panel principal
 {% endblock %}
 
 {% block contenido %}
-
 <section class="admin-page-heading">
     <span class="eyebrow">
         PANEL DE ADMINISTRACIÓN
     </span>
 
     <h1>Administración de Mundo Cartas</h1>
-
     <p>
         Bienvenido, {{ user.username }}.
         Selecciona el módulo que deseas gestionar.
@@ -20,10 +18,8 @@ Panel principal
 </section>
 
 <section class="admin-module-grid">
-
     <article class="panel admin-module-card">
         <h2>Gestión de torneos</h2>
-
         <p>
             Crea, consulta, actualiza y cancela
             los torneos de Mundo Cartas.
@@ -55,7 +51,6 @@ Panel principal
 
     <article class="panel admin-module-card is-disabled">
         <h2>Gestión de ligas</h2>
-
         <p>
             Administración de las ligas
             y sus torneos asociados.
@@ -66,7 +61,6 @@ Panel principal
 
     <article class="panel admin-module-card">
         <h2>Resultados y puntuaciones</h2>
-
         <p>
             Registra y consulta los resultados,
             posiciones y puntos de los jugadores.
@@ -80,7 +74,6 @@ Panel principal
 
     <article class="panel admin-module-card">
         <h2>Comentarios</h2>
-
         <p>
             Consulta, responde y archiva los comentarios
             enviados por los jugadores.
@@ -91,7 +84,5 @@ Panel principal
             Gestionar comentarios
         </a>
     </article>
-
 </section>
-
 {% endblock %}

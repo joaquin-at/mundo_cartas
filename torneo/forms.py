@@ -55,7 +55,6 @@ class TorneoForm(forms.ModelForm):
 
     def clean_torneo_estado(self):
         estado = self.cleaned_data["torneo_estado"]
-
         if (
             self.instance.pk
             and self.instance.torneo_estado == "Cancelado"
@@ -64,7 +63,6 @@ class TorneoForm(forms.ModelForm):
             raise forms.ValidationError(
                 "No puedes reactivar un torneo cancelado."
             )
-
         return estado
 
 
@@ -79,23 +77,18 @@ class JuegoForm(forms.ModelForm):
             "juego_imagen": forms.ClearableFileInput(attrs={"accept": "image/png,image/jpeg,image/webp", "class": "admin-game-file"}),
         }
 
-
     def clean_juego_nombre(self):
         nombre = self.cleaned_data["juego_nombre"].strip()
         nombre_normalizado = normalizar_nombre(nombre)
         juegos = Juego.objects.all()
-
         if self.instance.pk:
             juegos = juegos.exclude(pk=self.instance.pk)
-
         for juego in juegos:
             if normalizar_nombre(juego.juego_nombre) == nombre_normalizado:
                 raise forms.ValidationError(
                     "Ya existe un juego con ese nombre."
                 )
         return nombre
-
-
 
 
     def clean_juego_imagen(self):
@@ -106,7 +99,6 @@ class JuegoForm(forms.ModelForm):
                     "La imagen no puede superar los 5 MB."
                 )
             formato = imagen.image.format
-
             if formato not in ["PNG", "JPEG", "WEBP"]:
                 raise forms.ValidationError(
                     "Selecciona una imagen PNG, JPG o WebP."
@@ -120,7 +112,6 @@ class ConfirmarEliminarTorneoForm(forms.Form):
         required=True,
         error_messages={"required": "Debes confirmar la eliminación definitiva del torneo."},
     )
-
 
 
 class ResultadoTorneoForm(forms.ModelForm):
@@ -164,8 +155,8 @@ class ResultadoTorneoForm(forms.ModelForm):
                     "Un jugador que no participó no puede tener "
                     "resultados ni posición final."
                 )
-
         return datos
+
 
 class ReglaPuntuacionTorneoForm(forms.ModelForm):
     class Meta:
@@ -182,4 +173,3 @@ class ReglaPuntuacionTorneoForm(forms.ModelForm):
             "puntos_empate": "Puntos por empate",
             "puntos_derrota": "Puntos por derrota",
         }
-

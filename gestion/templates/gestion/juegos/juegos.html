@@ -2,11 +2,13 @@
 {% load static %}
 {% block titulo %}Juegos disponibles{% endblock %}
 {% block contenido %}
+
 <section class="page-intro">
     <span class="eyebrow">Encuentra tu juego</span>
     <h1>Juegos disponibles</h1>
     <p>Conoce los juegos de la comunidad y consulta sus torneos publicados.</p>
 </section>
+
 <form class="games-search" action="{% url 'listar_juegos' %}" method="get" role="search">
     <label for="buscar-juego">Buscar un juego</label>
     <div class="games-search-controls">
@@ -15,6 +17,7 @@
         {% if busqueda %}<a class="button button-secondary" href="{% url 'listar_juegos' %}">Ver todos</a>{% endif %}
     </div>
 </form>
+
 <section class="game-grid game-grid-page" aria-label="Catálogo de juegos">
     {% for tarjeta in tarjetas %}
     <article class="game-card game-card-{{ tarjeta.tema }}">
@@ -30,6 +33,7 @@
             <a class="button button-primary game-card-action" href="{% url 'detalle_juego' tarjeta.juego.pk %}">Explorar Juego</a>
         </div>
     </article>
+    
     {% empty %}
     <div class="panel panel-pad games-empty" role="status">
         {% if busqueda %}

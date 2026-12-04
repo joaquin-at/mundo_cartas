@@ -53,7 +53,8 @@ class InscripcionAdmin(admin.ModelAdmin):
     )
 
     readonly_fields = ("inscripcion_fecha",)
-    
+
+
 @admin.register(ResultadoTorneo)
 class ResultadoTorneoAdmin(admin.ModelAdmin):
     list_display = (

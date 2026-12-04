@@ -22,20 +22,16 @@
 </head>
 
 <body class="admin-body">
-
     {% include "gestion/componentes/navbar.html" %}
-
     <div class="admin-layout" id="adminLayout">
-
         <div class="admin-overlay" id="adminOverlay"></div>
-
         <aside class="admin-sidebar" id="adminSidebar"
                aria-label="Menú de administración">
-
             <div class="sidebar-top">
                 <span class="sidebar-heading">
                     ADMINISTRACIÓN
                 </span>
+
                 <button type="button"
                         class="sidebar-toggle"
                         id="sidebarToggle"
@@ -47,7 +43,6 @@
 
             <nav class="sidebar-nav"
                  aria-label="Secciones del administrador">
-
                 <a class="sidebar-link {% if request.resolver_match.url_name == 'panel_administrador' %}active{% endif %}"
                    title="Panel principal"
                    href="{% url 'panel_administrador' %}">
@@ -70,6 +65,7 @@
                        class="{% if request.resolver_match.url_name == 'admin_listar_torneos' %}active{% endif %}">
                         Listar torneos
                     </a>
+
                     <a href="{% url 'admin_crear_torneo' %}"
                        class="{% if request.resolver_match.url_name == 'admin_crear_torneo' %}active{% endif %}">
                         Crear torneo
@@ -118,11 +114,9 @@
                     <span class="sidebar-label">Comentarios</span>
                 </a>
             </nav>
-
         </aside>
 
         <main class="admin-content" id="adminContent">
-
             <button type="button"
                     class="mobile-menu-button"
                     id="mobileMenuToggle"
@@ -137,10 +131,8 @@
                     </div>
                 {% endfor %}
             {% endif %}
-
             {% block contenido %}
             {% endblock %}
-
         </main>
     </div>
 

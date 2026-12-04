@@ -7,12 +7,14 @@
     <title>
       Mundo Cartas | Inicio
     </title>
+
     {% include "gestion/componentes/fuentes.html" %}
 {% load static %}
     <link rel="stylesheet" href="{% static 'gestion/recursos/css/main.css' %}">
       <link rel="stylesheet" href="{% static 'gestion/recursos/css/navbar.css' %}?v=20261116-4">
     <link rel="stylesheet" href="{% static 'gestion/recursos/css/game-cards.css' %}?v=20261116-4">
 </head>
+
   <body class="home-page">
     {% include "gestion/componentes/navbar.html" %}
     <main>
@@ -22,17 +24,21 @@
           <h1>
             Juega tu historia.
           </h1>
+
           <p>
             Descubre nuevos juegos, encuentra tu próxima mesa y comparte cada partida con una comunidad que vive la misma pasión.
           </p>
+
           <div class="welcome-actions">
             <a class="button button-primary" href="{% url 'listar_torneos' %}">Ver torneos <span aria-hidden="true">→</span></a><a class="button button-secondary" href="#games-heading">Conocer más</a>
           </div>
         </div>
+
         <div class="welcome-art">
           <img class="hero-logo" src="{% static 'gestion/recursos/assets/logo-grande-mundo-cartas.png' %}" alt="">
         </div>
       </section>
+
       <div class="home-after-hero">
       <section class="wrap news-section" aria-labelledby="news-heading">
         <div class="news-section-heading">
@@ -41,31 +47,37 @@
             <h2 id="news-heading">Historias que se juegan ahora</h2>
             <p>Explora novedades, encuentros y momentos de la comunidad TCG.</p>
           </div>
+
           <div class="carousel-controls">
             <button class="carousel-arrow" type="button" data-carousel-prev aria-label="Noticia anterior">←</button>
             <button class="carousel-arrow" type="button" data-carousel-next aria-label="Noticia siguiente">→</button>
           </div>
         </div>
+
         <div class="news-carousel" data-news-carousel tabindex="0" aria-label="Carrusel de noticias. Usa las flechas del teclado o arrastra para cambiar de noticia.">
           <article class="news-slide news-slide-pokemon">
             <img src="{% static 'gestion/recursos/assets/noticias/noticia-pokemon.jpg' %}" alt="" onerror="this.remove()">
             <div class="news-slide-copy"><span class="news-tag">Pokémon TCG · Noticias</span><h3>Novedades</h3><p>Nuevos sobres y eventos en camino: así es el set "Sobre Deluxe Mega" de Pokémon Pocket.</p><a href="{% url 'listar_juegos' %}?q=pokemon" class="news-link">Explorar Juego</a></div>
           </article>
+
           <article class="news-slide news-slide-magic">
             <img src="{% static 'gestion/recursos/assets/noticias/noticia-magic.jpg' %}" alt="" onerror="this.remove()">
             <div class="news-slide-copy"><span class="news-tag">Magic: The Gathering · Noticias</span><h3>Novedades</h3><p>Teaser de Magic: The Gathering - Stark Trek. Nueva información disponible.</p><a href="{% url 'listar_juegos' %}?q=magic" class="news-link">Explorar Juego</a></div>
           </article>
+
           <article class="news-slide news-slide-comunidad">
             <img src="{% static 'gestion/recursos/assets/noticias/noticia-comunidad.jpg' %}" alt="" onerror="this.remove()">
             <div class="news-slide-copy"><span class="news-tag">Comunidad TCG · Encuentros</span><h3>Las mejores historias se comparten</h3><p>Revisa los juegos disponibles y encuentra una mesa para vivir tu próxima partida.</p><a href="{% url 'listar_torneos' %}" class="news-link">Buscar encuentros <span aria-hidden="true">→</span></a></div>
           </article>
         </div>
+
         <div class="carousel-dots" role="group" aria-label="Seleccionar noticia">
           <button type="button" class="carousel-dot active" aria-label="Mostrar noticia 1" aria-pressed="true" data-carousel-dot="0"></button>
           <button type="button" class="carousel-dot" aria-label="Mostrar noticia 2" aria-pressed="false" data-carousel-dot="1"></button>
           <button type="button" class="carousel-dot" aria-label="Mostrar noticia 3" aria-pressed="false" data-carousel-dot="2"></button>
         </div>
       </section>
+
       <section class="wrap games-section" aria-labelledby="games-heading">
         <div class="section-heading">
           <div>
@@ -73,12 +85,15 @@
             <h2 id="games-heading">
               Juegos disponibles
             </h2>
+
             <p>
               Explora las comunidades que ya están jugando en Mundo Cartas.
             </p>
           </div>
+
           <a class="text-link" href="{% url 'listar_juegos' %}">Ver todos los juegos <span aria-hidden="true">→</span></a>
         </div>
+
         <div class="game-grid">
           {% for tarjeta in tarjetas_inicio %}
           <article class="game-card game-card-{{ tarjeta.tema }}">
@@ -94,31 +109,37 @@
               <a class="button button-primary game-card-action" href="{% url 'detalle_juego' tarjeta.juego.pk %}">Explorar Juego</a>
             </div>
           </article>
+
           {% empty %}
           <p class="panel panel-pad">Todavía no hay juegos activos. Pronto encontrarás nuevas opciones.</p>
           {% endfor %}
         </div>
       </section>
+
       <section class="wrap home-callout">
         <div>
           <span class="eyebrow">Tu próxima partida te espera</span>
           <h2>
             ¿Listo para entrar en juego?
           </h2>
+
           <p>
             Revisa fechas, formatos y cupos de los próximos encuentros.
           </p>
         </div>
+
         <a class="button button-primary" href="{% url 'listar_torneos' %}">Explorar torneos <span aria-hidden="true">→</span></a>
       </section>
       </div>
     </main>
+
     <footer class="site-footer">
       <div class="wrap footer-inner">
         <a class="brand" href="{% url 'inicio' %}">
           <img class="brand-logo" src="{% static 'gestion/recursos/assets/logo-mundo-cartas-symbol.png' %}" alt="">
           <span>MUNDO CARTAS<small>EXPLORA MUNDOS, FORJA LEYENDAS</small></span>
         </a>
+
         <p>
           Un lugar para jugar, competir y compartir.
         </p>
@@ -128,6 +149,7 @@
         </div>
       </div>
     </footer>
+    
     <script src="{% static 'gestion/recursos/js/carrusel-noticias.js' %}?v=20261116-2" defer>
     </script>
   </body>

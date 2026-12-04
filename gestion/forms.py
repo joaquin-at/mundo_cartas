@@ -1,15 +1,10 @@
 from django import forms
 from .models import ComentarioSugerencia
 
-
-
-
 class ComentarioSugerenciaForm(forms.ModelForm):
     class Meta:
         model = ComentarioSugerencia
-
         fields = ["mensaje"]
-
         labels = {
             "mensaje": "Tu comentario",
         }
@@ -27,12 +22,10 @@ class ComentarioSugerenciaForm(forms.ModelForm):
 
     def clean_mensaje(self):
         mensaje = self.cleaned_data["mensaje"].strip()
-
         if not mensaje:
             raise forms.ValidationError(
                 "Debes escribir un comentario."
             )
-
         return mensaje
 
 

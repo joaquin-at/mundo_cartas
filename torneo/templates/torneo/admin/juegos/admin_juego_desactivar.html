@@ -1,10 +1,12 @@
 {% extends "gestion/base_admin.html" %}
 {% block titulo_pagina %}Desactivar juego{% endblock %}
 {% block contenido %}
+
 <section class="admin-page-heading">
     <span class="eyebrow">Gestión de juegos</span>
     <h1>Desactivar juego</h1>
 </section>
+
 <section class="panel panel-pad admin-formulario">
     {% if juego.juego_activo %}
     <p>¿Quieres desactivar <strong>{{ juego.juego_nombre }}</strong>?</p>
@@ -17,6 +19,7 @@
         </div>
     </form>
     {% else %}
+    
     <p>Este juego ya está desactivado. Puedes activarlo desde Editar juego.</p>
     <a class="button button-secondary" href="{% url 'admin_listar_juegos' %}">Volver a juegos</a>
     {% endif %}

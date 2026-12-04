@@ -89,4 +89,3 @@ class PagoAdmin(admin.ModelAdmin):
         "pago_token",
         "pago_codigo_autorizacion",
     )
-

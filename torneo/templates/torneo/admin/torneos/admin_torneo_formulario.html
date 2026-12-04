@@ -1,8 +1,7 @@
 {% extends 'gestion/base_admin.html' %}
-
 {% block titulo_pagina %}{{ titulo }}{% endblock %}
-
 {% block contenido %}
+
     <section class="admin-page-heading">
         <span class="eyebrow">Gestión de torneos</span>
         <h1>{{ titulo }}</h1>
@@ -22,6 +21,7 @@
                     {{ form.non_field_errors }}
                 </div>
             {% endif %}
+            
             {% for campo in form %}
                 <div class="torneo-campo">
                     <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
@@ -31,6 +31,7 @@
                     {% endfor %}
                 </div>
             {% endfor %}
+
             <div class="admin-acciones">
                 <button type="submit" class="button button-primary">{{ texto_boton }}</button>
                 <a class="button button-secondary"
