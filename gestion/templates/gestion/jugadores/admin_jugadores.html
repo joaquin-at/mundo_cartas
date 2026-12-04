@@ -55,6 +55,7 @@
                     <td>
                         <div class="jugadores-acciones">
                             <a class="comentarios-boton" href="{% url 'admin_editar_jugador' jugador.pk %}">Editar</a>
+                            <a class="comentarios-boton" href="{% url 'admin_cambiar_contrasena_jugador' jugador.pk %}">Restablecer contraseña</a>
                             {% if jugador.is_active %}
                             <a class="comentarios-boton comentarios-boton-peligro" href="{% url 'admin_estado_jugador' jugador.pk 'desactivar' %}">{% if jugador.perfil.desactivacion_solicitada_el %}Revisar solicitud{% else %}Desactivar{% endif %}</a>
                             {% if jugador.perfil.desactivacion_solicitada_el %}

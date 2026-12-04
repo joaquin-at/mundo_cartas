@@ -2,24 +2,21 @@ from torneo.presentacion import (
     normalizar_nombre as _nombre_normalizado,
     presentacion_juego as _presentacion_juego,
 )
-
 from torneo.services import obtener_ranking_por_juego
-
 from django.db.models import Count, Q,  F, Sum
 from torneo.models import Inscripcion, Juego, ResultadoTorneo
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from registro.models import Perfil
-from registro.forms import FotoPerfilForm, PerfilUsuarioForm
+from registro.forms import CambiarContrasenaForm, FotoPerfilForm, PerfilUsuarioForm
 from django.contrib import messages
 from django.views.decorators.http import require_http_methods , require_POST
-
+from django.views.decorators.debug import sensitive_post_parameters
 from .forms import ComentarioSugerenciaForm
-
 from django.core.exceptions import PermissionDenied
 from .models import ComentarioSugerencia
 from datetime import timedelta
-from django.contrib.auth import get_user_model
+from django.contrib.auth import get_user_model, update_session_auth_hash
 from django.core.paginator import Paginator
 from django.db import OperationalError, models, transaction
 from django.http import Http404, QueryDict
@@ -59,7 +56,20 @@ def mi_perfil(request):
     return _mostrar_perfil(request, form_perfil=form)
 
 
-def _mostrar_perfil(request, form_perfil=None, form_comentario=None, form_foto=None, form_desactivacion=None):
+@login_required
+@require_POST
+@sensitive_post_parameters("old_password", "new_password1", "new_password2")
+def cambiar_contrasena(request):
+    form = CambiarContrasenaForm(user=request.user, data=request.POST)
+    if form.is_valid():
+        usuario = form.save()
+        update_session_auth_hash(request, usuario)
+        messages.success(request, "Tu contraseña se actualizó correctamente.")
+        return redirect(reverse("mi_perfil") + "#cambiar-contrasena")
+    return _mostrar_perfil(request, form_contrasena=form)
+
+
+def _mostrar_perfil(request, form_perfil=None, form_comentario=None, form_foto=None, form_desactivacion=None, form_contrasena=None):
     if form_perfil is None:
         form_perfil = PerfilUsuarioForm(instance=request.user)
     es_jugador = Perfil.objects.filter(user=request.user, rol__nombre="Jugador").exists()
@@ -118,6 +128,8 @@ def _mostrar_perfil(request, form_perfil=None, form_comentario=None, form_foto=N
         "form_foto": form_foto,
         "form_desactivacion": form_desactivacion if form_desactivacion is not None else SolicitudDesactivacionForm(),
         "editar_foto": form_foto is not None and (form_foto.is_bound or request.GET.get("foto") == "1"),
+        "form_contrasena": form_contrasena if form_contrasena is not None else CambiarContrasenaForm(user=request.user),
+        "editar_contrasena": form_contrasena is not None and form_contrasena.is_bound,
     })
 
 

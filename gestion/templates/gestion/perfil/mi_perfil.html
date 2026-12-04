@@ -111,6 +111,24 @@
             </div>
             {% endif %}
 
+            <details id="cambiar-contrasena" class="perfil-foto-control" {% if editar_contrasena %}open{% endif %}>
+                <summary>Cambiar contraseña</summary>
+                <form class="perfil-formulario" method="post" action="{% url 'cambiar_contrasena' %}#cambiar-contrasena">
+                    {% csrf_token %}
+                    <p>Confirma tu contraseña actual e ingresa la nueva dos veces.</p>
+                    {{ form_contrasena.non_field_errors }}
+                    {% for campo in form_contrasena %}
+                    <div class="jugadores-campo">
+                        {{ campo.label_tag }}
+                        {{ campo }}
+                        {% if campo.help_text %}<div class="jugadores-ayuda">{{ campo.help_text }}</div>{% endif %}
+                        {% for error in campo.errors %}<span class="form-error" role="alert">{{ error }}</span>{% endfor %}
+                    </div>
+                    {% endfor %}
+                    <button class="button button-primary" type="submit">Guardar nueva contraseña</button>
+                </form>
+            </details>
+
             {% if es_jugador %}
             <details id="foto-perfil" class="perfil-foto-control" {% if editar_foto %}open{% endif %}>
                 <summary>Foto de perfil</summary>

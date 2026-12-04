@@ -1,5 +1,5 @@
 from django import forms
-from django.contrib.auth.forms import UserCreationForm, UsernameField
+from django.contrib.auth.forms import PasswordChangeForm, SetPasswordForm, UserCreationForm, UsernameField
 from django.contrib.auth.models import User
 from django.db import transaction
 import re
@@ -92,6 +92,22 @@ class CustomUserCreationForm(UserCreationForm):
         password = self.cleaned_data["password2"]
         if not password.strip():
             raise forms.ValidationError("La confirmación no puede contener solo espacios.")
+        return password
+
+
+class CambiarContrasenaForm(PasswordChangeForm):
+    def clean_new_password1(self):
+        password = self.cleaned_data["new_password1"]
+        if not password.strip():
+            raise forms.ValidationError("La contraseña no puede contener solo espacios.")
+        return password
+
+
+class RestablecerContrasenaForm(SetPasswordForm):
+    def clean_new_password1(self):
+        password = self.cleaned_data["new_password1"]
+        if not password.strip():
+            raise forms.ValidationError("La contraseña no puede contener solo espacios.")
         return password
 
 

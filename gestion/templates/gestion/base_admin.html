@@ -72,7 +72,7 @@
                     </a>
                 </div>
 
-                <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_listar_jugadores' or request.resolver_match.url_name == 'admin_crear_jugador' or request.resolver_match.url_name == 'admin_editar_jugador' or request.resolver_match.url_name == 'admin_estado_jugador' %}active{% endif %}"
+                <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_listar_jugadores' or request.resolver_match.url_name == 'admin_crear_jugador' or request.resolver_match.url_name == 'admin_editar_jugador' or request.resolver_match.url_name == 'admin_cambiar_contrasena_jugador' or request.resolver_match.url_name == 'admin_estado_jugador' %}active{% endif %}"
                    href="{% url 'admin_listar_jugadores' %}" title="Gestión de jugadores">
                     <span class="sidebar-icon">♙</span>
                     <span class="sidebar-label">Jugadores</span>
