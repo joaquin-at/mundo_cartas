@@ -2,6 +2,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.contrib.auth.models import User
+from django.utils import timezone
 
 # Create your models here.
 
@@ -81,6 +82,29 @@ class Torneo(models.Model):
 
     def clean(self):
         super().clean()
+
+        if self.torneo_inicio and self.torneo_inicio <= timezone.now():
+            anterior = Torneo.objects.filter(pk=self.pk).values(
+                "torneo_inicio", "torneo_estado",
+            ).first() if self.pk else None
+            if anterior is None:
+                raise ValidationError({
+                    "torneo_inicio": "La fecha y hora de un nuevo torneo deben ser futuras.",
+                })
+            if (
+                self.torneo_estado == "Publicado"
+                and anterior["torneo_estado"] != "Publicado"
+            ):
+                raise ValidationError({
+                    "torneo_inicio": "No puedes publicar un torneo cuya fecha y hora ya pasaron.",
+                })
+            fecha_ingresada = self.torneo_inicio.replace(second=0, microsecond=0)
+            fecha_guardada = anterior["torneo_inicio"].replace(second=0, microsecond=0)
+            if fecha_ingresada != fecha_guardada:
+                raise ValidationError({
+                    "torneo_inicio": "Si cambias la fecha del torneo, selecciona una fecha y hora futuras.",
+                })
+            self.torneo_inicio = anterior["torneo_inicio"]
 
         if self.torneo_liga_id and self.torneo_juego_id:
             if (
