@@ -106,6 +106,15 @@ class Torneo(models.Model):
                 })
             self.torneo_inicio = anterior["torneo_inicio"]
 
+        if (
+            self.torneo_estado == "Finalizado"
+            and self.torneo_inicio
+            and self.torneo_inicio > timezone.now()
+        ):
+            raise ValidationError({
+                "torneo_estado": "No puedes finalizar un torneo antes de su fecha y hora de inicio.",
+            })
+
         if self.torneo_liga_id and self.torneo_juego_id:
             if (
                 self.torneo_liga.liga_juego_id
