@@ -452,6 +452,8 @@ def admin_registrar_resultado(request, pk, inscripcion_id):
     resultado = ResultadoTorneo.objects.filter(
         inscripcion=inscripcion
     ).first()
+    if resultado is None:
+        resultado = ResultadoTorneo(inscripcion=inscripcion)
 
     form = ResultadoTorneoForm(
         request.POST if request.method == "POST" else None,

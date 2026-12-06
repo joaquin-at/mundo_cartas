@@ -226,6 +226,29 @@ class ResultadoTorneo(models.Model):
     )
 
 
+    def clean(self):
+        super().clean()
+        if self.posicion_final is None:
+            return
+        if self.posicion_final < 1:
+            raise ValidationError({
+                "posicion_final": "La posición final debe ser mayor que cero.",
+            })
+        inscripcion = Inscripcion.objects.filter(pk=self.inscripcion_id).first()
+        if inscripcion is None:
+            return
+        jugadores_confirmados = Inscripcion.objects.filter(
+            inscripcion_torneo_id=inscripcion.inscripcion_torneo_id,
+            inscripcion_estado="Confirmada",
+        ).count()
+        if self.posicion_final > jugadores_confirmados:
+            raise ValidationError({
+                "posicion_final": (
+                    "La posición final no puede superar la cantidad de jugadores "
+                    f"confirmados de este torneo ({jugadores_confirmados})."
+                ),
+            })
+
     def calcular_puntos_torneo(self, regla):
         return (
             self.victorias * regla.puntos_victoria
