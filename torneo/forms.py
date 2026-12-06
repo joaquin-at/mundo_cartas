@@ -78,7 +78,7 @@ class JuegoForm(forms.ModelForm):
         }
         help_texts = {
             "juego_imagen": "Opcional. PNG, JPG o WebP, hasta 5 MB. Si no subes una imagen o quitas la actual, el juego se mostrará sin imagen.",
-            "juego_activo": "Los juegos activos aparecen en el catálogo y se pueden seleccionar para nuevos torneos.",
+            "juego_activo": "Los juegos activos aparecen en el catálogo y se pueden seleccionar para nuevos torneos. Al desactivar un juego, sus torneos dejan de aceptar nuevas inscripciones.",
         }
         widgets = {
             "juego_nombre": forms.TextInput(attrs={"class": "torneo-input", "autofocus": True}),

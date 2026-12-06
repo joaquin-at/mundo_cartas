@@ -10,7 +10,7 @@
 <section class="panel panel-pad admin-formulario">
     {% if juego.juego_activo %}
     <p>¿Quieres desactivar <strong>{{ juego.juego_nombre }}</strong>?</p>
-    <p>Dejará de aparecer en el catálogo público y de ofrecerse para nuevos torneos. Sus torneos y ligas conservarán su historial.</p>
+    <p>Dejará de aparecer en el catálogo público y de ofrecerse para nuevos torneos. Sus torneos dejarán de aceptar nuevas inscripciones. Las inscripciones existentes y el historial se conservarán.</p>
     <form method="post">
         {% csrf_token %}
         <div class="admin-acciones">
