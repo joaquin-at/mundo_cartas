@@ -40,7 +40,7 @@ def administrador_requerido(vista):
 def listar_torneos(request):
     torneos = (
         Torneo.objects
-        .filter(torneo_estado="Publicado")
+        .filter(torneo_estado="Publicado", torneo_juego__juego_activo=True)
         .select_related("torneo_juego", "torneo_liga")
         .order_by("torneo_inicio")
     )
@@ -54,7 +54,7 @@ def listar_torneos(request):
 @login_required
 @require_POST
 def solicitar_inscripcion(request, pk):
-    torneo = get_object_or_404(Torneo, pk=pk)
+    torneo = get_object_or_404(Torneo.objects.select_related("torneo_juego"), pk=pk)
     es_jugador = Perfil.objects.filter(
         user=request.user,
         rol__nombre="Jugador"
@@ -64,6 +64,13 @@ def solicitar_inscripcion(request, pk):
         messages.error(
             request,
             "Solo los jugadores pueden inscribirse en torneos."
+        )
+        return redirect("listar_torneos")
+
+    if not torneo.torneo_juego.juego_activo:
+        messages.error(
+            request,
+            "No puedes inscribirte porque el juego de este torneo está desactivado."
         )
         return redirect("listar_torneos")
 
@@ -452,6 +459,8 @@ def admin_registrar_resultado(request, pk, inscripcion_id):
     resultado = ResultadoTorneo.objects.filter(
         inscripcion=inscripcion
     ).first()
+    if resultado is None:
+        resultado = ResultadoTorneo(inscripcion=inscripcion)
 
     form = ResultadoTorneoForm(
         request.POST if request.method == "POST" else None,
