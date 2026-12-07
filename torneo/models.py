@@ -249,6 +249,18 @@ class ResultadoTorneo(models.Model):
                 ),
             })
 
+        posicion_ocupada = ResultadoTorneo.objects.filter(
+            inscripcion__inscripcion_torneo_id=inscripcion.inscripcion_torneo_id,
+            posicion_final=self.posicion_final,
+        ).exclude(pk=self.pk).exists()
+        if posicion_ocupada:
+            raise ValidationError({
+                "posicion_final": (
+                    f"El puesto {self.posicion_final} ya está asignado "
+                    "a otro jugador de este torneo."
+                ),
+            })
+
     def calcular_puntos_torneo(self, regla):
         return (
             self.victorias * regla.puntos_victoria
