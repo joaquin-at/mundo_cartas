@@ -115,6 +115,15 @@ class Torneo(models.Model):
                 "torneo_estado": "No puedes finalizar un torneo antes de su fecha y hora de inicio.",
             })
 
+        if self.pk and self.inscripciones.exists():
+            juego_guardado = Torneo.objects.filter(pk=self.pk).values_list(
+                "torneo_juego_id", flat=True,
+            ).first()
+            if self.torneo_juego_id != juego_guardado:
+                raise ValidationError({
+                    "torneo_juego": "No puedes cambiar el juego de un torneo que ya tiene inscripciones.",
+                })
+
         if self.torneo_liga_id and self.torneo_juego_id:
             if (
                 self.torneo_liga.liga_juego_id
