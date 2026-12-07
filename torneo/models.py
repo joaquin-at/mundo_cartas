@@ -83,6 +83,22 @@ class Torneo(models.Model):
     def clean(self):
         super().clean()
 
+        self.torneo_nombre = " ".join((self.torneo_nombre or "").split())
+        if not self.torneo_nombre:
+            raise ValidationError({
+                "torneo_nombre": "Escribe un nombre para el torneo; no puede contener solo espacios.",
+            })
+        if self.torneo_inicio:
+            fecha = timezone.localtime(self.torneo_inicio).date()
+            nombres = Torneo.objects.filter(
+                torneo_inicio__date=fecha,
+            ).exclude(pk=self.pk).values_list("torneo_nombre", flat=True)
+            for nombre in nombres:
+                if " ".join(nombre.split()).casefold() == self.torneo_nombre.casefold():
+                    raise ValidationError({
+                        "torneo_nombre": "Ya existe un torneo con ese nombre en la misma fecha.",
+                    })
+
         if self.torneo_inicio and self.torneo_inicio <= timezone.now():
             anterior = Torneo.objects.filter(pk=self.pk).values(
                 "torneo_inicio", "torneo_estado",
