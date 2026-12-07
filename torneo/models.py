@@ -47,6 +47,12 @@ class Torneo(models.Model):
         ("Cancelado", "Cancelado"),
         ("Finalizado", "Finalizado"),
     ]
+    CAMBIOS_ESTADO = {
+        "Borrador": ("Publicado", "Cancelado"),
+        "Publicado": ("Finalizado", "Cancelado"),
+        "Finalizado": (),
+        "Cancelado": (),
+    }
 
     torneo_nombre = models.CharField(max_length=150)
     torneo_inicio = models.DateTimeField()
@@ -80,8 +86,42 @@ class Torneo(models.Model):
             0
         )
 
+    @property
+    def puede_cancelarse(self):
+        return "Cancelado" in self.CAMBIOS_ESTADO.get(self.torneo_estado, ())
+
+    @property
+    def estados_permitidos(self):
+        estado_guardado = Torneo.objects.filter(pk=self.pk).values_list(
+            "torneo_estado", flat=True,
+        ).first() if self.pk else None
+        if estado_guardado is None:
+            return ("Borrador",)
+        return (estado_guardado,) + self.CAMBIOS_ESTADO.get(estado_guardado, ())
+
     def clean(self):
         super().clean()
+
+        if self.torneo_estado not in self.estados_permitidos:
+            raise ValidationError({
+                "torneo_estado": "El estado seleccionado no está permitido para este torneo.",
+            })
+
+        self.torneo_nombre = " ".join((self.torneo_nombre or "").split())
+        if not self.torneo_nombre:
+            raise ValidationError({
+                "torneo_nombre": "Escribe un nombre para el torneo; no puede contener solo espacios.",
+            })
+        if self.torneo_inicio:
+            fecha = timezone.localtime(self.torneo_inicio).date()
+            nombres = Torneo.objects.filter(
+                torneo_inicio__date=fecha,
+            ).exclude(pk=self.pk).values_list("torneo_nombre", flat=True)
+            for nombre in nombres:
+                if " ".join(nombre.split()).casefold() == self.torneo_nombre.casefold():
+                    raise ValidationError({
+                        "torneo_nombre": "Ya existe un torneo con ese nombre en la misma fecha.",
+                    })
 
         if self.torneo_inicio and self.torneo_inicio <= timezone.now():
             anterior = Torneo.objects.filter(pk=self.pk).values(
@@ -114,6 +154,15 @@ class Torneo(models.Model):
             raise ValidationError({
                 "torneo_estado": "No puedes finalizar un torneo antes de su fecha y hora de inicio.",
             })
+
+        if self.pk and self.inscripciones.exists():
+            juego_guardado = Torneo.objects.filter(pk=self.pk).values_list(
+                "torneo_juego_id", flat=True,
+            ).first()
+            if self.torneo_juego_id != juego_guardado:
+                raise ValidationError({
+                    "torneo_juego": "No puedes cambiar el juego de un torneo que ya tiene inscripciones.",
+                })
 
         if self.torneo_liga_id and self.torneo_juego_id:
             if (
@@ -246,6 +295,18 @@ class ResultadoTorneo(models.Model):
                 "posicion_final": (
                     "La posición final no puede superar la cantidad de jugadores "
                     f"confirmados de este torneo ({jugadores_confirmados})."
+                ),
+            })
+
+        posicion_ocupada = ResultadoTorneo.objects.filter(
+            inscripcion__inscripcion_torneo_id=inscripcion.inscripcion_torneo_id,
+            posicion_final=self.posicion_final,
+        ).exclude(pk=self.pk).exists()
+        if posicion_ocupada:
+            raise ValidationError({
+                "posicion_final": (
+                    f"El puesto {self.posicion_final} ya está asignado "
+                    "a otro jugador de este torneo."
                 ),
             })
 

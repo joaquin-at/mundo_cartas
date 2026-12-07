@@ -65,7 +65,7 @@ Listar torneos
                     Actualizar
                 </a>
 
-                {% if torneo.torneo_estado != "Cancelado" %}
+                {% if torneo.puede_cancelarse %}
                 <a class="button button-secondary" href="{% url 'admin_cancelar_torneo' torneo.pk %}">Cancelar torneo</a>
                 {% endif %}
                 <a class="button button-danger" href="{% url 'admin_eliminar_torneo' torneo.pk %}">Eliminar definitivamente</a>
