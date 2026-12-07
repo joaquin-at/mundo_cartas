@@ -11,9 +11,8 @@ from django.shortcuts import (
     render,
 )
 from django.views.decorators.http import require_http_methods, require_POST
-
+from django.utils import timezone
 from registro.models import Perfil
-
 from .forms import ConfirmarEliminarTorneoForm, JuegoForm, TorneoForm, ResultadoTorneoForm, ReglaPuntuacionTorneoForm
 from .models import Inscripcion, Juego, Torneo, ResultadoTorneo, ReglaPuntuacionTorneo, Liga
 from .presentacion import normalizar_nombre
@@ -40,7 +39,11 @@ def administrador_requerido(vista):
 def listar_torneos(request):
     torneos = (
         Torneo.objects
-        .filter(torneo_estado="Publicado", torneo_juego__juego_activo=True)
+        .filter(
+            torneo_estado="Publicado",
+            torneo_juego__juego_activo=True,
+            torneo_inicio__gt=timezone.now(),
+        )
         .select_related("torneo_juego", "torneo_liga")
         .order_by("torneo_inicio")
     )
@@ -71,6 +74,13 @@ def solicitar_inscripcion(request, pk):
         messages.error(
             request,
             "No puedes inscribirte porque el juego de este torneo está desactivado."
+        )
+        return redirect("listar_torneos")
+
+    if torneo.torneo_inicio <= timezone.now():
+        messages.error(
+            request,
+            "Este torneo ya comenzó y no acepta nuevas inscripciones."
         )
         return redirect("listar_torneos")
 
