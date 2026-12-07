@@ -8,6 +8,9 @@
     {% if torneo.torneo_estado == "Cancelado" %}
     <p>Este torneo ya está cancelado.</p>
     <a class="button button-secondary" href="{% url 'admin_listar_torneos' %}">Volver a torneos</a>
+    {% elif not torneo.puede_cancelarse %}
+    <p>Un torneo finalizado no se puede cancelar.</p>
+    <a class="button button-secondary" href="{% url 'admin_listar_torneos' %}">Volver a torneos</a>
     {% else %}
     <p>El torneo dejará de aparecer entre los publicados. Se conservará en la base de datos con estado Cancelado y seguirá disponible en la gestión administrativa.</p>
     <form method="post" class="admin-acciones">

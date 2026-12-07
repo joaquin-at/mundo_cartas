@@ -47,6 +47,12 @@ class Torneo(models.Model):
         ("Cancelado", "Cancelado"),
         ("Finalizado", "Finalizado"),
     ]
+    CAMBIOS_ESTADO = {
+        "Borrador": ("Publicado", "Cancelado"),
+        "Publicado": ("Finalizado", "Cancelado"),
+        "Finalizado": (),
+        "Cancelado": (),
+    }
 
     torneo_nombre = models.CharField(max_length=150)
     torneo_inicio = models.DateTimeField()
@@ -80,8 +86,26 @@ class Torneo(models.Model):
             0
         )
 
+    @property
+    def puede_cancelarse(self):
+        return "Cancelado" in self.CAMBIOS_ESTADO.get(self.torneo_estado, ())
+
+    @property
+    def estados_permitidos(self):
+        estado_guardado = Torneo.objects.filter(pk=self.pk).values_list(
+            "torneo_estado", flat=True,
+        ).first() if self.pk else None
+        if estado_guardado is None:
+            return ("Borrador",)
+        return (estado_guardado,) + self.CAMBIOS_ESTADO.get(estado_guardado, ())
+
     def clean(self):
         super().clean()
+
+        if self.torneo_estado not in self.estados_permitidos:
+            raise ValidationError({
+                "torneo_estado": "El estado seleccionado no está permitido para este torneo.",
+            })
 
         self.torneo_nombre = " ".join((self.torneo_nombre or "").split())
         if not self.torneo_nombre:

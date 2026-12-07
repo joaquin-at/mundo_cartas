@@ -84,6 +84,13 @@ def solicitar_inscripcion(request, pk):
         )
         return redirect("listar_torneos")
 
+    if torneo.torneo_estado != "Publicado":
+        messages.error(
+            request,
+            "Este torneo no está disponible para inscripciones."
+        )
+        return redirect("listar_torneos")
+
     inscripcion_existente = Inscripcion.objects.filter(
         inscripcion_usuario=request.user,
         inscripcion_torneo=torneo
@@ -108,13 +115,6 @@ def solicitar_inscripcion(request, pk):
         )
         return redirect("listar_torneos")
 
-    if torneo.torneo_estado != "Publicado":
-        messages.error(
-            request,
-            "Este torneo no está disponible para inscripciones."
-        )
-        return redirect("listar_torneos")
-
     if torneo.cupos_disponibles <= 0:
         messages.error(
             request,
@@ -123,13 +123,6 @@ def solicitar_inscripcion(request, pk):
         return redirect("listar_torneos")
 
     precio = torneo.torneo_precio
-    if precio != int(precio):
-        messages.error(
-            request,
-            "El precio del torneo debe ser un número entero."
-        )
-        return redirect("listar_torneos")
-    precio = int(precio)
 
     try:
         with transaction.atomic():
@@ -137,7 +130,7 @@ def solicitar_inscripcion(request, pk):
                 inscripcion_usuario=request.user,
                 inscripcion_torneo=torneo,
                 inscripcion_estado="Pendiente",
-                inscripcion_precio=int(precio)
+                inscripcion_precio=precio
             )
     except IntegrityError:
 
@@ -230,18 +223,21 @@ def admin_actualizar_torneo(request, pk):
 def admin_cancelar_torneo(request, pk):
     torneo = get_object_or_404(Torneo, pk=pk)
     if request.method == "POST":
-        if torneo.torneo_estado != "Cancelado":
-            torneo.torneo_estado = "Cancelado"
-            torneo.save(update_fields=["torneo_estado"])
-            messages.success(
-                request,
-                "Torneo cancelado. Se conserva su historial."
-            )
-        else:
+        if torneo.torneo_estado == "Cancelado":
             messages.info(
                 request,
                 "El torneo ya estaba cancelado."
             )
+        elif not torneo.puede_cancelarse:
+            messages.error(request, "No puedes cancelar un torneo finalizado.")
+        else:
+            actualizado = Torneo.objects.filter(
+                pk=torneo.pk, torneo_estado=torneo.torneo_estado,
+            ).update(torneo_estado="Cancelado")
+            if actualizado:
+                messages.success(request, "Torneo cancelado. Se conserva su historial.")
+            else:
+                messages.error(request, "El torneo cambió de estado. Recarga la página y vuelve a intentarlo.")
         return redirect("admin_listar_torneos")
     return render(
         request,
@@ -263,11 +259,12 @@ def admin_eliminar_torneo(request, pk):
             with transaction.atomic():
                 torneo.delete()
         except (ProtectedError, RestrictedError):
-            form.add_error(
-                None,
-                "No se puede eliminar porque existen registros "
-                "relacionados. Puedes cancelar el torneo para conservarlos."
-            )
+            mensaje = "No se puede eliminar porque existen registros relacionados."
+            if torneo.puede_cancelarse:
+                mensaje += " Puedes cancelar el torneo para conservarlos."
+            else:
+                mensaje += " Se conserva su historial."
+            form.add_error(None, mensaje)
             estado_respuesta = 409
         else:
             messages.success(

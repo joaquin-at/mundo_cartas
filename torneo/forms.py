@@ -39,6 +39,13 @@ class TorneoForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
+        estados = self.instance.estados_permitidos
+        self.fields["torneo_estado"].choices = [
+            (valor, texto) for valor, texto in Torneo.ESTADOS if valor in estados
+        ]
+        if not self.instance.pk:
+            self.fields["torneo_estado"].help_text = "El torneo se crea como Borrador. Después puedes publicarlo desde Actualizar."
+
         juegos_permitidos = Q(juego_activo=True)
         if self.instance.pk and self.instance.torneo_juego_id:
             juegos_permitidos |= Q(pk=self.instance.torneo_juego_id)
@@ -52,18 +59,6 @@ class TorneoForm(forms.ModelForm):
 
         for campo in self.fields.values():
             campo.widget.attrs["class"] = "torneo-input"
-
-    def clean_torneo_estado(self):
-        estado = self.cleaned_data["torneo_estado"]
-        if (
-            self.instance.pk
-            and self.instance.torneo_estado == "Cancelado"
-            and estado != "Cancelado"
-        ):
-            raise forms.ValidationError(
-                "No puedes reactivar un torneo cancelado."
-            )
-        return estado
 
 
 class JuegoForm(forms.ModelForm):

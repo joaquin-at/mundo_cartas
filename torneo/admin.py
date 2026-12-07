@@ -23,6 +23,15 @@ class LigaAdmin(admin.ModelAdmin):
 
 @admin.register(Torneo)
 class TorneoAdmin(admin.ModelAdmin):
+    def get_form(self, request, obj=None, **kwargs):
+        formulario = super().get_form(request, obj, **kwargs)
+        torneo = obj if obj is not None else Torneo()
+        estados = torneo.estados_permitidos
+        formulario.base_fields["torneo_estado"].choices = [
+            (valor, texto) for valor, texto in Torneo.ESTADOS if valor in estados
+        ]
+        return formulario
+
     list_display = (
         "id",
         "torneo_nombre",
