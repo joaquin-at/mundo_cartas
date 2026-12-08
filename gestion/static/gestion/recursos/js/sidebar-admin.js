@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", function () {
     const layout = document.getElementById("adminLayout");
     const sidebarToggle = document.getElementById("sidebarToggle");

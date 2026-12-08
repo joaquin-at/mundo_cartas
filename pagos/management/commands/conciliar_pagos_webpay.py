@@ -1,4 +1,3 @@
-
 from django.core.management.base import (
     BaseCommand,
     CommandError,
@@ -13,7 +12,6 @@ from pagos.models import Pago
 
 
 class Command(BaseCommand):
-
     help = (
         "Consulta y concilia los pagos de Webpay "
         "que necesitan revisión."
@@ -39,7 +37,6 @@ class Command(BaseCommand):
         )
 
         if pago_id is not None:
-
             if not Pago.objects.filter(
                 pk=pago_id
             ).exists():
@@ -62,13 +59,11 @@ class Command(BaseCommand):
             return
 
         total = len(resultados)
-
         self.stdout.write(
             f"Intentos consultados: {total}"
         )
 
         for resultado in resultados:
-
             identificador = resultado.get(
                 "pago_id",
                 "Sin ID",

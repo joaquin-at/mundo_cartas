@@ -2,11 +2,19 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.contrib.auth.models import User
+from django.utils import timezone
 
 # Create your models here.
 
 class Juego(models.Model):
+    TIPOS = [
+        ("cartas", "Juego de cartas"),
+        ("miniaturas", "Juego de miniaturas"),
+        ("otro", "Otro juego"),
+    ]
+
     juego_nombre = models.CharField(max_length=100, unique=True)
+    juego_tipo = models.CharField(max_length=20, choices=TIPOS, default="cartas")
     juego_activo = models.BooleanField(default=True)
     juego_imagen = models.ImageField(upload_to="juegos/", blank=True)
 
@@ -39,6 +47,12 @@ class Torneo(models.Model):
         ("Cancelado", "Cancelado"),
         ("Finalizado", "Finalizado"),
     ]
+    CAMBIOS_ESTADO = {
+        "Borrador": ("Publicado", "Cancelado"),
+        "Publicado": ("Finalizado", "Cancelado"),
+        "Finalizado": (),
+        "Cancelado": (),
+    }
 
     torneo_nombre = models.CharField(max_length=150)
     torneo_inicio = models.DateTimeField()
@@ -72,8 +86,83 @@ class Torneo(models.Model):
             0
         )
 
+    @property
+    def puede_cancelarse(self):
+        return "Cancelado" in self.CAMBIOS_ESTADO.get(self.torneo_estado, ())
+
+    @property
+    def estados_permitidos(self):
+        estado_guardado = Torneo.objects.filter(pk=self.pk).values_list(
+            "torneo_estado", flat=True,
+        ).first() if self.pk else None
+        if estado_guardado is None:
+            return ("Borrador",)
+        return (estado_guardado,) + self.CAMBIOS_ESTADO.get(estado_guardado, ())
+
     def clean(self):
         super().clean()
+
+        if self.torneo_estado not in self.estados_permitidos:
+            raise ValidationError({
+                "torneo_estado": "El estado seleccionado no está permitido para este torneo.",
+            })
+
+        self.torneo_nombre = " ".join((self.torneo_nombre or "").split())
+        if not self.torneo_nombre:
+            raise ValidationError({
+                "torneo_nombre": "Escribe un nombre para el torneo; no puede contener solo espacios.",
+            })
+        if self.torneo_inicio:
+            fecha = timezone.localtime(self.torneo_inicio).date()
+            nombres = Torneo.objects.filter(
+                torneo_inicio__date=fecha,
+            ).exclude(pk=self.pk).values_list("torneo_nombre", flat=True)
+            for nombre in nombres:
+                if " ".join(nombre.split()).casefold() == self.torneo_nombre.casefold():
+                    raise ValidationError({
+                        "torneo_nombre": "Ya existe un torneo con ese nombre en la misma fecha.",
+                    })
+
+        if self.torneo_inicio and self.torneo_inicio <= timezone.now():
+            anterior = Torneo.objects.filter(pk=self.pk).values(
+                "torneo_inicio", "torneo_estado",
+            ).first() if self.pk else None
+            if anterior is None:
+                raise ValidationError({
+                    "torneo_inicio": "La fecha y hora de un nuevo torneo deben ser futuras.",
+                })
+            if (
+                self.torneo_estado == "Publicado"
+                and anterior["torneo_estado"] != "Publicado"
+            ):
+                raise ValidationError({
+                    "torneo_inicio": "No puedes publicar un torneo cuya fecha y hora ya pasaron.",
+                })
+            fecha_ingresada = self.torneo_inicio.replace(second=0, microsecond=0)
+            fecha_guardada = anterior["torneo_inicio"].replace(second=0, microsecond=0)
+            if fecha_ingresada != fecha_guardada:
+                raise ValidationError({
+                    "torneo_inicio": "Si cambias la fecha del torneo, selecciona una fecha y hora futuras.",
+                })
+            self.torneo_inicio = anterior["torneo_inicio"]
+
+        if (
+            self.torneo_estado == "Finalizado"
+            and self.torneo_inicio
+            and self.torneo_inicio > timezone.now()
+        ):
+            raise ValidationError({
+                "torneo_estado": "No puedes finalizar un torneo antes de su fecha y hora de inicio.",
+            })
+
+        if self.pk and self.inscripciones.exists():
+            juego_guardado = Torneo.objects.filter(pk=self.pk).values_list(
+                "torneo_juego_id", flat=True,
+            ).first()
+            if self.torneo_juego_id != juego_guardado:
+                raise ValidationError({
+                    "torneo_juego": "No puedes cambiar el juego de un torneo que ya tiene inscripciones.",
+                })
 
         if self.torneo_liga_id and self.torneo_juego_id:
             if (
@@ -185,6 +274,41 @@ class ResultadoTorneo(models.Model):
         blank=True,
     )
 
+
+    def clean(self):
+        super().clean()
+        if self.posicion_final is None:
+            return
+        if self.posicion_final < 1:
+            raise ValidationError({
+                "posicion_final": "La posición final debe ser mayor que cero.",
+            })
+        inscripcion = Inscripcion.objects.filter(pk=self.inscripcion_id).first()
+        if inscripcion is None:
+            return
+        jugadores_confirmados = Inscripcion.objects.filter(
+            inscripcion_torneo_id=inscripcion.inscripcion_torneo_id,
+            inscripcion_estado="Confirmada",
+        ).count()
+        if self.posicion_final > jugadores_confirmados:
+            raise ValidationError({
+                "posicion_final": (
+                    "La posición final no puede superar la cantidad de jugadores "
+                    f"confirmados de este torneo ({jugadores_confirmados})."
+                ),
+            })
+
+        posicion_ocupada = ResultadoTorneo.objects.filter(
+            inscripcion__inscripcion_torneo_id=inscripcion.inscripcion_torneo_id,
+            posicion_final=self.posicion_final,
+        ).exclude(pk=self.pk).exists()
+        if posicion_ocupada:
+            raise ValidationError({
+                "posicion_final": (
+                    f"El puesto {self.posicion_final} ya está asignado "
+                    "a otro jugador de este torneo."
+                ),
+            })
 
     def calcular_puntos_torneo(self, regla):
         return (

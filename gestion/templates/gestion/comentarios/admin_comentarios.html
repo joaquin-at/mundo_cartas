@@ -15,6 +15,7 @@
             <label for="filtro-usuario">Usuario</label>
             <input id="filtro-usuario" name="usuario" value="{{ usuario }}" maxlength="100" placeholder="Nombre de usuario">
         </div>
+
         <div>
             <label for="filtro-estado">Respuesta</label>
             <select id="filtro-estado" name="estado">
@@ -23,6 +24,7 @@
                 <option value="respondido" {% if estado == 'respondido' %}selected{% endif %}>Con respuesta</option>
             </select>
         </div>
+
         <div>
             <label for="filtro-archivo">Bandeja</label>
             <select id="filtro-archivo" name="archivo">
@@ -31,6 +33,7 @@
                 <option value="todos" {% if archivo == 'todos' %}selected{% endif %}>Todos</option>
             </select>
         </div>
+
         <div class="comentarios-filtros-botones">
             <button class="button button-primary" type="submit">Filtrar</button>
             <a class="button button-secondary" href="{% url 'admin_comentarios_sugerencias' %}">Limpiar</a>
@@ -44,6 +47,7 @@
             <h2>{% if archivo == 'archivados' %}Comentarios archivados{% elif archivo == 'todos' %}Todos los comentarios{% else %}Bandeja de entrada{% endif %}</h2>
             <p>{{ comentarios.paginator.count }} comentario{{ comentarios.paginator.count|pluralize:"s" }} · Selecciona hasta 20 por página</p>
         </div>
+
         {% if archivo == 'archivados' %}<span class="comentarios-nota-archivo">Restaurar devuelve el mensaje a la bandeja de entrada.</span>{% endif %}
     </header>
 
@@ -53,6 +57,7 @@
         <div class="comentarios-seleccion-resumen" aria-live="polite">
             <strong id="cantidad-seleccionados">0</strong><span>seleccionados</span>
         </div>
+
         <div class="comentarios-acciones-lote">
             {% if archivo != 'archivados' %}
             <button class="comentarios-boton" type="submit" data-accion="archivar" data-seleccion disabled>Archivar seleccionados</button>
@@ -63,8 +68,8 @@
             {% endif %}
         </div>
     </form>
-    <noscript><p>Para archivar, restaurar o eliminar mensajes sin JavaScript, utiliza las acciones individuales.</p></noscript>
 
+    <noscript><p>Para archivar, restaurar o eliminar mensajes sin JavaScript, utiliza las acciones individuales.</p></noscript>
     <div class="admin-comentarios-tabla-wrap" tabindex="0" role="region" aria-label="Mensajes de jugadores, tabla desplazable">
         <table class="admin-comentarios-tabla">
             <thead>
@@ -73,6 +78,7 @@
                     <th>Jugador</th><th>Comentario</th><th>Acciones</th>
                 </tr>
             </thead>
+
             <tbody>
             {% for comentario in comentarios %}
                 <tr>
@@ -81,11 +87,13 @@
                         {% include "gestion/componentes/identidad_usuario.html" with usuario=comentario.usuario only %}
                         {% if comentario.archivado %}<div class="comentarios-estados"><span class="comentarios-estado is-archivado">Archivado</span></div>{% endif %}
                     </td>
+
                     <td>
                         <time class="comentarios-fecha" datetime="{{ comentario.fecha_envio|date:'c' }}">{{ comentario.fecha_envio|date:"d/m/Y · H:i" }}</time>
                         <div class="comentarios-texto">{{ comentario.mensaje|linebreaksbr }}</div>
                         {% if comentario.respuesta %}<p class="comentarios-respuesta-resumen"><strong>Respuesta:</strong> {{ comentario.respuesta|truncatechars:140 }}</p>{% endif %}
                     </td>
+
                     <td>
                         <div class="comentarios-acciones-fila">
                             <a class="comentarios-boton comentarios-boton-respuesta comentarios-accion-respuesta" href="{% url 'admin_responder_comentario' comentario.pk %}?filtros={{ filtros_accion|urlencode }}">{% if comentario.respuesta %}Ver respuesta{% else %}Responder{% endif %}</a>
@@ -95,6 +103,7 @@
                                 <input type="hidden" name="filtros" value="{{ filtros_accion }}">
                                 <button class="comentarios-boton" type="submit">{% if comentario.archivado %}Restaurar{% else %}Archivar{% endif %}</button>
                             </form>
+
                             {% if comentario.archivado %}
                             <form method="post" action="{% url 'admin_eliminar_comentarios' %}" data-eliminar-comentario>
                                 {% csrf_token %}
@@ -111,6 +120,7 @@
             </tbody>
         </table>
     </div>
+    
     {% if comentarios.has_other_pages %}
     <nav class="comentarios-paginacion" aria-label="Páginas de comentarios">
         {% if comentarios.has_previous %}<a href="?{% if filtros %}{{ filtros }}&amp;{% endif %}pagina={{ comentarios.previous_page_number }}">Anterior</a>{% endif %}
@@ -132,5 +142,6 @@
         </div>
     </form>
 </dialog>
+
 <script src="{% static 'gestion/recursos/js/admin_comentarios.js' %}?v=20261122-3" defer></script>
 {% endblock %}

@@ -1,21 +1,27 @@
 {% extends "gestion/base_admin.html" %}
 {% block titulo_pagina %}Eliminar torneo definitivamente{% endblock %}
 {% block contenido %}
+
 <section class="admin-page-heading"><span class="eyebrow">Gestión de torneos</span><h1>Eliminar torneo definitivamente</h1></section>
 <section class="panel panel-pad admin-formulario">
     <h2>{{ torneo.torneo_nombre }}</h2>
     <p>Esta acción borrará el torneo de la base de datos. No equivale a cancelarlo y no se puede deshacer desde la aplicación.</p>
+    {% if torneo.puede_cancelarse %}
     <p>Si quieres conservar su historial, utiliza Cancelar torneo.</p>
+    {% else %}
+    <p>Para conservar su historial, vuelve a la gestión de torneos sin eliminarlo.</p>
+    {% endif %}
     <form method="post">
         {% csrf_token %}
         {{ form.non_field_errors }}
         <label class="admin-game-checkbox" for="{{ form.confirmar_eliminacion.id_for_label }}">
             {{ form.confirmar_eliminacion }} {{ form.confirmar_eliminacion.label }}
         </label>
+        
         {% for error in form.confirmar_eliminacion.errors %}<p class="form-error" role="alert">{{ error }}</p>{% endfor %}
         <div class="admin-acciones">
             <button class="button button-danger" type="submit">Eliminar definitivamente</button>
-            {% if torneo.torneo_estado != "Cancelado" %}<a class="button button-secondary" href="{% url 'admin_cancelar_torneo' torneo.pk %}">Cancelar torneo en su lugar</a>{% endif %}
+            {% if torneo.puede_cancelarse %}<a class="button button-secondary" href="{% url 'admin_cancelar_torneo' torneo.pk %}">Cancelar torneo en su lugar</a>{% endif %}
             <a class="button button-secondary" href="{% url 'admin_listar_torneos' %}">Volver sin cambios</a>
         </div>
     </form>

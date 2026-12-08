@@ -6,7 +6,7 @@ from .forms import JuegoForm
 @admin.register(Juego)
 class JuegoAdmin(admin.ModelAdmin):
     form = JuegoForm
-    list_display = ("id", "juego_nombre", "juego_activo")
+    list_display = ("id", "juego_nombre", "juego_tipo", "juego_activo")
 
 
 @admin.register(Liga)
@@ -23,6 +23,15 @@ class LigaAdmin(admin.ModelAdmin):
 
 @admin.register(Torneo)
 class TorneoAdmin(admin.ModelAdmin):
+    def get_form(self, request, obj=None, **kwargs):
+        formulario = super().get_form(request, obj, **kwargs)
+        torneo = obj if obj is not None else Torneo()
+        estados = torneo.estados_permitidos
+        formulario.base_fields["torneo_estado"].choices = [
+            (valor, texto) for valor, texto in Torneo.ESTADOS if valor in estados
+        ]
+        return formulario
+
     list_display = (
         "id",
         "torneo_nombre",
@@ -53,7 +62,8 @@ class InscripcionAdmin(admin.ModelAdmin):
     )
 
     readonly_fields = ("inscripcion_fecha",)
-    
+
+
 @admin.register(ResultadoTorneo)
 class ResultadoTorneoAdmin(admin.ModelAdmin):
     list_display = (

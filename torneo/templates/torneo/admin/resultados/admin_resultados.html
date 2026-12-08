@@ -1,16 +1,12 @@
 {% extends "gestion/base_admin.html" %}
-
 {% block titulo_pagina %}
 Resultados y puntuaciones
 {% endblock %}
-
 {% block contenido %}
 
 <section class="admin-page-heading">
     <span class="eyebrow">GESTIÓN DE RESULTADOS</span>
-
     <h1>Resultados y puntuaciones</h1>
-
     <p>
         Consulta los torneos registrados para
         gestionar los resultados de sus jugadores.
@@ -25,14 +21,10 @@ Resultados y puntuaciones
 </section>
 
 <section class="panel panel-pad">
-
     <h2>Torneos registrados</h2>
-
     {% for torneo in torneos %}
-
         <div class="torneo-datos">
             <h3>{{ torneo.torneo_nombre }}</h3>
-
             <p>
                 <strong>Juego:</strong>
                 {{ torneo.torneo_juego.juego_nombre }}
@@ -53,23 +45,16 @@ Resultados y puntuaciones
                 href="{% url 'admin_resultados_detalle' torneo.pk %}">
                 Ver participantes
             </a>
-
         </div>
 
         <hr>
-
     {% empty %}
-
         <p>Todavía no hay torneos registrados.</p>
-
     {% endfor %}
-
 </section>
 
 <section class="panel panel-pad">
-
     <h2>Clasificaciones de liga</h2>
-
     <p>
         Consulta los puntos acumulados de los jugadores
         en cada liga.
@@ -78,7 +63,6 @@ Resultados y puntuaciones
     {% for liga in ligas %}
         <div class="torneo-datos">
             <h3>{{ liga.liga_nombre }}</h3>
-
             <p>
                 <strong>Juego:</strong>
                 {{ liga.liga_juego.juego_nombre }}
@@ -89,13 +73,12 @@ Resultados y puntuaciones
                 Ver clasificación
             </a>
         </div>
+
         <hr>
     {% empty %}
         <p>
             Todavía no hay ligas registradas.
         </p>
     {% endfor %}
-
 </section>
-
 {% endblock %}

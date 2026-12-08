@@ -39,6 +39,13 @@ class TorneoForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
+        estados = self.instance.estados_permitidos
+        self.fields["torneo_estado"].choices = [
+            (valor, texto) for valor, texto in Torneo.ESTADOS if valor in estados
+        ]
+        if not self.instance.pk:
+            self.fields["torneo_estado"].help_text = "El torneo se crea como Borrador. Después puedes publicarlo desde Actualizar."
+
         juegos_permitidos = Q(juego_activo=True)
         if self.instance.pk and self.instance.torneo_juego_id:
             juegos_permitidos |= Q(pk=self.instance.torneo_juego_id)
@@ -53,49 +60,39 @@ class TorneoForm(forms.ModelForm):
         for campo in self.fields.values():
             campo.widget.attrs["class"] = "torneo-input"
 
-    def clean_torneo_estado(self):
-        estado = self.cleaned_data["torneo_estado"]
-
-        if (
-            self.instance.pk
-            and self.instance.torneo_estado == "Cancelado"
-            and estado != "Cancelado"
-        ):
-            raise forms.ValidationError(
-                "No puedes reactivar un torneo cancelado."
-            )
-
-        return estado
-
 
 class JuegoForm(forms.ModelForm):
     class Meta:
         model = Juego
-        fields = ["juego_nombre", "juego_imagen", "juego_activo"]
-        labels = {"juego_nombre": "Nombre del juego", "juego_imagen": "Imagen del juego", "juego_activo": "Juego activo"}
-        help_texts = {"juego_imagen": "Opcional. PNG, JPG o WebP, hasta 5 MB. Si existe una imagen predeterminada para este juego, se mostrará; de lo contrario, quedará sin imagen.", "juego_activo": "Los juegos activos aparecen en el catálogo y se pueden seleccionar para nuevos torneos."}
+        fields = ["juego_nombre", "juego_tipo", "juego_imagen", "juego_activo"]
+        labels = {
+            "juego_nombre": "Nombre del juego",
+            "juego_tipo": "Tipo de juego",
+            "juego_imagen": "Imagen del juego",
+            "juego_activo": "Juego activo",
+        }
+        help_texts = {
+            "juego_imagen": "Opcional. PNG, JPG o WebP, hasta 5 MB. Si no subes una imagen o quitas la actual, el juego se mostrará sin imagen.",
+            "juego_activo": "Los juegos activos aparecen en el catálogo y se pueden seleccionar para nuevos torneos. Al desactivar un juego, sus torneos dejan de aceptar nuevas inscripciones.",
+        }
         widgets = {
             "juego_nombre": forms.TextInput(attrs={"class": "torneo-input", "autofocus": True}),
+            "juego_tipo": forms.Select(attrs={"class": "torneo-input"}),
             "juego_imagen": forms.ClearableFileInput(attrs={"accept": "image/png,image/jpeg,image/webp", "class": "admin-game-file"}),
         }
-
 
     def clean_juego_nombre(self):
         nombre = self.cleaned_data["juego_nombre"].strip()
         nombre_normalizado = normalizar_nombre(nombre)
         juegos = Juego.objects.all()
-
         if self.instance.pk:
             juegos = juegos.exclude(pk=self.instance.pk)
-
         for juego in juegos:
             if normalizar_nombre(juego.juego_nombre) == nombre_normalizado:
                 raise forms.ValidationError(
                     "Ya existe un juego con ese nombre."
                 )
         return nombre
-
-
 
 
     def clean_juego_imagen(self):
@@ -106,7 +103,6 @@ class JuegoForm(forms.ModelForm):
                     "La imagen no puede superar los 5 MB."
                 )
             formato = imagen.image.format
-
             if formato not in ["PNG", "JPEG", "WEBP"]:
                 raise forms.ValidationError(
                     "Selecciona una imagen PNG, JPG o WebP."
@@ -120,7 +116,6 @@ class ConfirmarEliminarTorneoForm(forms.Form):
         required=True,
         error_messages={"required": "Debes confirmar la eliminación definitiva del torneo."},
     )
-
 
 
 class ResultadoTorneoForm(forms.ModelForm):
@@ -164,8 +159,8 @@ class ResultadoTorneoForm(forms.ModelForm):
                     "Un jugador que no participó no puede tener "
                     "resultados ni posición final."
                 )
-
         return datos
+
 
 class ReglaPuntuacionTorneoForm(forms.ModelForm):
     class Meta:
@@ -182,4 +177,3 @@ class ReglaPuntuacionTorneoForm(forms.ModelForm):
             "puntos_empate": "Puntos por empate",
             "puntos_derrota": "Puntos por derrota",
         }
-

@@ -11,16 +11,14 @@ from django.shortcuts import (
     render,
 )
 from django.views.decorators.http import require_http_methods, require_POST
-
+from django.utils import timezone
 from registro.models import Perfil
-
 from .forms import ConfirmarEliminarTorneoForm, JuegoForm, TorneoForm, ResultadoTorneoForm, ReglaPuntuacionTorneoForm
 from .models import Inscripcion, Juego, Torneo, ResultadoTorneo, ReglaPuntuacionTorneo, Liga
 from .presentacion import normalizar_nombre
 from .services import obtener_clasificacion_liga
 
 
-# DECORADOR: SOLO ADMINISTRADORES
 def administrador_requerido(vista):
     @wraps(vista)
     @login_required
@@ -34,21 +32,21 @@ def administrador_requerido(vista):
             raise PermissionDenied(
                 "No tienes permisos de administrador."
             )
-
         return vista(request, *args, **kwargs)
-
     return wrapper
 
 
-# LISTADO PÚBLICO
 def listar_torneos(request):
     torneos = (
         Torneo.objects
-        .filter(torneo_estado="Publicado")
+        .filter(
+            torneo_estado="Publicado",
+            torneo_juego__juego_activo=True,
+            torneo_inicio__gt=timezone.now(),
+        )
         .select_related("torneo_juego", "torneo_liga")
         .order_by("torneo_inicio")
     )
-
     return render(
         request,
         "torneo/publico/listar.html",
@@ -56,15 +54,10 @@ def listar_torneos(request):
     )
 
 
-# SOLICITAR INSCRIPCIÓN A UN TORNEO
-
 @login_required
 @require_POST
 def solicitar_inscripcion(request, pk):
-
-    torneo = get_object_or_404(Torneo, pk=pk)
-
-    # Verificar que el usuario sea jugador.
+    torneo = get_object_or_404(Torneo.objects.select_related("torneo_juego"), pk=pk)
     es_jugador = Perfil.objects.filter(
         user=request.user,
         rol__nombre="Jugador"
@@ -77,22 +70,37 @@ def solicitar_inscripcion(request, pk):
         )
         return redirect("listar_torneos")
 
-    # Buscar si el jugador ya tiene una inscripción.
+    if not torneo.torneo_juego.juego_activo:
+        messages.error(
+            request,
+            "No puedes inscribirte porque el juego de este torneo está desactivado."
+        )
+        return redirect("listar_torneos")
+
+    if torneo.torneo_inicio <= timezone.now():
+        messages.error(
+            request,
+            "Este torneo ya comenzó y no acepta nuevas inscripciones."
+        )
+        return redirect("listar_torneos")
+
+    if torneo.torneo_estado != "Publicado":
+        messages.error(
+            request,
+            "Este torneo no está disponible para inscripciones."
+        )
+        return redirect("listar_torneos")
+
     inscripcion_existente = Inscripcion.objects.filter(
         inscripcion_usuario=request.user,
         inscripcion_torneo=torneo
     ).first()
-
     if inscripcion_existente is not None:
-
-        # Si está pendiente, permitir continuar al pago.
         if inscripcion_existente.inscripcion_estado == "Pendiente":
             return redirect(
                 "resumen_pago",
                 inscripcion_id=inscripcion_existente.pk
             )
-
-        # Si ya está confirmada, no volver a cobrar.
         if inscripcion_existente.inscripcion_estado == "Confirmada":
             messages.info(
                 request,
@@ -107,15 +115,6 @@ def solicitar_inscripcion(request, pk):
         )
         return redirect("listar_torneos")
 
-    # Validar que el torneo esté publicado.
-    if torneo.torneo_estado != "Publicado":
-        messages.error(
-            request,
-            "Este torneo no está disponible para inscripciones."
-        )
-        return redirect("listar_torneos")
-
-    # Validar los cupos.
     if torneo.cupos_disponibles <= 0:
         messages.error(
             request,
@@ -123,43 +122,22 @@ def solicitar_inscripcion(request, pk):
         )
         return redirect("listar_torneos")
 
-    # El proyecto utiliza pesos chilenos enteros.
-
-    # Obtener el precio del torneo.
     precio = torneo.torneo_precio
-
-    # Validar que el precio sea un número entero.
-    # Funciona tanto con int como con Decimal.
-    if precio != int(precio):
-        messages.error(
-            request,
-            "El precio del torneo debe ser un número entero."
-        )
-        return redirect("listar_torneos")
-
-    # Convertir el precio a pesos chilenos enteros.
-    precio = int(precio)
-
 
     try:
         with transaction.atomic():
-
             inscripcion = Inscripcion.objects.create(
                 inscripcion_usuario=request.user,
                 inscripcion_torneo=torneo,
                 inscripcion_estado="Pendiente",
-                inscripcion_precio=int(precio)
+                inscripcion_precio=precio
             )
-
     except IntegrityError:
 
-        # Puede ocurrir si dos solicitudes intentan
-        # crear la misma inscripción al mismo tiempo.
         inscripcion = Inscripcion.objects.filter(
             inscripcion_usuario=request.user,
             inscripcion_torneo=torneo
         ).first()
-
         if (
             inscripcion is not None
             and inscripcion.inscripcion_estado == "Pendiente"
@@ -175,14 +153,12 @@ def solicitar_inscripcion(request, pk):
         )
         return redirect("listar_torneos")
 
-    # Llevar directamente al resumen de pago.
     return redirect(
         "resumen_pago",
         inscripcion_id=inscripcion.pk
     )
 
 
-# LISTAR TODOS LOS TORNEOS
 @administrador_requerido
 def admin_listar_torneos(request):
     torneos = (
@@ -190,7 +166,6 @@ def admin_listar_torneos(request):
         .select_related("torneo_juego", "torneo_liga")
         .order_by("-torneo_inicio")
     )
-
     return render(
         request,
         "torneo/admin/torneos/admin_listar.html",
@@ -198,19 +173,15 @@ def admin_listar_torneos(request):
     )
 
 
-
 @administrador_requerido
 def admin_crear_torneo(request):
     form = TorneoForm()
-
     if request.method == "POST":
         form = TorneoForm(request.POST)
-
         if form.is_valid():
             form.save()
             messages.success(request, "Torneo creado correctamente.")
             return redirect("admin_listar_torneos")
-
     return render(
         request,
         "torneo/admin/torneos/admin_torneo_formulario.html",
@@ -222,26 +193,19 @@ def admin_crear_torneo(request):
     )
 
 
-# ACTUALIZAR TORNEO
 @administrador_requerido
 def admin_actualizar_torneo(request, pk):
     torneo = get_object_or_404(Torneo, pk=pk)
-
     form = TorneoForm(instance=torneo)
-
     if request.method == "POST":
         form = TorneoForm(request.POST, instance=torneo)
-
         if form.is_valid():
             form.save()
-
             messages.success(
                 request,
                 "Torneo actualizado correctamente."
             )
-
             return redirect("admin_listar_torneos")
-
     return render(
         request,
         "torneo/admin/torneos/admin_torneo_formulario.html",
@@ -254,30 +218,27 @@ def admin_actualizar_torneo(request, pk):
     )
 
 
-
-# CANCELAR TORNEO
 @administrador_requerido
 @require_http_methods(["GET", "POST"])
 def admin_cancelar_torneo(request, pk):
     torneo = get_object_or_404(Torneo, pk=pk)
-
     if request.method == "POST":
-        if torneo.torneo_estado != "Cancelado":
-            torneo.torneo_estado = "Cancelado"
-            torneo.save(update_fields=["torneo_estado"])
-
-            messages.success(
-                request,
-                "Torneo cancelado. Se conserva su historial."
-            )
-        else:
+        if torneo.torneo_estado == "Cancelado":
             messages.info(
                 request,
                 "El torneo ya estaba cancelado."
             )
-
+        elif not torneo.puede_cancelarse:
+            messages.error(request, "No puedes cancelar un torneo finalizado.")
+        else:
+            actualizado = Torneo.objects.filter(
+                pk=torneo.pk, torneo_estado=torneo.torneo_estado,
+            ).update(torneo_estado="Cancelado")
+            if actualizado:
+                messages.success(request, "Torneo cancelado. Se conserva su historial.")
+            else:
+                messages.error(request, "El torneo cambió de estado. Recarga la página y vuelve a intentarlo.")
         return redirect("admin_listar_torneos")
-
     return render(
         request,
         "torneo/admin/torneos/admin_cancelar.html",
@@ -285,42 +246,34 @@ def admin_cancelar_torneo(request, pk):
     )
 
 
-
-# ELIMINAR TORNEO DEFINITIVAMENTE
 @administrador_requerido
 @require_http_methods(["GET", "POST"])
 def admin_eliminar_torneo(request, pk):
     torneo = get_object_or_404(Torneo, pk=pk)
-
     form = ConfirmarEliminarTorneoForm(
         request.POST if request.method == "POST" else None
     )
-
     estado_respuesta = 200
-
     if request.method == "POST" and form.is_valid():
         try:
             with transaction.atomic():
                 torneo.delete()
-
         except (ProtectedError, RestrictedError):
-            form.add_error(
-                None,
-                "No se puede eliminar porque existen registros "
-                "relacionados. Puedes cancelar el torneo para conservarlos."
-            )
+            mensaje = "No se puede eliminar porque existen registros relacionados."
+            if torneo.puede_cancelarse:
+                mensaje += " Puedes cancelar el torneo para conservarlos."
+            else:
+                mensaje += " Se conserva su historial."
+            form.add_error(None, mensaje)
             estado_respuesta = 409
-
         else:
             messages.success(
                 request,
                 "Torneo eliminado definitivamente."
             )
             return redirect("admin_listar_torneos")
-
     elif request.method == "POST":
         estado_respuesta = 400
-
     return render(
         request,
         "torneo/admin/torneos/admin_eliminar.html",
@@ -332,7 +285,6 @@ def admin_eliminar_torneo(request, pk):
     )
 
 
-# LISTAR JUEGOS
 @administrador_requerido
 @require_http_methods(["GET"])
 def admin_listar_juegos(request):
@@ -340,18 +292,14 @@ def admin_listar_juegos(request):
         total_torneos=Count("torneos", distinct=True),
         total_ligas=Count("ligas", distinct=True),
     ).order_by("juego_nombre")
-
     busqueda = request.GET.get("q", "").strip()[:100]
     estado = request.GET.get("estado", "todos")
-
     if estado not in {"todos", "activos", "inactivos"}:
         estado = "todos"
-
     if estado != "todos":
         juegos = juegos.filter(
             juego_activo=(estado == "activos")
         )
-
     filtro = normalizar_nombre(busqueda)
 
     juegos = [
@@ -372,7 +320,6 @@ def admin_listar_juegos(request):
     )
 
 
-# CREAR JUEGO
 @administrador_requerido
 @require_http_methods(["GET", "POST"])
 def admin_crear_juego(request):
@@ -380,17 +327,13 @@ def admin_crear_juego(request):
         request.POST if request.method == "POST" else None,
         request.FILES if request.method == "POST" else None
     )
-
     if request.method == "POST" and form.is_valid():
         form.save()
-
         messages.success(
             request,
             "Juego creado correctamente."
         )
-
         return redirect("admin_listar_juegos")
-
     return render(
         request,
         "torneo/admin/juegos/admin_juego_formulario.html",
@@ -402,7 +345,6 @@ def admin_crear_juego(request):
     )
 
 
-# ACTUALIZAR JUEGO
 @administrador_requerido
 @require_http_methods(["GET", "POST"])
 def admin_actualizar_juego(request, pk):
@@ -421,9 +363,7 @@ def admin_actualizar_juego(request, pk):
             request,
             "Juego actualizado correctamente."
         )
-
         return redirect("admin_listar_juegos")
-
     return render(
         request,
         "torneo/admin/juegos/admin_juego_formulario.html",
@@ -436,7 +376,6 @@ def admin_actualizar_juego(request, pk):
     )
 
 
-# DESACTIVAR JUEGO
 @administrador_requerido
 @require_http_methods(["GET", "POST"])
 def admin_desactivar_juego(request, pk):
@@ -451,9 +390,7 @@ def admin_desactivar_juego(request, pk):
                 request,
                 "Juego desactivado. Sus torneos y ligas se conservan."
             )
-
         return redirect("admin_listar_juegos")
-
     return render(
         request,
         "torneo/admin/juegos/admin_juego_desactivar.html",
@@ -473,11 +410,11 @@ def admin_resultados_torneos(request):
         .select_related("liga_juego")
         .order_by("liga_nombre")
     )
-
     return render(request, "torneo/admin/resultados/admin_resultados.html", {
         "torneos": torneos,
         "ligas": ligas,
     })
+
 
 @administrador_requerido
 def admin_resultados_detalle(request, pk):
@@ -529,6 +466,8 @@ def admin_registrar_resultado(request, pk, inscripcion_id):
     resultado = ResultadoTorneo.objects.filter(
         inscripcion=inscripcion
     ).first()
+    if resultado is None:
+        resultado = ResultadoTorneo(inscripcion=inscripcion)
 
     form = ResultadoTorneoForm(
         request.POST if request.method == "POST" else None,
@@ -538,7 +477,6 @@ def admin_registrar_resultado(request, pk, inscripcion_id):
     if request.method == "POST" and form.is_valid():
         resultado = form.save(commit=False)
         resultado.inscripcion = inscripcion
-
         if resultado.participo:
             if (
                 resultado.puntos_victoria_aplicados is None
@@ -560,17 +498,13 @@ def admin_registrar_resultado(request, pk, inscripcion_id):
             )
         else:
             resultado.puntos_torneo_guardados = None
-
         resultado.save()
-
 
         messages.success(
             request,
             "Resultado guardado correctamente.",
         )
-
         return redirect("admin_resultados_detalle", pk=torneo.pk)
-
     return render(request, "torneo/admin/resultados/admin_resultado_form.html", {
         "torneo": torneo,
         "inscripcion": inscripcion,
@@ -581,9 +515,7 @@ def admin_registrar_resultado(request, pk, inscripcion_id):
 @administrador_requerido
 def admin_clasificacion_liga(request, pk):
     liga = get_object_or_404(Liga, pk=pk)
-
     clasificacion = obtener_clasificacion_liga(liga)
-
     return render(
         request,
         "torneo/admin/ligas/admin_clasificacion_liga.html",
@@ -597,26 +529,20 @@ def admin_clasificacion_liga(request, pk):
 @administrador_requerido
 @require_http_methods(["GET", "POST"])
 def admin_configurar_puntuacion(request):
-
     regla, _ = ReglaPuntuacionTorneo.objects.get_or_create(
         nombre="Puntuación estándar",
     )
-
     form = ReglaPuntuacionTorneoForm(
         request.POST if request.method == "POST" else None,
         instance=regla,
     )
-
     if request.method == "POST" and form.is_valid():
         form.save()
-
         messages.success(
             request,
             "Reglas de puntuación actualizadas correctamente.",
         )
-
         return redirect("admin_configurar_puntuacion")
-
     return render(
         request,
         "torneo/admin/puntuacion/admin_configurar_puntuacion.html",

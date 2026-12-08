@@ -1,13 +1,10 @@
-
 import logging
 from datetime import timedelta
-
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
-
 from .models import Pago
 from .services import registrar_resultado_webpay
 from .webpay import obtener_cliente_webpay
@@ -18,7 +15,6 @@ logger = logging.getLogger(__name__)
 INTERVALO_REVISION = timedelta(minutes=5)
 INTERVALO_EXPIRADOS = timedelta(hours=1)
 VENTANA_CONSULTA = timedelta(days=7)
-
 
 
 def marcar_pago_para_revision(pago_id):
@@ -286,7 +282,6 @@ def consultar_pago_webpay(pago_id):
             resultado_registro is True
         ),
     }
-
 
 
 def revisar_pagos_pendientes():

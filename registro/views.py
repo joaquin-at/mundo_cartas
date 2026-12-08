@@ -32,7 +32,6 @@ def registrar_usuario(request):
     )
 
 
-
 @require_http_methods(["GET", "POST"])
 def iniciar_sesion(request):
     siguiente = request.POST.get("next") or request.GET.get("next", "")

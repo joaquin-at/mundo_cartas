@@ -1,25 +1,19 @@
 {% extends "gestion/base_admin.html" %}
-
 {% block titulo_pagina %}
 Clasificación de liga
 {% endblock %}
-
 {% block contenido %}
 
 <section class="admin-page-heading">
     <span class="eyebrow">CLASIFICACIÓN DE LIGA</span>
-
     <h1>{{ liga.liga_nombre }}</h1>
-
     <p>
         Juego: {{ liga.liga_juego.juego_nombre }}
     </p>
 </section>
 
 <section class="panel panel-pad">
-
     <h2>Tabla de posiciones</h2>
-
     <div class="table-wrap">
         <table class="ranking-table">
             <thead>
@@ -42,6 +36,7 @@ Clasificación de liga
                         </td>
                     </tr>
                 {% empty %}
+                
                     <tr>
                         <td colspan="4">
                             Todavía no hay resultados registrados
@@ -57,7 +52,5 @@ Clasificación de liga
        href="{% url 'admin_resultados_torneos' %}">
         Volver a resultados
     </a>
-
 </section>
-
 {% endblock %}

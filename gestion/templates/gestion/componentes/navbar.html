@@ -6,9 +6,11 @@
             <img class="brand-logo" src="{% static 'gestion/recursos/assets/logo-mundo-cartas-symbol.png' %}" alt="">
             <span>MUNDO CARTAS<small>EXPLORA MUNDOS, FORJA LEYENDAS</small></span>
         </a>
+
         <button class="site-menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav-content" aria-label="Abrir menú principal">
             <span aria-hidden="true">☰</span>
         </button>
+
         <div class="site-nav-content" id="site-nav-content">
             <div class="nav-links">
                 {% if user.is_authenticated and user.perfil.rol.nombre == "Administrador" %}
@@ -22,12 +24,14 @@
                 <a href="{% url 'listar_juegos' %}" {% if ruta == 'listar_juegos' or ruta == 'detalle_juego' %}class="active" aria-current="page"{% endif %}>Juegos</a>
                 {% endif %}
             </div>
+
             <div class="profile-nav">
                 {% if user.is_authenticated %}
                 <div class="profile-copy">
                     <strong>{{ user.username }}</strong>
                     <small>{{ user.perfil.rol.nombre }}</small>
                 </div>
+
                 {% if user.perfil.rol.nombre != "Administrador" %}
                 <a class="button button-secondary" href="{% url 'mi_perfil' %}" {% if ruta == 'mi_perfil' %}aria-current="page"{% endif %}>Mi perfil</a>
                 {% endif %}
@@ -35,6 +39,7 @@
                     {% csrf_token %}
                     <button class="button button-secondary" type="submit">Cerrar sesión</button>
                 </form>
+                
                 {% else %}
                 <a class="button button-secondary" href="{% url 'iniciar_sesion' %}" {% if ruta == 'iniciar_sesion' %}aria-current="page"{% endif %}>Iniciar sesión</a>
                 <a class="button button-primary" href="{% url 'registro' %}" {% if ruta == 'registro' %}aria-current="page"{% endif %}>Crear cuenta</a>
@@ -43,5 +48,6 @@
         </div>
     </nav>
 </header>
+
 {% endwith %}
 <script src="{% static 'gestion/recursos/js/navbar.js' %}?v=20261116-2" defer></script>
