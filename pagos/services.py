@@ -227,23 +227,26 @@ def registrar_resultado_webpay(pago_id, respuesta):
         )
 
         pago.pago_estado_transbank = estado_transbank
+        pago.pago_codigo_respuesta = respuesta.get("response_code")
         pago.pago_ultima_verificacion = timezone.now()
 
         campos_basicos = [
             "pago_estado",
             "pago_estado_transbank",
+            "pago_codigo_respuesta",
             "pago_ultima_verificacion",
         ]
 
         # Un pago aprobado no vuelve a procesarse.
-        if pago.pago_estado == "Aprobado":
+        if pago.pago_estado in ("Aprobado", "Devuelto"):
             pago.save(
                 update_fields=[
                     "pago_estado_transbank",
+                    "pago_codigo_respuesta",
                     "pago_ultima_verificacion",
                 ]
             )
-            return True
+            return pago.pago_estado == "Aprobado"
 
         # Una incidencia ya identificada necesita
         # resolución controlada, no automática.
@@ -251,6 +254,7 @@ def registrar_resultado_webpay(pago_id, respuesta):
             pago.save(
                 update_fields=[
                     "pago_estado_transbank",
+                    "pago_codigo_respuesta",
                     "pago_ultima_verificacion",
                 ]
             )

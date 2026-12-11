@@ -1,6 +1,146 @@
-from .models import ResultadoTorneo
-from django.db.models import Sum
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.db.models import F, Q, Sum
+from django.utils import timezone
+
 from django.contrib.auth import get_user_model
+from .models import Inscripcion, ResultadoTorneo, Torneo
+
+
+def confirmar_inscripcion_gratuita(usuario, torneo_id):
+    """Confirma una inscripción sin crear una venta ni iniciar Webpay."""
+
+    with transaction.atomic():
+        # Bloquear el torneo antes de volver a revisar sus cupos.
+        Torneo.objects.filter(pk=torneo_id).update(
+            torneo_cuposOcupados=F("torneo_cuposOcupados")
+        )
+
+        torneo = Torneo.objects.select_related(
+            "torneo_juego"
+        ).get(pk=torneo_id)
+
+        if torneo.torneo_estado != "Publicado":
+            raise ValidationError("El torneo ya no está disponible.")
+
+        if torneo.torneo_juego.juego_activo is False:
+            raise ValidationError("El juego de este torneo está desactivado.")
+
+        if torneo.torneo_inicio <= timezone.now():
+            raise ValidationError("El torneo ya comenzó.")
+
+        inscripcion = Inscripcion.objects.filter(
+            inscripcion_usuario=usuario,
+            inscripcion_torneo=torneo,
+        ).first()
+
+        if inscripcion and inscripcion.inscripcion_estado == "Confirmada":
+            return inscripcion
+
+        if inscripcion and inscripcion.inscripcion_estado == "Cancelada":
+            raise ValidationError(
+                "Esta inscripción está cancelada y no se puede reactivar automáticamente."
+            )
+
+        if inscripcion and inscripcion.inscripcion_precio != 0:
+            raise ValidationError(
+                "Esta inscripción tiene un precio guardado y debe pagarse con ese monto."
+            )
+
+        if not inscripcion and torneo.torneo_precio != 0:
+            raise ValidationError("Este torneo ya no es gratuito.")
+
+        ahora = timezone.now()
+        reservas = Inscripcion.objects.filter(
+            inscripcion_torneo=torneo,
+            inscripcion_estado="Pendiente",
+            inscripcion_reserva_hasta__isnull=False,
+        )
+
+        if inscripcion:
+            reservas = reservas.exclude(pk=inscripcion.pk)
+
+        reservas = reservas.filter(
+            Q(inscripcion_reserva_hasta__gt=ahora)
+            |
+            Q(
+                detalle_venta__detalle_venta__pagos__pago_estado__in=[
+                    "Pendiente",
+                    "Revision",
+                    "Incidencia",
+                ]
+            )
+        ).exclude(
+            Q(
+                detalle_venta__detalle_venta__pagos__pago_estado="Incidencia",
+            )
+            & Q(
+                detalle_venta__detalle_venta__pagos__pago_estado_transbank="AUTHORIZED",
+            )
+        ).distinct().count()
+
+        if torneo.torneo_cuposOcupados + reservas >= torneo.torneo_cupoMaximo:
+            raise ValidationError("Este torneo no tiene cupos disponibles.")
+
+        actualizados = Torneo.objects.filter(
+            pk=torneo.pk,
+            torneo_estado="Publicado",
+            torneo_juego__juego_activo=True,
+            torneo_inicio__gt=ahora,
+            torneo_cuposOcupados__lt=F("torneo_cupoMaximo"),
+        ).update(
+            torneo_cuposOcupados=F("torneo_cuposOcupados") + 1
+        )
+
+        if actualizados != 1:
+            raise ValidationError("Este torneo no tiene cupos disponibles.")
+
+        if inscripcion:
+            # Limpiar una venta sin cobros que pudo crearse antes
+            # de confirmar directamente los torneos gratuitos.
+            from pagos.models import Venta
+
+            venta = Venta.objects.filter(
+                detalle__detalle_inscripcion=inscripcion,
+            ).first()
+
+            if venta:
+                tiene_pago_no_resuelto = venta.pagos.filter(
+                    pago_estado__in=[
+                        "Pendiente",
+                        "Revision",
+                        "Incidencia",
+                        "Aprobado",
+                        "Devuelto",
+                    ],
+                ).exists()
+
+                if tiene_pago_no_resuelto:
+                    raise ValidationError(
+                        "Esta inscripción tiene un pago que debe revisarse antes de confirmarla gratis."
+                    )
+
+                if venta.venta_estado == "Pendiente":
+                    venta.venta_estado = "Cancelada"
+                    venta.save(update_fields=["venta_estado"])
+
+            inscripcion.inscripcion_estado = "Confirmada"
+            inscripcion.inscripcion_reserva_hasta = None
+            inscripcion.save(
+                update_fields=[
+                    "inscripcion_estado",
+                    "inscripcion_reserva_hasta",
+                ]
+            )
+        else:
+            inscripcion = Inscripcion.objects.create(
+                inscripcion_usuario=usuario,
+                inscripcion_torneo=torneo,
+                inscripcion_estado="Confirmada",
+                inscripcion_precio=0,
+            )
+
+        return inscripcion
 
 
 def obtener_clasificacion_liga(liga):

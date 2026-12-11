@@ -23,7 +23,7 @@ class Command(BaseCommand):
                 "PARTIALLY_NULLIFIED",
             ]
         ).exclude(
-            pago_estado="Aprobado"
+            pago_estado__in=["Aprobado", "Devuelto"]
         )
 
         for pago in pagos_por_revisar:

@@ -1,0 +1,52 @@
+{% extends "gestion/base_admin.html" %}
+
+{% block titulo_pagina %}Registrar devolución{% endblock %}
+
+{% block contenido %}
+<section class="admin-page-heading">
+    <span class="eyebrow">ADMINISTRACIÓN DE PAGOS</span>
+    <h1>Registrar devolución</h1>
+    <p>Pago #{{ pago.pk }} · {{ pago.pago_venta.detalle.detalle_inscripcion.inscripcion_torneo.torneo_nombre }}</p>
+</section>
+
+<section class="panel panel-pad">
+    <h2>Datos del pago</h2>
+    <p><strong>Jugador:</strong> {{ pago.pago_venta.venta_usuario.username }}</p>
+    <p><strong>Monto a devolver:</strong> ${{ pago.pago_monto|floatformat:0 }}</p>
+    <p><strong>Orden Webpay:</strong> {{ pago.pago_orden_compra }}</p>
+    <p><strong>Código de autorización:</strong> {{ pago.pago_codigo_autorizacion|default:"No registrado" }}</p>
+
+    {% if puede_devolver %}
+    <p>
+        Esta pantalla solo registra la devolución. Primero realiza la devolución
+        completa en Transbank y luego ingresa aquí el comprobante.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="form-field">
+            {{ form.referencia.label_tag }}
+            {{ form.referencia }}
+            {% if form.referencia.help_text %}<small>{{ form.referencia.help_text }}</small>{% endif %}
+            {{ form.referencia.errors }}
+        </div>
+
+        <div class="form-field">
+            {{ form.confirmar }}
+            {{ form.confirmar.label_tag }}
+            {{ form.confirmar.errors }}
+        </div>
+
+        <button class="button button-primary" type="submit">Guardar devolución</button>
+        <a class="button button-secondary" href="{% url 'admin_incidencias_pagos' %}">Volver</a>
+    </form>
+    {% else %}
+    <p>
+        No se puede registrar una devolución porque Transbank no confirma
+        una autorización aprobada para este pago.
+    </p>
+    <a class="button button-secondary" href="{% url 'admin_incidencias_pagos' %}">Volver a incidencias</a>
+    {% endif %}
+</section>
+{% endblock %}
