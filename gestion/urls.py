@@ -16,6 +16,7 @@ urlpatterns = [
     path("mi-perfil/desactivacion/cancelar/", jugadores.cancelar_desactivacion, name="cancelar_desactivacion"),
     path("gestion/comentarios/",views.admin_comentarios_sugerencias,name="admin_comentarios_sugerencias",),
     path("mi-perfil/", views.mi_perfil, name="mi_perfil"),
+    path("mi-perfil/inscripciones/<int:inscripcion_id>/cancelar/", views.cancelar_inscripcion, name="cancelar_inscripcion"),
     path("mi-perfil/contrasena/", views.cambiar_contrasena, name="cambiar_contrasena"),
     path("mi-perfil/foto/", views.actualizar_foto_perfil, name="actualizar_foto_perfil"),
     path("mi-perfil/enviar-comentario/",views.enviar_comentario_sugerencia,name="enviar_comentario_sugerencia",),
