@@ -1,4 +1,5 @@
 {% extends "gestion/base_admin.html" %}
+{% load static %}
 
 {% block titulo_pagina %}Gestión de jugadores{% endblock %}
 
@@ -16,7 +17,7 @@
     <form method="get" class="jugadores-filtros">
         <div>
             <label for="buscar-jugador">Buscar jugador</label>
-            <input id="buscar-jugador" name="q" value="{{ busqueda }}" maxlength="100" placeholder="Usuario, nombre, correo o teléfono">
+            <input id="buscar-jugador" name="q" value="{{ busqueda }}" maxlength="100" placeholder="Nombre, usuario, correo, ciudad o teléfono">
         </div>
         <div>
             <label for="estado-jugador">Estado</label>
@@ -34,16 +35,27 @@
     <div class="jugadores-tabla-contenedor" tabindex="0" role="region" aria-label="Listado de jugadores">
         <table class="jugadores-tabla">
             <thead>
-                <tr><th>Jugador</th><th>Contacto</th><th>Estado</th><th>Inscripciones</th><th>Acciones</th></tr>
+                <tr><th>Jugador</th><th>Contacto</th><th>Puntos totales</th><th>Torneos</th><th>Victorias</th><th>Top 4</th><th>Win rate</th><th>Estado</th><th>Acciones</th></tr>
             </thead>
             <tbody>
                 {% for jugador in jugadores %}
                 <tr>
                     <td>
-                        {% include "gestion/componentes/identidad_usuario.html" with usuario=jugador only %}
-                        <span class="jugadores-dato">{{ jugador.get_full_name|default:"Sin nombre registrado" }}</span>
+                        <div class="jugadores-lista-identidad">
+                            {% include "gestion/componentes/avatar_usuario.html" with usuario=jugador clase="jugadores-lista-avatar" only %}
+                            <span>
+                                <strong>{{ jugador.get_full_name|default:"Sin nombre registrado" }}</strong>
+                                <span class="jugadores-dato">@{{ jugador.username }}</span>
+                                <span class="jugadores-ciudad">{{ jugador.perfil.ciudad|default:"Sin ciudad registrada" }}</span>
+                            </span>
+                        </div>
                     </td>
                     <td>{{ jugador.email|default:"Sin correo" }}<span class="jugadores-dato">{{ jugador.perfil.telefono|default:"Sin teléfono" }}</span></td>
+                    <td><strong class="jugadores-puntos">{{ jugador.estadisticas.puntos }}</strong></td>
+                    <td>{{ jugador.estadisticas.torneos_jugados }}</td>
+                    <td>{{ jugador.estadisticas.victorias }}</td>
+                    <td>{{ jugador.estadisticas.top4 }}</td>
+                    <td><strong>{{ jugador.estadisticas.win_rate|floatformat:1 }}%</strong><span class="jugadores-dato">{{ jugador.estadisticas.victorias }}/{{ jugador.estadisticas.partidas }} partidas</span></td>
                     <td>
                         <span class="jugadores-estado {% if not jugador.is_active %}is-inactivo{% endif %}">{% if jugador.is_active %}Activo{% else %}Inactivo{% endif %}</span>
                         {% if jugador.perfil.desactivacion_solicitada_el %}
@@ -51,9 +63,9 @@
                         <time class="jugadores-dato" datetime="{{ jugador.perfil.desactivacion_solicitada_el|date:'c' }}">{{ jugador.perfil.desactivacion_solicitada_el|date:"d/m/Y H:i" }}</time>
                         {% endif %}
                     </td>
-                    <td>{{ jugador.inscripciones_total }}</td>
                     <td>
                         <div class="jugadores-acciones">
+                            <a class="comentarios-boton" href="{% url 'admin_detalle_jugador' jugador.pk %}">Ver historial</a>
                             <a class="comentarios-boton" href="{% url 'admin_editar_jugador' jugador.pk %}">Editar</a>
                             <a class="comentarios-boton" href="{% url 'admin_cambiar_contrasena_jugador' jugador.pk %}">Restablecer contraseña</a>
                             {% if jugador.is_active %}
@@ -68,7 +80,7 @@
                     </td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="5" class="jugadores-vacio">No se encontraron jugadores con estos filtros.</td></tr>
+                <tr><td colspan="9" class="jugadores-vacio">No se encontraron jugadores con estos filtros.</td></tr>
                 {% endfor %}
             </tbody>
         </table>
@@ -81,4 +93,5 @@
     </nav>
     {% endif %}
 </section>
+<link rel="stylesheet" href="{% static 'gestion/recursos/css/gestion-jugadores-estadisticas.css' %}?v=20261211-1">
 {% endblock %}

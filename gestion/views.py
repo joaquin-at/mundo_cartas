@@ -3,8 +3,9 @@ from torneo.presentacion import (
     presentacion_juego as _presentacion_juego,
 )
 from torneo.services import obtener_ranking_por_juego
+from torneo.services import sincronizar_cupos_ocupados
 from django.db.models import Count, Q,  F, Sum
-from torneo.models import Inscripcion, Juego, ResultadoTorneo
+from torneo.models import Inscripcion, Juego, ResultadoTorneo, Torneo
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from registro.models import Perfil
@@ -70,6 +71,9 @@ def cambiar_contrasena(request):
 
 
 def _mostrar_perfil(request, form_perfil=None, form_comentario=None, form_foto=None, form_desactivacion=None, form_contrasena=None):
+    from pagos.conciliacion import expirar_inscripciones_pendientes
+
+    expirar_inscripciones_pendientes()
     if form_perfil is None:
         form_perfil = PerfilUsuarioForm(instance=request.user)
     es_jugador = Perfil.objects.filter(user=request.user, rol__nombre="Jugador").exists()
@@ -87,7 +91,7 @@ def _mostrar_perfil(request, form_perfil=None, form_comentario=None, form_foto=N
         Inscripcion.objects
         .filter(
             inscripcion_usuario=request.user,
-            inscripcion_estado="Confirmada",
+            inscripcion_estado__in=["Pendiente", "Confirmada", "Cancelada"],
         )
         .select_related("inscripcion_torneo__torneo_juego")
     )
@@ -119,6 +123,7 @@ def _mostrar_perfil(request, form_perfil=None, form_comentario=None, form_foto=N
         "form": form_perfil,
         "editar_perfil": form_perfil.is_bound or request.GET.get("editar") == "1",
         "torneos_inscritos": torneos_inscritos,
+        "ahora": timezone.now(),
         "historial_reciente": historial_reciente,
         "puntos_por_juego": puntos_por_juego,
         "es_jugador": es_jugador,
@@ -131,6 +136,71 @@ def _mostrar_perfil(request, form_perfil=None, form_comentario=None, form_foto=N
         "form_contrasena": form_contrasena if form_contrasena is not None else CambiarContrasenaForm(user=request.user),
         "editar_contrasena": form_contrasena is not None and form_contrasena.is_bound,
     })
+
+
+@login_required
+@require_POST
+def cancelar_inscripcion(request, inscripcion_id):
+    if not Perfil.objects.filter(user=request.user, rol__nombre="Jugador").exists():
+        raise PermissionDenied
+
+    with transaction.atomic():
+        inscripcion = get_object_or_404(
+            Inscripcion.objects.select_for_update().select_related("inscripcion_torneo"),
+            pk=inscripcion_id,
+            inscripcion_usuario=request.user,
+        )
+        torneo = inscripcion.inscripcion_torneo
+
+        if inscripcion.inscripcion_estado == "Cancelada":
+            messages.info(request, "Esta inscripción ya estaba cancelada.")
+            return redirect("mi_perfil")
+
+        if (
+            torneo.torneo_estado != "Publicado"
+            or torneo.torneo_inicio <= timezone.now()
+        ):
+            messages.error(request, "Solo puedes cancelar antes del inicio de un torneo publicado.")
+            return redirect("mi_perfil")
+
+        # Serializa cambios de cupos y evita descontar dos veces una inscripción confirmada.
+        Torneo.objects.filter(pk=torneo.pk).update(
+            torneo_cuposOcupados=F("torneo_cuposOcupados")
+        )
+        inscripcion = Inscripcion.objects.select_for_update().get(pk=inscripcion.pk)
+        if inscripcion.inscripcion_estado == "Cancelada":
+            messages.info(request, "Esta inscripción ya estaba cancelada.")
+            return redirect("mi_perfil")
+
+        from pagos.models import Pago, Venta
+
+        venta = Venta.objects.filter(detalle__detalle_inscripcion=inscripcion).first()
+        hay_pago_aprobado = False
+        if venta:
+            pagos_aprobados = Pago.objects.filter(
+                pago_venta=venta,
+                pago_estado="Aprobado",
+            )
+            hay_pago_aprobado = pagos_aprobados.exists()
+            pagos_aprobados.update(pago_estado="Incidencia")
+
+            if not hay_pago_aprobado and venta.venta_estado == "Pendiente":
+                venta.venta_estado = "Cancelada"
+                venta.save(update_fields=["venta_estado"])
+
+        inscripcion.inscripcion_estado = "Cancelada"
+        inscripcion.inscripcion_reserva_hasta = None
+        inscripcion.save(update_fields=["inscripcion_estado", "inscripcion_reserva_hasta"])
+        sincronizar_cupos_ocupados(torneo.pk)
+
+    if hay_pago_aprobado:
+        messages.warning(
+            request,
+            "Inscripción cancelada. El pago quedó en Incidencias para que administración registre la devolución procesada.",
+        )
+    else:
+        messages.success(request, "Tu inscripción fue cancelada correctamente.")
+    return redirect("mi_perfil")
 
 
 @login_required

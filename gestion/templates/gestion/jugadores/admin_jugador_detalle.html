@@ -1,0 +1,84 @@
+{% extends "gestion/base_admin.html" %}
+{% load static %}
+{% block titulo_pagina %}Historial de {{ jugador.username }}{% endblock %}
+{% block contenido %}
+
+<section class="admin-page-heading jugadores-detalle-cabecera">
+    <div class="jugadores-detalle-identidad">
+        {% include "gestion/componentes/avatar_usuario.html" with usuario=jugador clase="jugadores-detalle-avatar" only %}
+        <div>
+            <span class="eyebrow">PERFIL DEL JUGADOR</span>
+            <h1>{{ jugador.get_full_name|default:jugador.username }}</h1>
+            <p>@{{ jugador.username }} · {{ jugador.perfil.ciudad|default:"Sin ciudad registrada" }}</p>
+        </div>
+    </div>
+    <div class="admin-acciones">
+        <a class="button button-primary" href="{% url 'admin_editar_jugador' jugador.pk %}">Editar datos</a>
+        <a class="button button-secondary" href="{% url 'admin_listar_jugadores' %}">Volver a jugadores</a>
+    </div>
+</section>
+
+<section class="jugadores-estadisticas-grid" aria-label="Estadísticas del jugador">
+    <article class="panel panel-pad jugadores-estadistica-card jugadores-estadistica-puntos">
+        <span>PUNTOS TOTALES</span>
+        <strong>{{ estadisticas.puntos }}</strong>
+    </article>
+    <article class="panel panel-pad jugadores-estadistica-card">
+        <span>TORNEOS JUGADOS</span>
+        <strong>{{ estadisticas.torneos_jugados }}</strong>
+    </article>
+    <article class="panel panel-pad jugadores-estadistica-card">
+        <span>VICTORIAS</span>
+        <strong>{{ estadisticas.victorias }}</strong>
+    </article>
+    <article class="panel panel-pad jugadores-estadistica-card">
+        <span>TOP 4 O MEJOR</span>
+        <strong>{{ estadisticas.top4 }}</strong>
+    </article>
+    <article class="panel panel-pad jugadores-estadistica-card">
+        <span>WIN RATE</span>
+        <strong>{{ estadisticas.win_rate|floatformat:1 }}%</strong>
+        <small>{{ estadisticas.victorias }} victorias en {{ estadisticas.partidas }} partidas</small>
+    </article>
+</section>
+
+<section class="panel panel-pad jugadores-historial-panel">
+    <header class="jugadores-historial-cabecera">
+        <div>
+            <span class="eyebrow">PARTICIPACIÓN</span>
+            <h2>Historial de torneos</h2>
+            <p>Resultados registrados en torneos finalizados.</p>
+        </div>
+        <span class="jugadores-historial-total">{{ estadisticas.torneos_jugados }} participaciones</span>
+    </header>
+
+    <div class="jugadores-tabla-contenedor" tabindex="0" role="region" aria-label="Historial de torneos del jugador">
+        <table class="jugadores-tabla jugadores-historial-tabla">
+            <thead>
+                <tr><th>Torneo</th><th>Juego</th><th>Fecha</th><th>Posición</th><th>Victorias</th><th>Empates</th><th>Derrotas</th><th>Puntos</th></tr>
+            </thead>
+            <tbody>
+                {% for resultado in historial %}
+                <tr>
+                    <td>
+                        <strong>{{ resultado.inscripcion.inscripcion_torneo.torneo_nombre }}</strong>
+                        {% if resultado.inscripcion.inscripcion_torneo.torneo_liga %}<span class="jugadores-dato">{{ resultado.inscripcion.inscripcion_torneo.torneo_liga.liga_nombre }}</span>{% endif %}
+                    </td>
+                    <td>{{ resultado.inscripcion.inscripcion_torneo.torneo_juego.juego_nombre }}</td>
+                    <td>{{ resultado.inscripcion.inscripcion_torneo.torneo_inicio|date:"d/m/Y" }}</td>
+                    <td>{% if resultado.posicion_final %}{{ resultado.posicion_final }}{% else %}—{% endif %}</td>
+                    <td>{{ resultado.victorias }}</td>
+                    <td>{{ resultado.empates }}</td>
+                    <td>{{ resultado.derrotas }}</td>
+                    <td><strong class="jugadores-puntos">{{ resultado.puntos_torneo_guardados|default_if_none:"Pendiente" }}</strong></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" class="jugadores-vacio">Este jugador todavía no tiene resultados registrados en torneos finalizados.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<link rel="stylesheet" href="{% static 'gestion/recursos/css/gestion-jugadores-estadisticas.css' %}?v=20261211-1">
+{% endblock %}

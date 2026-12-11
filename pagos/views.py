@@ -21,7 +21,7 @@ from registro.models import Perfil
 
 from .models import Pago, Venta
 from .forms import RegistrarDevolucionForm
-from .conciliacion import consultar_pago_webpay
+from .conciliacion import consultar_pago_webpay, expirar_inscripciones_pendientes
 from .services import obtener_o_crear_venta, registrar_resultado_webpay, reservar_cupo
 from .webpay import crear_transaccion_webpay, confirmar_transaccion_webpay, obtener_cliente_webpay
 
@@ -47,6 +47,7 @@ def administrador_requerido(vista):
 
 @login_required
 def resumen_pago(request, inscripcion_id):
+    expirar_inscripciones_pendientes()
     inscripcion = get_object_or_404(
         Inscripcion.objects.select_related(
             "inscripcion_torneo",
@@ -100,6 +101,7 @@ def resumen_pago(request, inscripcion_id):
 @login_required
 @require_POST
 def iniciar_pago_webpay(request, inscripcion_id):
+    expirar_inscripciones_pendientes()
 
     inscripcion = get_object_or_404(
         Inscripcion,
@@ -865,10 +867,27 @@ def admin_registrar_devolucion(request, pago_id):
 
             venta = pago.pago_venta
             inscripcion = venta.detalle.detalle_inscripcion
+            torneo = inscripcion.inscripcion_torneo
 
-            # Cancelar la venta y la inscripción cuando
-            # todavía no se habían confirmado.
             if (
+                torneo.torneo_estado == "Cancelado"
+                or inscripcion.inscripcion_estado == "Cancelada"
+            ):
+                # La venta se conserva como Pagada hasta que
+                # se registre su devolución.
+                if venta.venta_estado in ("Pendiente", "Pagada"):
+                    venta.venta_estado = "Cancelada"
+                    venta.save(update_fields=["venta_estado"])
+
+                inscripcion.inscripcion_estado = "Cancelada"
+                inscripcion.inscripcion_reserva_hasta = None
+                inscripcion.save(
+                    update_fields=[
+                        "inscripcion_estado",
+                        "inscripcion_reserva_hasta",
+                    ]
+                )
+            elif (
                 venta.venta_estado == "Pendiente"
                 and inscripcion.inscripcion_estado == "Pendiente"
             ):

@@ -1,56 +1,84 @@
 {% extends "gestion/base_admin.html" %}
-{% block titulo_pagina %}
-Clasificación de liga
-{% endblock %}
+{% load static %}
+{% block titulo_pagina %}Clasificación de liga{% endblock %}
 {% block contenido %}
 
 <section class="admin-page-heading">
     <span class="eyebrow">CLASIFICACIÓN DE LIGA</span>
     <h1>{{ liga.liga_nombre }}</h1>
-    <p>
-        Juego: {{ liga.liga_juego.juego_nombre }}
-    </p>
+    <p>{{ liga.liga_juego.juego_nombre }} · La tabla suma los puntos ingresados en cada torneo finalizado.</p>
 </section>
 
-<section class="panel panel-pad">
-    <h2>Tabla de posiciones</h2>
-    <div class="table-wrap">
-        <table class="ranking-table">
+<section class="panel panel-pad mc-liga-ranking" aria-labelledby="titulo-ranking-liga">
+    <header class="mc-liga-ranking-header">
+        <div>
+            <span class="mc-liga-ranking-kicker">TEMPORADA {{ liga.liga_inicio|date:"Y" }}</span>
+            <h2 id="titulo-ranking-liga">Tabla de posiciones</h2>
+        </div>
+        <span class="mc-liga-ranking-count" id="liga-ranking-count">{{ clasificacion|length }} jugadores</span>
+    </header>
+
+    <div class="mc-liga-ranking-filters">
+        <label class="mc-liga-ranking-search" for="liga-ranking-search">
+            <span aria-hidden="true">⌕</span>
+            <input id="liga-ranking-search" type="search" placeholder="Buscar por nombre…" autocomplete="off">
+        </label>
+        <label class="mc-liga-ranking-rank-filter" for="liga-ranking-rank">
+            <span class="mc-liga-ranking-filter-icon" aria-hidden="true">🏅</span>
+            <select id="liga-ranking-rank">
+                <option value="todos">Todos los rangos</option>
+                <option value="podio">Podio · primeros 3</option>
+                <option value="resto">Resto de posiciones</option>
+            </select>
+        </label>
+    </div>
+
+    <div class="mc-liga-ranking-active" id="liga-ranking-active" hidden>
+        <span class="mc-liga-ranking-active-label">FILTROS ACTIVOS</span>
+        <div class="mc-liga-ranking-chips" id="liga-ranking-chips"></div>
+        <button class="mc-liga-ranking-clear" id="liga-ranking-clear" type="button">× Limpiar todo</button>
+    </div>
+
+    <div class="table-wrap mc-liga-ranking-table-wrap">
+        <table class="ranking-table mc-liga-ranking-table">
             <thead>
                 <tr>
-                    <th>Posición</th>
+                    <th>#</th>
                     <th>Jugador</th>
-                    <th>Torneos jugados</th>
-                    <th>Puntos de liga</th>
+                    <th>Rango</th>
+                    <th>Torneos</th>
+                    <th>Puntajes pendientes</th>
+                    <th>Puntos totales</th>
                 </tr>
             </thead>
-
-            <tbody>
+            <tbody id="liga-ranking-rows">
                 {% for fila in clasificacion %}
-                    <tr>
-                        <td>{{ forloop.counter }}</td>
-                        <td>{% include "gestion/componentes/identidad_usuario.html" with usuario=fila.jugador only %}</td>
-                        <td>{{ fila.torneos_jugados }}</td>
-                        <td>
-                            <strong>{{ fila.puntos }}</strong>
-                        </td>
-                    </tr>
+                <tr data-player="{{ fila.jugador.username }} {{ fila.jugador.get_full_name }}" data-rank="{{ forloop.counter }}">
+                    <td><span class="mc-liga-rank-number mc-liga-rank-number-{{ forloop.counter }}">{{ forloop.counter }}</span></td>
+                    <td>{% include "gestion/componentes/identidad_usuario.html" with usuario=fila.jugador only %}</td>
+                    <td>
+                        <span class="mc-liga-rank-emblem mc-liga-rank-emblem-{{ forloop.counter }}">
+                            {% if forloop.counter == 1 %}I{% elif forloop.counter == 2 %}II{% elif forloop.counter == 3 %}III{% else %}{{ forloop.counter }}{% endif %}
+                        </span>
+                    </td>
+                    <td>{{ fila.torneos_jugados }}</td>
+                    <td>{% if fila.puntajes_pendientes %}<span class="mc-liga-pending">{{ fila.puntajes_pendientes }} por ingresar</span>{% else %}<span class="mc-liga-complete">Al día</span>{% endif %}</td>
+                    <td><strong class="mc-liga-total-points">{{ fila.puntos }}</strong></td>
+                </tr>
                 {% empty %}
-                
-                    <tr>
-                        <td colspan="4">
-                            Todavía no hay resultados registrados
-                            para esta liga.
-                        </td>
-                    </tr>
+                <tr><td colspan="6" class="mc-liga-ranking-empty">Todavía no hay resultados ni puntajes registrados para esta liga.</td></tr>
                 {% endfor %}
+                {% if clasificacion %}<tr id="liga-ranking-no-results" hidden><td colspan="6" class="mc-liga-ranking-empty">No se encontraron jugadores con esos filtros.</td></tr>{% endif %}
             </tbody>
         </table>
     </div>
 
-    <a class="button button-primary"
-       href="{% url 'admin_resultados_torneos' %}">
-        Volver a resultados
-    </a>
+    <footer class="mc-liga-ranking-footer">
+        <a class="button button-secondary" href="{% url 'admin_listar_ligas' %}">Volver a ligas</a>
+        <a class="button button-primary" href="{% url 'admin_detalle_liga' liga.pk %}">Volver al historial de la liga</a>
+    </footer>
 </section>
+
+<link rel="stylesheet" href="{% static 'css/liga-clasificacion.css' %}?v=20261211-1">
+<script src="{% static 'js/liga-clasificacion.js' %}?v=20261211-1" defer></script>
 {% endblock %}

@@ -105,6 +105,11 @@
                 </div>
 
                 <div class="dato">
+                    <span>Ciudad</span>
+                    <strong>{{ user.perfil.ciudad|default:"Sin registrar" }}</strong>
+                </div>
+
+                <div class="dato">
                     <span>Rol</span>
                     <strong>{{ user.perfil.rol.nombre|default:"Sin asignar" }}</strong>
                 </div>
@@ -203,7 +208,7 @@
             <div class="torneos-resumen">
                 <div class="torneos-columna">
                     <h3>Torneos inscritos</h3>
-                    <p>Torneos en los que tienes una inscripción confirmada.</p>
+                    <p>Consulta tus inscripciones pendientes, confirmadas y canceladas.</p>
                     {% for inscripcion in torneos_inscritos %}
                         <div class="torneo-jugador">
                             {% with imagen=inscripcion.inscripcion_torneo.torneo_juego|imagen_juego %}
@@ -235,6 +240,12 @@
                                 <span class="torneo-jugador-estado">
                                     Inscripción: {{ inscripcion.inscripcion_estado }}
                                 </span>
+                                {% if inscripcion.inscripcion_estado != "Cancelada" and inscripcion.inscripcion_torneo.torneo_estado == "Publicado" and inscripcion.inscripcion_torneo.torneo_inicio > ahora %}
+                                <form method="post" action="{% url 'cancelar_inscripcion' inscripcion.pk %}">
+                                    {% csrf_token %}
+                                    <button class="button button-secondary" type="submit">Cancelar inscripción</button>
+                                </form>
+                                {% endif %}
                             </div>
                         </div>
                     {% empty %}
@@ -242,7 +253,7 @@
                         <div class="torneos-vacio">
                             <strong>Aún no tienes torneos inscritos.</strong>
                             <span>
-                                Cuando tengas una inscripción confirmada,
+                                Cuando tengas una inscripción,
                                 aparecerá aquí.
                             </span>
                         </div>

@@ -24,6 +24,11 @@ class Juego(models.Model):
 
 
 class Liga(models.Model):
+    ESTADOS = [
+        ("Activa", "Activa"),
+        ("Inactiva", "Inactiva"),
+    ]
+
     liga_juego = models.ForeignKey(
         Juego,
         on_delete=models.PROTECT,
@@ -34,8 +39,21 @@ class Liga(models.Model):
     liga_fin = models.DateField()
     liga_estado = models.CharField(
         max_length=30,
+        choices=ESTADOS,
         default="Activa"
     )
+
+    def clean(self):
+        super().clean()
+
+        if (
+            self.liga_inicio
+            and self.liga_fin
+            and self.liga_fin < self.liga_inicio
+        ):
+            raise ValidationError({
+                "liga_fin": "La fecha de fin no puede ser anterior a la fecha de inicio.",
+            })
 
     def __str__(self):
         return self.liga_nombre
@@ -109,11 +127,12 @@ class Torneo(models.Model):
             )
         ).distinct().count()
 
-        disponibles = (
-            self.torneo_cupoMaximo
-            - self.torneo_cuposOcupados
-            - reservas
-        )
+        confirmadas = Inscripcion.objects.filter(
+            inscripcion_torneo=self,
+            inscripcion_estado="Confirmada",
+        ).count()
+
+        disponibles = self.torneo_cupoMaximo - confirmadas - reservas
 
         return max(disponibles, 0)
 
@@ -204,14 +223,33 @@ class Torneo(models.Model):
                     "La liga debe pertenecer al mismo juego del torneo."
                 )
 
+        if self.torneo_liga_id and self.torneo_inicio:
+            fecha_torneo = timezone.localtime(self.torneo_inicio).date()
+            if not (
+                self.torneo_liga.liga_inicio
+                <= fecha_torneo
+                <= self.torneo_liga.liga_fin
+            ):
+                raise ValidationError({
+                    "torneo_inicio": (
+                        "La fecha del torneo debe estar dentro del período de la liga "
+                        f"({self.torneo_liga.liga_inicio:%d/%m/%Y} al "
+                        f"{self.torneo_liga.liga_fin:%d/%m/%Y})."
+                    ),
+                })
+
 
         if (
             self.torneo_cuposOcupados is not None
             and self.torneo_cupoMaximo is not None
         ):
             reservas = 0
+            inscripciones_confirmadas = 0
             if self.pk:
                 ahora = timezone.now()
+                inscripciones_confirmadas = self.inscripciones.filter(
+                    inscripcion_estado="Confirmada",
+                ).count()
                 # Contar reservas activas y pagos sin resolver
                 reservas = self.inscripciones.filter(
                     inscripcion_estado="Pendiente",
@@ -237,7 +275,7 @@ class Torneo(models.Model):
 
             # No permitir menos cupos que los comprometidos
             if (
-                self.torneo_cuposOcupados + reservas
+                inscripciones_confirmadas + reservas
                 > self.torneo_cupoMaximo
             ):
                 raise ValidationError({
@@ -337,6 +375,29 @@ class ResultadoTorneo(models.Model):
         blank=True,
     )
 
+    def _puntos_para_validar_posicion(self):
+        puntos_victoria = self.puntos_victoria_aplicados
+        puntos_empate = self.puntos_empate_aplicados
+        puntos_derrota = self.puntos_derrota_aplicados
+
+        if (
+            puntos_victoria is None
+            or puntos_empate is None
+            or puntos_derrota is None
+        ):
+            regla = ReglaPuntuacionTorneo.objects.filter(
+                nombre="Puntuación estándar",
+            ).first()
+            puntos_victoria = regla.puntos_victoria if regla else 3
+            puntos_empate = regla.puntos_empate if regla else 1
+            puntos_derrota = regla.puntos_derrota if regla else 0
+
+        return (
+            self.victorias * puntos_victoria
+            + self.empates * puntos_empate
+            + self.derrotas * puntos_derrota
+        )
+
 
     def clean(self):
         super().clean()
@@ -373,6 +434,41 @@ class ResultadoTorneo(models.Model):
                 ),
             })
 
+        if self.participo:
+            puntos_jugador = self._puntos_para_validar_posicion()
+            otros_resultados = ResultadoTorneo.objects.filter(
+                inscripcion__inscripcion_torneo_id=inscripcion.inscripcion_torneo_id,
+                participo=True,
+                posicion_final__isnull=False,
+            ).exclude(pk=self.pk)
+
+            for otro_resultado in otros_resultados:
+                otros_puntos = otro_resultado.puntos_torneo_guardados
+                if otros_puntos is None:
+                    otros_puntos = otro_resultado._puntos_para_validar_posicion()
+
+                if (
+                    puntos_jugador > otros_puntos
+                    and self.posicion_final > otro_resultado.posicion_final
+                ):
+                    raise ValidationError({
+                        "posicion_final": (
+                            "Un jugador con más puntos no puede quedar "
+                            "en una posición inferior."
+                        ),
+                    })
+
+                if (
+                    puntos_jugador < otros_puntos
+                    and self.posicion_final < otro_resultado.posicion_final
+                ):
+                    raise ValidationError({
+                        "posicion_final": (
+                            "Un jugador con menos puntos no puede quedar "
+                            "en una posición superior."
+                        ),
+                    })
+
     def calcular_puntos_torneo(self, regla):
         return (
             self.victorias * regla.puntos_victoria
@@ -399,6 +495,31 @@ class ResultadoTorneo(models.Model):
 
     def __str__(self):
         return f"Resultado de {self.inscripcion}"
+
+
+class PuntajeLiga(models.Model):
+    inscripcion = models.OneToOneField(
+        Inscripcion,
+        on_delete=models.PROTECT,
+        related_name="puntaje_liga",
+    )
+    puntos = models.PositiveIntegerField(default=0)
+
+    def clean(self):
+        super().clean()
+        if self.inscripcion_id:
+            torneo_liga_id = Inscripcion.objects.filter(
+                pk=self.inscripcion_id,
+            ).values_list("inscripcion_torneo__torneo_liga_id", flat=True).first()
+            if torneo_liga_id is None:
+                raise ValidationError({
+                    "inscripcion": "Solo puedes asignar puntos a jugadores de un torneo asociado a una liga.",
+                })
+
+    def __str__(self):
+        return f"Puntaje de liga de {self.inscripcion}"
+
+
 class ReglaPuntuacionTorneo(models.Model):
     nombre = models.CharField(
         max_length=100,

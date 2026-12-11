@@ -1,0 +1,32 @@
+.jugadores-lista-identidad { display: flex; align-items: center; gap: 11px; min-width: 190px; }
+.jugadores-lista-identidad > span:last-child { display: grid; gap: 2px; }
+.jugadores-lista-identidad > span:last-child > strong { color: #252920; font-size: 13px; }
+.jugadores-lista-avatar { width: 48px; height: 48px; flex: 0 0 48px; }
+.jugadores-ciudad { color: #69705e; font-size: 12px; }
+.jugadores-puntos { color: #6f8d13; font-size: 17px; font-weight: 800; }
+.jugadores-tabla { min-width: 1420px; }
+.jugadores-tabla th { white-space: nowrap; }
+.jugadores-tabla td { vertical-align: middle; }
+.jugadores-tabla td:first-child { min-width: 245px; }
+.jugadores-acciones { max-width: 230px; }
+.jugadores-detalle-cabecera { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; }
+.jugadores-detalle-identidad { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.jugadores-detalle-identidad h1 { margin: 5px 0; font-size: clamp(34px, 5vw, 54px); overflow-wrap: anywhere; }
+.jugadores-detalle-identidad p { color: #666c60; }
+.jugadores-detalle-avatar { width: 84px; height: 84px; flex: 0 0 84px; font-size: 28px; }
+.jugadores-estadisticas-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin: 0 0 22px; }
+.jugadores-estadistica-card { display: grid; align-content: start; gap: 8px; min-height: 122px; }
+.jugadores-estadistica-card > span { color: #74796d; font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+.jugadores-estadistica-card > strong { color: #22251f; font-family: Oswald, "Arial Narrow", sans-serif; font-size: 34px; line-height: 1.1; }
+.jugadores-estadistica-puntos > strong { color: #789515; }
+.jugadores-estadistica-card > small { color: #72776d; font-size: 11px; }
+.jugadores-historial-panel { margin-top: 20px; }
+.jugadores-historial-cabecera { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+.jugadores-historial-cabecera h2 { margin: 5px 0; font-size: 29px; }
+.jugadores-historial-cabecera p { font-size: 13px; }
+.jugadores-historial-total { padding: 6px 11px; border-radius: 999px; background: #edf2dc; color: #42512f; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.jugadores-historial-tabla { min-width: 1000px; }
+.jugadores-historial-tabla td:first-child { min-width: 220px; }
+@media (max-width: 1100px) { .jugadores-estadisticas-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .jugadores-detalle-cabecera, .jugadores-detalle-identidad, .jugadores-historial-cabecera { align-items: flex-start; flex-direction: column; } .jugadores-estadisticas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .jugadores-detalle-avatar { width: 68px; height: 68px; flex-basis: 68px; } }
+@media (max-width: 420px) { .jugadores-estadisticas-grid { grid-template-columns: 1fr; } }

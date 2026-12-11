@@ -1,0 +1,57 @@
+{% extends "gestion/base_admin.html" %}
+{% block titulo_pagina %}Puntajes de liga{% endblock %}
+{% block contenido %}
+
+<section class="admin-page-heading">
+    <span class="eyebrow">PUNTAJES DE LIGA</span>
+    <h1>{{ liga.liga_nombre }}</h1>
+    <p>{{ torneo.torneo_nombre }} · {{ torneo.torneo_inicio|date:"d/m/Y H:i" }}</p>
+    <p>Ingresa el puntaje que obtuvo cada jugador en esta fecha. Puedes guardar o corregir cada puntaje por separado.</p>
+</section>
+
+<div class="admin-acciones">
+    <a class="button button-secondary" href="{% url 'admin_listar_torneos' %}?liga={{ liga.pk }}">Volver a los torneos de la liga</a>
+</div>
+
+<section class="panel panel-pad">
+    <div class="table-wrap">
+        <table class="ranking-table">
+            <thead>
+                <tr>
+                    <th>Jugador</th>
+                    <th>Puntaje de esta fecha</th>
+                    <th>Registro</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for participante in participantes %}
+                <tr>
+                    <td>{% include "gestion/componentes/identidad_usuario.html" with usuario=participante.inscripcion.inscripcion_usuario only %}</td>
+                    <td>
+                        <form method="post" id="puntaje-{{ participante.inscripcion.pk }}">
+                            {% csrf_token %}
+                            <input type="hidden" name="inscripcion_id" value="{{ participante.inscripcion.pk }}">
+                            {{ participante.form.puntos }}
+                            {% for error in participante.form.puntos.errors %}
+                            <p class="form-error" role="alert">{{ error }}</p>
+                            {% endfor %}
+                        </form>
+                    </td>
+                    <td>{% if participante.puntaje_guardado %}Guardado{% else %}Pendiente{% endif %}</td>
+                    <td>
+                        <button class="button button-primary" type="submit" form="puntaje-{{ participante.inscripcion.pk }}">
+                            Guardar puntaje
+                        </button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No hay jugadores confirmados para este torneo.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

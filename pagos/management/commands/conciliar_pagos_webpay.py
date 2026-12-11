@@ -5,6 +5,7 @@ from django.core.management.base import (
 
 from pagos.conciliacion import (
     consultar_pago_webpay,
+    expirar_inscripciones_pendientes,
     revisar_pagos_pendientes,
 )
 
@@ -50,6 +51,11 @@ class Command(BaseCommand):
 
         else:
             resultados = revisar_pagos_pendientes()
+
+            inscripciones_expiradas = expirar_inscripciones_pendientes()
+            self.stdout.write(
+                f"Inscripciones pendientes vencidas: {inscripciones_expiradas}"
+            )
 
         if not resultados:
             self.stdout.write(

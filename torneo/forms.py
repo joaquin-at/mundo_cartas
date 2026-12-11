@@ -1,7 +1,7 @@
 from django import forms
 from django.core.files.uploadedfile import UploadedFile
 from django.db.models import Q
-from .models import Juego, Torneo, ResultadoTorneo, ReglaPuntuacionTorneo
+from .models import Juego, Liga, PuntajeLiga, Torneo, ResultadoTorneo, ReglaPuntuacionTorneo
 from .presentacion import normalizar_nombre
 
 
@@ -27,6 +27,10 @@ class TorneoForm(forms.ModelForm):
             "torneo_estado": "Estado",
             "torneo_juego": "Juego",
             "torneo_liga": "Liga (opcional)",
+        }
+
+        help_texts = {
+            "torneo_liga": "Al asociarlo a una liga, la fecha del torneo debe estar dentro de las fechas de inicio y fin de esa liga.",
         }
 
         widgets = {
@@ -108,6 +112,50 @@ class JuegoForm(forms.ModelForm):
                     "Selecciona una imagen PNG, JPG o WebP."
                 )
         return imagen
+
+
+class LigaForm(forms.ModelForm):
+    class Meta:
+        model = Liga
+        fields = ["liga_nombre", "liga_juego", "liga_inicio", "liga_fin", "liga_estado"]
+        labels = {
+            "liga_nombre": "Nombre de la liga",
+            "liga_juego": "Juego",
+            "liga_inicio": "Fecha de inicio",
+            "liga_fin": "Fecha de fin",
+            "liga_estado": "Estado",
+        }
+        widgets = {
+            "liga_inicio": forms.DateInput(attrs={"type": "date"}),
+            "liga_fin": forms.DateInput(attrs={"type": "date"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        juegos_permitidos = Q(juego_activo=True)
+        if self.instance.pk and self.instance.liga_juego_id:
+            juegos_permitidos |= Q(pk=self.instance.liga_juego_id)
+        self.fields["liga_juego"].queryset = Juego.objects.filter(
+            juegos_permitidos
+        ).order_by("juego_nombre")
+
+        for campo in self.fields.values():
+            campo.widget.attrs["class"] = "torneo-input"
+
+
+class PuntajeLigaForm(forms.ModelForm):
+    class Meta:
+        model = PuntajeLiga
+        fields = ["puntos"]
+        labels = {"puntos": "Puntaje de esta fecha"}
+        widgets = {
+            "puntos": forms.NumberInput(attrs={"min": 0, "step": 1}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for campo in self.fields.values():
+            campo.widget.attrs["class"] = "torneo-input"
 
 
 class ConfirmarEliminarTorneoForm(forms.Form):
