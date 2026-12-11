@@ -105,6 +105,11 @@
                 </div>
 
                 <div class="dato">
+                    <span>Ciudad</span>
+                    <strong>{{ user.perfil.ciudad|default:"Sin registrar" }}</strong>
+                </div>
+
+                <div class="dato">
                     <span>Rol</span>
                     <strong>{{ user.perfil.rol.nombre|default:"Sin asignar" }}</strong>
                 </div>

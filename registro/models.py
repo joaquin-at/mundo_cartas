@@ -22,6 +22,7 @@ def rol_jugador_default():
 
 class Perfil(models.Model):
     telefono = models.CharField(max_length=16, blank=True)
+    ciudad = models.CharField(max_length=100, blank=True, default="")
     desactivacion_solicitada_el = models.DateTimeField(null=True, blank=True)
     motivo_desactivacion = models.CharField(max_length=500, blank=True)
 

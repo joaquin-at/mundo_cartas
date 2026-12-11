@@ -19,6 +19,18 @@ class NombrePersonaField(forms.CharField):
         return nombre
 
 
+class CiudadField(NombrePersonaField):
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("label", "Ciudad")
+        kwargs.setdefault("max_length", 100)
+        kwargs.setdefault("required", False)
+        kwargs.setdefault("widget", forms.TextInput(attrs={
+            "autocomplete": "address-level2",
+            "placeholder": "Ej.: Santiago",
+        }))
+        super().__init__(*args, **kwargs)
+
+
 class TelefonoField(forms.CharField):
     def __init__(self, *args, **kwargs):
         kwargs.setdefault("label", "Teléfono")
@@ -51,6 +63,7 @@ class CustomUserCreationForm(UserCreationForm):
         widget=forms.TextInput(attrs={"autocomplete": "family-name"}),
     )
     telefono = TelefonoField()
+    ciudad = CiudadField()
     email = forms.EmailField(
         label="Correo electrónico",
         required=True,
@@ -65,6 +78,7 @@ class CustomUserCreationForm(UserCreationForm):
             "username",
             "email",
             "telefono",
+            "ciudad",
             "password1",
             "password2",
         ]
@@ -121,11 +135,12 @@ class PerfilUsuarioForm(forms.ModelForm):
         widget=forms.TextInput(attrs={"autocomplete": "family-name"}),
     )
     telefono = TelefonoField()
+    ciudad = CiudadField()
     email = forms.EmailField(label="Correo electrónico", required=True)
 
     class Meta:
         model = User
-        fields = ["username", "first_name", "last_name", "email", "telefono"]
+        fields = ["username", "first_name", "last_name", "email", "telefono", "ciudad"]
         field_classes = {"username": UsernameField}
         labels = {"username": "Nombre de usuario"}
         widgets = {
@@ -139,6 +154,7 @@ class PerfilUsuarioForm(forms.ModelForm):
         if self.instance.pk:
             perfil = getattr(self.instance, "perfil", None)
             self.initial.setdefault("telefono", perfil.telefono if perfil else "")
+            self.initial.setdefault("ciudad", perfil.ciudad if perfil else "")
 
     def clean_username(self):
         username = self.cleaned_data["username"]
@@ -160,7 +176,8 @@ class PerfilUsuarioForm(forms.ModelForm):
                 usuario.save()
                 perfil, _ = Perfil.objects.get_or_create(user=usuario)
                 perfil.telefono = self.cleaned_data["telefono"]
-                perfil.save(update_fields=["telefono"])
+                perfil.ciudad = self.cleaned_data["ciudad"]
+                perfil.save(update_fields=["telefono", "ciudad"])
         return usuario
 
 

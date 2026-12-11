@@ -10,6 +10,7 @@ urlpatterns = [
     path("gestion/jugadores/", jugadores.admin_listar_jugadores, name="admin_listar_jugadores"),
     path("gestion/jugadores/crear/", jugadores.admin_crear_jugador, name="admin_crear_jugador"),
     path("gestion/jugadores/<int:pk>/editar/", jugadores.admin_editar_jugador, name="admin_editar_jugador"),
+    path("gestion/jugadores/<int:pk>/historial/", jugadores.admin_detalle_jugador, name="admin_detalle_jugador"),
     path("gestion/jugadores/<int:pk>/contrasena/", jugadores.admin_cambiar_contrasena_jugador, name="admin_cambiar_contrasena_jugador"),
     path("gestion/jugadores/<int:pk>/<str:accion>/", jugadores.admin_estado_jugador, name="admin_estado_jugador"),
     path("mi-perfil/desactivacion/solicitar/", jugadores.solicitar_desactivacion, name="solicitar_desactivacion"),
