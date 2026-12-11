@@ -132,7 +132,7 @@
 
             {% if messages %}
                 {% for mensaje in messages %}
-                    <div class="admin-alert">
+                    <div class="admin-alert django-notyf-message" role="status" data-notyf-type="{{ mensaje.tags|default:'info' }}">
                         {{ mensaje }}
                     </div>
                 {% endfor %}
@@ -144,5 +144,7 @@
 
     <script src="{% static 'gestion/recursos/js/sidebar-admin.js' %}"
             defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.js" defer></script>
+    <script src="{% static 'gestion/recursos/js/notificaciones.js' %}" defer></script>
 </body>
 </html>

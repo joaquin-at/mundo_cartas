@@ -15,6 +15,8 @@
     <link rel="stylesheet"
           href="{% static 'css/torneos.css' %}">
     <link rel="stylesheet" href="{% static 'gestion/recursos/css/navbar.css' %}?v=20261116-4">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/notificaciones.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.css">
 </head>
 
 <body>
@@ -22,7 +24,7 @@
     <main class="wrap page-main">
         {% if messages %}
             {% for message in messages %}
-                <div class="panel panel-pad" role="status"
+                <div class="panel panel-pad django-notyf-message" role="status" data-notyf-type="{{ message.tags|default:'info' }}"
                     style="margin-bottom: 20px;">
                     {{ message }}
                 </div>
@@ -120,5 +122,7 @@
             <span>© 2026 Mundo Cartas</span>
         </div>
     </footer>
+    <script src="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.js" defer></script>
+    <script src="{% static 'gestion/recursos/js/notificaciones.js' %}" defer></script>
 </body>
 </html>
