@@ -1,0 +1,54 @@
+.mc-liga-ranking { display: grid; gap: 22px; }
+.mc-liga-ranking-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.mc-liga-ranking-header h2 { margin: 5px 0 0; font-size: 29px; }
+.mc-liga-ranking-kicker { color: #72776d; font-size: 11px; font-weight: 800; letter-spacing: .13em; }
+.mc-liga-ranking-count { padding: 6px 11px; border-radius: 999px; background: #edf2dc; color: #46552d; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.mc-liga-ranking-filters { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.mc-liga-ranking-search, .mc-liga-ranking-rank-filter { display: flex; min-height: 48px; align-items: center; gap: 10px; border: 1px solid #dfe2d9; border-radius: 11px; background: #fff; }
+.mc-liga-ranking-search { flex: 1 1 260px; max-width: 440px; padding: 0 14px; }
+.mc-liga-ranking-search > span { color: #6f755f; font-size: 25px; line-height: 1; }
+.mc-liga-ranking-search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: #22251f; font: inherit; font-size: 14px; }
+.mc-liga-ranking-search input::placeholder { color: #7b8077; }
+.mc-liga-ranking-rank-filter { padding: 0 13px; background: #101114; border-color: #303238; color: #fff; }
+.mc-liga-ranking-filter-icon { font-size: 17px; }
+.mc-liga-ranking-rank-filter select { min-width: 160px; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.mc-liga-ranking-rank-filter option { background: #101114; color: #fff; }
+.mc-liga-ranking-active { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.mc-liga-ranking-active[hidden], .mc-liga-ranking-table tr[hidden] { display: none !important; }
+.mc-liga-ranking-active-label { color: #74796f; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+.mc-liga-ranking-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.mc-liga-ranking-chip { display: inline-flex; align-items: center; padding: 6px 10px; border: 1px solid #b7cc7a; border-radius: 999px; background: #f1f6e2; color: #40541d; font-size: 12px; font-weight: 650; }
+.mc-liga-ranking-clear { padding: 5px 10px; border: 1px solid #dfe2d9; border-radius: 999px; background: #fff; color: #60655c; font: inherit; font-size: 12px; cursor: pointer; }
+.mc-liga-ranking-clear:hover { border-color: #a8b87a; background: #f7f9f1; }
+.mc-liga-ranking-table-wrap { border: 1px solid #e5e7e2; border-radius: 12px; }
+.mc-liga-ranking-table { min-width: 760px; border-collapse: separate; border-spacing: 0; overflow: hidden; }
+.mc-liga-ranking-table thead { background: #101114; }
+.mc-liga-ranking-table thead th { padding: 15px 16px; border-bottom: 1px solid #2f3337; color: #d7f16d; font-size: 11px; letter-spacing: .1em; }
+.mc-liga-ranking-table thead th:first-child { width: 72px; text-align: center; }
+.mc-liga-ranking-table thead th:nth-child(3) { text-align: center; }
+.mc-liga-ranking-table tbody td { padding: 14px 16px; border-bottom: 1px solid #edf0e8; background: #fff; color: #262a23; font-size: 14px; }
+.mc-liga-ranking-table tbody tr:nth-child(even) td { background: #fafbf8; }
+.mc-liga-ranking-table tbody tr:hover td { background: #f4f7eb; }
+.mc-liga-ranking-table tbody tr:last-child td { border-bottom: 0; }
+.mc-liga-ranking-table tbody td:first-child { text-align: center; }
+.mc-liga-ranking-table tbody td:nth-child(3) { text-align: center; }
+.mc-liga-rank-number { display: inline-grid; width: 32px; height: 32px; place-items: center; border: 1px solid #e1e4de; border-radius: 50%; color: #53594d; font-size: 13px; font-weight: 800; }
+.mc-liga-rank-number-1 { border-color: #e7cc51; background: #f2d43e; color: #2c2609; }
+.mc-liga-rank-number-2 { border-color: #c8cbd0; background: #d4d6d8; color: #2a2d31; }
+.mc-liga-rank-number-3 { border-color: #c77a30; background: #d1812d; color: #241507; }
+.mc-liga-rank-emblem { display: inline-grid; width: 36px; height: 40px; place-items: center; clip-path: polygon(50% 0, 91% 20%, 85% 73%, 50% 100%, 15% 73%, 9% 20%); background: #e6e9e1; color: #555b4e; font-size: 11px; font-weight: 800; }
+.mc-liga-rank-emblem-1 { background: #e4c943; color: #3f3300; }
+.mc-liga-rank-emblem-2 { background: #bfc5ca; color: #30353a; }
+.mc-liga-rank-emblem-3 { background: #c57937; color: #fff; }
+.mc-liga-total-points { color: #7b991c; font-size: 19px !important; font-weight: 800; }
+.mc-liga-pending { color: #8b6023; font-size: 12px; font-weight: 650; }
+.mc-liga-complete { color: #637342; font-size: 12px; }
+.mc-liga-ranking-empty { padding: 34px 18px !important; color: #6d7368 !important; text-align: center !important; }
+.mc-liga-ranking-footer { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 650px) {
+    .mc-liga-ranking-header { align-items: flex-start; flex-direction: column; }
+    .mc-liga-ranking-filters { align-items: stretch; flex-direction: column; }
+    .mc-liga-ranking-search { max-width: none; min-height: 46px; }
+    .mc-liga-ranking-rank-filter { min-height: 46px; }
+    .mc-liga-ranking-rank-filter select { flex: 1; }
+}
