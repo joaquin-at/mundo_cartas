@@ -5,7 +5,8 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
-from .models import Pago
+from .models import Pago, Venta
+from torneo.models import Inscripcion
 from .services import registrar_resultado_webpay
 from .webpay import obtener_cliente_webpay
 
@@ -15,6 +16,71 @@ logger = logging.getLogger(__name__)
 INTERVALO_REVISION = timedelta(minutes=5)
 INTERVALO_EXPIRADOS = timedelta(hours=1)
 VENTANA_CONSULTA = timedelta(days=7)
+MINUTOS_PARA_PAGAR = 10
+
+
+def expirar_inscripciones_pendientes():
+    """Cancela inscripciones sin pago cuando ya venció su plazo."""
+
+    ahora = timezone.now()
+    limite_sin_reserva = ahora - timedelta(minutes=MINUTOS_PARA_PAGAR)
+    inscripciones = Inscripcion.objects.filter(
+        inscripcion_estado="Pendiente",
+    ).filter(
+        Q(
+            inscripcion_reserva_hasta__isnull=True,
+            inscripcion_fecha__lte=limite_sin_reserva,
+        )
+        | Q(inscripcion_reserva_hasta__lte=ahora)
+    ).order_by("pk")
+
+    ids_inscripciones = list(inscripciones.values_list("pk", flat=True))
+    expiradas = 0
+
+    for inscripcion_id in ids_inscripciones:
+        with transaction.atomic():
+            inscripcion = (
+                Inscripcion.objects
+                .select_for_update()
+                .filter(pk=inscripcion_id, inscripcion_estado="Pendiente")
+                .first()
+            )
+
+            if inscripcion is None:
+                continue
+
+            if inscripcion.inscripcion_reserva_hasta:
+                if inscripcion.inscripcion_reserva_hasta > timezone.now():
+                    continue
+            elif inscripcion.inscripcion_fecha > timezone.now() - timedelta(
+                minutes=MINUTOS_PARA_PAGAR
+            ):
+                continue
+
+            pagos_sin_resolver = Pago.objects.filter(
+                pago_venta__detalle__detalle_inscripcion=inscripcion,
+                pago_estado__in=["Pendiente", "Revision", "Incidencia", "Aprobado"],
+            ).exists()
+
+            if pagos_sin_resolver:
+                continue
+
+            venta = Venta.objects.filter(
+                detalle__detalle_inscripcion=inscripcion,
+                venta_estado="Pendiente",
+            ).first()
+            if venta:
+                venta.venta_estado = "Cancelada"
+                venta.save(update_fields=["venta_estado"])
+
+            inscripcion.inscripcion_estado = "Cancelada"
+            inscripcion.inscripcion_reserva_hasta = None
+            inscripcion.save(
+                update_fields=["inscripcion_estado", "inscripcion_reserva_hasta"]
+            )
+            expiradas += 1
+
+    return expiradas
 
 
 def marcar_pago_para_revision(pago_id):
