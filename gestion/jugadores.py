@@ -14,6 +14,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from django.views.decorators.debug import sensitive_post_parameters
 
 from registro.forms import CustomUserCreationForm, PerfilUsuarioForm, RestablecerContrasenaForm
+from registro.correos import CORREO_DUPLICADO, es_correo_duplicado
 from registro.models import Perfil, Rol
 from torneo.models import ResultadoTorneo
 from .forms import ConfirmarAccionJugadorForm, SolicitudDesactivacionForm
@@ -163,8 +164,11 @@ def admin_crear_jugador(request):
                     telefono=form.cleaned_data["telefono"],
                     ciudad=form.cleaned_data["ciudad"],
                 )
-        except IntegrityError:
-            form.add_error(None, "No se pudo crear la cuenta. Comprueba el nombre de usuario y vuelve a intentarlo.")
+        except IntegrityError as error:
+            if es_correo_duplicado(error):
+                form.add_error("email", CORREO_DUPLICADO)
+            else:
+                form.add_error(None, "No se pudo crear la cuenta. Comprueba el nombre de usuario y vuelve a intentarlo.")
         else:
             messages.success(request, "Jugador creado correctamente.")
             return redirect("admin_listar_jugadores")
@@ -181,9 +185,15 @@ def admin_editar_jugador(request, pk):
     jugador = _buscar_jugador(pk)
     form = PerfilUsuarioForm(request.POST if request.method == "POST" else None, instance=jugador)
     if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, "Datos del jugador actualizados correctamente.")
-        return redirect("admin_listar_jugadores")
+        try:
+            form.save()
+        except IntegrityError as error:
+            if not es_correo_duplicado(error):
+                raise
+            form.add_error("email", CORREO_DUPLICADO)
+        else:
+            messages.success(request, "Datos del jugador actualizados correctamente.")
+            return redirect("admin_listar_jugadores")
     return render(request, "gestion/jugadores/admin_jugador_formulario.html", {
         "form": form, "jugador": jugador, "titulo": "Editar jugador", "texto_boton": "Guardar cambios",
         "descripcion": "Actualiza sus datos personales. La contraseña, el rol y el historial se conservan.",
