@@ -1,6 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.db.models import Q
 from django.contrib.auth.models import User
 from django.utils import timezone
 
@@ -81,10 +82,40 @@ class Torneo(models.Model):
 
     @property
     def cupos_disponibles(self):
-        return max(
-            self.torneo_cupoMaximo - self.torneo_cuposOcupados,
-            0
+
+        ahora = timezone.now()
+
+        # Contar reservas vigentes o pagos sin resolver
+        reservas = Inscripcion.objects.filter(
+            inscripcion_torneo=self,
+            inscripcion_estado="Pendiente",
+            inscripcion_reserva_hasta__isnull=False
+        ).filter(
+            Q(inscripcion_reserva_hasta__gt=ahora)
+            |
+            Q(
+                detalle_venta__detalle_venta__pagos__pago_estado__in=[
+                    "Pendiente",
+                    "Revision",
+                    "Incidencia",
+                ]
+            )
+        ).exclude(
+            Q(
+                detalle_venta__detalle_venta__pagos__pago_estado="Incidencia",
+            )
+            & Q(
+                detalle_venta__detalle_venta__pagos__pago_estado_transbank="AUTHORIZED",
+            )
+        ).distinct().count()
+
+        disponibles = (
+            self.torneo_cupoMaximo
+            - self.torneo_cuposOcupados
+            - reservas
         )
+
+        return max(disponibles, 0)
 
     @property
     def puede_cancelarse(self):
@@ -173,18 +204,46 @@ class Torneo(models.Model):
                     "La liga debe pertenecer al mismo juego del torneo."
                 )
 
+
         if (
             self.torneo_cuposOcupados is not None
             and self.torneo_cupoMaximo is not None
         ):
+            reservas = 0
+            if self.pk:
+                ahora = timezone.now()
+                # Contar reservas activas y pagos sin resolver
+                reservas = self.inscripciones.filter(
+                    inscripcion_estado="Pendiente",
+                    inscripcion_reserva_hasta__isnull=False
+                ).filter(
+                    Q(inscripcion_reserva_hasta__gt=ahora)
+                    |
+                    Q(
+                        detalle_venta__detalle_venta__pagos__pago_estado__in=[
+                            "Pendiente",
+                            "Revision",
+                            "Incidencia",
+                        ]
+                    )
+                ).exclude(
+                    Q(
+                        detalle_venta__detalle_venta__pagos__pago_estado="Incidencia",
+                    )
+                    & Q(
+                        detalle_venta__detalle_venta__pagos__pago_estado_transbank="AUTHORIZED",
+                    )
+                ).distinct().count()
+
+            # No permitir menos cupos que los comprometidos
             if (
-                self.torneo_cuposOcupados
+                self.torneo_cuposOcupados + reservas
                 > self.torneo_cupoMaximo
             ):
                 raise ValidationError({
                     "torneo_cupoMaximo":
                         "El cupo máximo no puede ser menor "
-                        "que los cupos ocupados."
+                        "que los cupos confirmados y reservados."
                 })
 
     def __str__(self):
@@ -220,6 +279,10 @@ class Inscripcion(models.Model):
 
     inscripcion_fecha = models.DateTimeField(
         auto_now_add=True
+    )
+    inscripcion_reserva_hasta = models.DateTimeField(
+        null=True,
+        blank=True
     )
 
     class Meta:

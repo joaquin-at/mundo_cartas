@@ -78,6 +78,18 @@ def puede_expirar_intento(pago):
     # Debemos recuperar su resultado de Transbank.
     if pago.pago_commit_iniciado_en is not None:
         return False
+
+    # No expirar el intento mientras
+    # la reserva del jugador siga vigente
+    inscripcion = pago.pago_venta.detalle.detalle_inscripcion
+
+    reserva_hasta = inscripcion.inscripcion_reserva_hasta
+
+    if (
+        reserva_hasta is not None
+        and timezone.now() < reserva_hasta
+    ):
+        return False
     
     habilitado = (
         settings.DEBUG
@@ -131,20 +143,41 @@ def consultar_pago_webpay(pago_id):
             "estado_local": pago.pago_estado,
         }
 
-    # No es seguro cerrar automáticamente
-    # un intento que nunca recibió token.
-    if not pago.pago_token:
-        marcar_pago_para_revision(pago_id)
 
+
+    # Revisar intentos que no recibieron token
+    if not pago.pago_token:
+        inscripcion = pago.pago_venta.detalle.detalle_inscripcion
+
+        # Si terminó la reserva y no tenemos
+        # un resultado, registrar una incidencia
+        if (
+            pago.pago_estado in ("Pendiente", "Revision")
+            and inscripcion.inscripcion_reserva_hasta is not None
+            and timezone.now() >= inscripcion.inscripcion_reserva_hasta
+        ):
+            Pago.objects.filter(
+                pk=pago_id,
+                pago_estado__in=["Pendiente", "Revision"],
+                pago_token="",
+                pago_commit_iniciado_en__isnull=True,
+            ).update(
+                pago_estado="Incidencia"
+            )
+
+        # Mantener el pago para revisión
+        marcar_pago_para_revision(pago_id)
+        pago.refresh_from_db()
         return {
             "resultado": "sin_token",
             "mensaje": (
-                "El intento no tiene token y "
-                "permanece en revisión."
+                "No hay token para consultar Transbank. "
+                "El intento necesita revisión."
             ),
             "pago_id": pago_id,
-            "estado_local": "Revision",
+            "estado_local": pago.pago_estado,
         }
+
 
     # Primero consultamos el estado real.
     try:

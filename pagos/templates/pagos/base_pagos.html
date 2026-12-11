@@ -1,0 +1,27 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Pagos | Mundo Cartas</title>
+
+    {% include "gestion/componentes/fuentes.html" %}
+
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/main.css' %}">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/navbar.css' %}">
+    <link rel="stylesheet" href="{% static 'css/torneos.css' %}">
+    <link rel="stylesheet" href="{% static 'pagos/css/webpay.css' %}">
+
+</head>
+
+<body>
+
+    {% block content %}
+    {% endblock %}
+
+</body>
+</html>

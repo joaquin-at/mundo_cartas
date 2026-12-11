@@ -18,7 +18,7 @@ from torneo.models import Inscripcion
 
 from .models import Pago, Venta
 from .conciliacion import consultar_pago_webpay
-from .services import obtener_o_crear_venta, registrar_resultado_webpay
+from .services import obtener_o_crear_venta, registrar_resultado_webpay, reservar_cupo
 from .webpay import crear_transaccion_webpay, confirmar_transaccion_webpay, obtener_cliente_webpay
 
 
@@ -100,24 +100,7 @@ def iniciar_pago_webpay(request, inscripcion_id):
             "resumen_pago",
             inscripcion_id=inscripcion.id,
         )
-
-    if (
-        torneo.torneo_cuposOcupados
-        >= torneo.torneo_cupoMaximo
-    ):
-        messages.error(
-            request,
-            "Este torneo ya no tiene cupos "
-            "disponibles. No se iniciará "
-            "ningún cobro.",
-        )
-        return redirect(
-            "resumen_pago",
-            inscripcion_id=inscripcion.id,
-        )
-
     
-
     if venta.venta_total <= 0:
         messages.error(
             request,
@@ -234,6 +217,9 @@ def iniciar_pago_webpay(request, inscripcion_id):
                     inscripcion_id=inscripcion.id,
                 )
 
+            # Reservar un cupo durante 10 minutos
+            reservar_cupo(inscripcion.id)
+
             orden_compra = (
                 f"MC-{venta_actual.pk}-{uuid4().hex[:12]}"
             )
@@ -249,6 +235,14 @@ def iniciar_pago_webpay(request, inscripcion_id):
                     + timedelta(minutes=5)
                 ),
             )
+
+    except ValidationError as error:
+        messages.error(
+            request,
+            "; ".join(error.messages)
+        )
+        return redirect("listar_torneos")
+
 
     except IntegrityError:
         # La base de datos impidió crear
