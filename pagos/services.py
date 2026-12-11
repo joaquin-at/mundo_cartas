@@ -6,6 +6,7 @@ from django.utils import timezone
 from datetime import timedelta
 
 from torneo.models import Inscripcion, Torneo
+from torneo.services import sincronizar_cupos_ocupados
 
 from .models import Venta, DetalleVenta, Pago
 
@@ -99,6 +100,7 @@ def reservar_cupo(inscripcion_id):
         )
 
         torneo.refresh_from_db()
+        torneo.torneo_cuposOcupados = sincronizar_cupos_ocupados(torneo.pk)
         ahora = timezone.now()
 
         # Comprobar que el torneo está disponible
@@ -387,6 +389,7 @@ def registrar_resultado_webpay(pago_id, respuesta):
         )
 
         torneo.refresh_from_db()
+        torneo.torneo_cuposOcupados = sincronizar_cupos_ocupados(torneo.pk)
 
         # Contar las reservas de otros jugadores
         otras_reservas = Inscripcion.objects.filter(
@@ -424,19 +427,7 @@ def registrar_resultado_webpay(pago_id, respuesta):
             return None
 
 
-        actualizados = Torneo.objects.filter(
-            pk=torneo.pk,
-            torneo_estado="Publicado",
-            torneo_cuposOcupados__lt=F(
-                "torneo_cupoMaximo"
-            ),
-        ).update(
-            torneo_cuposOcupados=F(
-                "torneo_cuposOcupados"
-            ) + 1
-        )
-
-        if actualizados != 1:
+        if torneo.torneo_estado != "Publicado":
             pago.pago_estado = "Incidencia"
             pago.save(update_fields=campos_basicos)
             return None
@@ -468,6 +459,8 @@ def registrar_resultado_webpay(pago_id, respuesta):
                 "inscripcion_reserva_hasta",
             ]
         )
+
+        sincronizar_cupos_ocupados(torneo.pk)
 
 
         return True

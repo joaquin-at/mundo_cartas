@@ -7,6 +7,23 @@ from django.contrib.auth import get_user_model
 from .models import Inscripcion, ResultadoTorneo, Torneo
 
 
+def sincronizar_cupos_ocupados(torneo_id):
+    """Actualiza el contador a partir de las inscripciones confirmadas."""
+
+    with transaction.atomic():
+        Torneo.objects.filter(pk=torneo_id).update(
+            torneo_cuposOcupados=F("torneo_cuposOcupados")
+        )
+        ocupados = Inscripcion.objects.filter(
+            inscripcion_torneo_id=torneo_id,
+            inscripcion_estado="Confirmada",
+        ).count()
+        Torneo.objects.filter(pk=torneo_id).update(
+            torneo_cuposOcupados=ocupados,
+        )
+    return ocupados
+
+
 def confirmar_inscripcion_gratuita(usuario, torneo_id):
     """Confirma una inscripción sin crear una venta ni iniciar Webpay."""
 
@@ -19,6 +36,7 @@ def confirmar_inscripcion_gratuita(usuario, torneo_id):
         torneo = Torneo.objects.select_related(
             "torneo_juego"
         ).get(pk=torneo_id)
+        torneo.torneo_cuposOcupados = sincronizar_cupos_ocupados(torneo.pk)
 
         if torneo.torneo_estado != "Publicado":
             raise ValidationError("El torneo ya no está disponible.")
@@ -82,19 +100,6 @@ def confirmar_inscripcion_gratuita(usuario, torneo_id):
         if torneo.torneo_cuposOcupados + reservas >= torneo.torneo_cupoMaximo:
             raise ValidationError("Este torneo no tiene cupos disponibles.")
 
-        actualizados = Torneo.objects.filter(
-            pk=torneo.pk,
-            torneo_estado="Publicado",
-            torneo_juego__juego_activo=True,
-            torneo_inicio__gt=ahora,
-            torneo_cuposOcupados__lt=F("torneo_cupoMaximo"),
-        ).update(
-            torneo_cuposOcupados=F("torneo_cuposOcupados") + 1
-        )
-
-        if actualizados != 1:
-            raise ValidationError("Este torneo no tiene cupos disponibles.")
-
         if inscripcion:
             # Limpiar una venta sin cobros que pudo crearse antes
             # de confirmar directamente los torneos gratuitos.
@@ -139,6 +144,8 @@ def confirmar_inscripcion_gratuita(usuario, torneo_id):
                 inscripcion_estado="Confirmada",
                 inscripcion_precio=0,
             )
+
+        sincronizar_cupos_ocupados(torneo.pk)
 
         return inscripcion
 

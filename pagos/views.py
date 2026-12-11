@@ -21,7 +21,7 @@ from registro.models import Perfil
 
 from .models import Pago, Venta
 from .forms import RegistrarDevolucionForm
-from .conciliacion import consultar_pago_webpay
+from .conciliacion import consultar_pago_webpay, expirar_inscripciones_pendientes
 from .services import obtener_o_crear_venta, registrar_resultado_webpay, reservar_cupo
 from .webpay import crear_transaccion_webpay, confirmar_transaccion_webpay, obtener_cliente_webpay
 
@@ -47,6 +47,7 @@ def administrador_requerido(vista):
 
 @login_required
 def resumen_pago(request, inscripcion_id):
+    expirar_inscripciones_pendientes()
     inscripcion = get_object_or_404(
         Inscripcion.objects.select_related(
             "inscripcion_torneo",
@@ -100,6 +101,7 @@ def resumen_pago(request, inscripcion_id):
 @login_required
 @require_POST
 def iniciar_pago_webpay(request, inscripcion_id):
+    expirar_inscripciones_pendientes()
 
     inscripcion = get_object_or_404(
         Inscripcion,

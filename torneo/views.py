@@ -22,6 +22,7 @@ from .presentacion import normalizar_nombre
 from .services import (
     confirmar_inscripcion_gratuita,
     obtener_clasificacion_liga,
+    sincronizar_cupos_ocupados,
 )
 
 
@@ -46,6 +47,9 @@ def administrador_requerido(vista):
 
 
 def listar_torneos(request):
+    from pagos.conciliacion import expirar_inscripciones_pendientes
+
+    expirar_inscripciones_pendientes()
     torneos = (
         Torneo.objects
         .filter(
@@ -66,6 +70,9 @@ def listar_torneos(request):
 @login_required
 @require_POST
 def solicitar_inscripcion(request, pk):
+    from pagos.conciliacion import expirar_inscripciones_pendientes
+
+    expirar_inscripciones_pendientes()
     torneo = get_object_or_404(Torneo.objects.select_related("torneo_juego"), pk=pk)
     es_jugador = Perfil.objects.filter(
         user=request.user,
@@ -202,6 +209,9 @@ def solicitar_inscripcion(request, pk):
 
 @administrador_requerido
 def admin_listar_torneos(request):
+    for torneo in Torneo.objects.only("pk").iterator():
+        sincronizar_cupos_ocupados(torneo.pk)
+
     torneos = (
         Torneo.objects
         .select_related("torneo_juego", "torneo_liga")
@@ -285,7 +295,6 @@ def admin_cancelar_torneo(request, pk):
                     torneo_estado=torneo.torneo_estado,
                 ).update(
                     torneo_estado="Cancelado",
-                    torneo_cuposOcupados=0,
                 )
 
                 if actualizado:
@@ -385,6 +394,7 @@ def admin_cancelar_torneo(request, pk):
                         )
                         notificaciones.append((jugador.email, asunto, cuerpo))
 
+                    sincronizar_cupos_ocupados(torneo.pk)
                     cambio_realizado = True
                 else:
                     messages.error(

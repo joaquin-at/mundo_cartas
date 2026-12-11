@@ -3,6 +3,7 @@ from torneo.presentacion import (
     presentacion_juego as _presentacion_juego,
 )
 from torneo.services import obtener_ranking_por_juego
+from torneo.services import sincronizar_cupos_ocupados
 from django.db.models import Count, Q,  F, Sum
 from torneo.models import Inscripcion, Juego, ResultadoTorneo, Torneo
 from django.contrib.auth.decorators import login_required
@@ -70,6 +71,9 @@ def cambiar_contrasena(request):
 
 
 def _mostrar_perfil(request, form_perfil=None, form_comentario=None, form_foto=None, form_desactivacion=None, form_contrasena=None):
+    from pagos.conciliacion import expirar_inscripciones_pendientes
+
+    expirar_inscripciones_pendientes()
     if form_perfil is None:
         form_perfil = PerfilUsuarioForm(instance=request.user)
     es_jugador = Perfil.objects.filter(user=request.user, rol__nombre="Jugador").exists()
@@ -184,15 +188,10 @@ def cancelar_inscripcion(request, inscripcion_id):
                 venta.venta_estado = "Cancelada"
                 venta.save(update_fields=["venta_estado"])
 
-        if inscripcion.inscripcion_estado == "Confirmada":
-            Torneo.objects.filter(
-                pk=torneo.pk,
-                torneo_cuposOcupados__gt=0,
-            ).update(torneo_cuposOcupados=F("torneo_cuposOcupados") - 1)
-
         inscripcion.inscripcion_estado = "Cancelada"
         inscripcion.inscripcion_reserva_hasta = None
         inscripcion.save(update_fields=["inscripcion_estado", "inscripcion_reserva_hasta"])
+        sincronizar_cupos_ocupados(torneo.pk)
 
     if hay_pago_aprobado:
         messages.warning(

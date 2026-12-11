@@ -109,11 +109,12 @@ class Torneo(models.Model):
             )
         ).distinct().count()
 
-        disponibles = (
-            self.torneo_cupoMaximo
-            - self.torneo_cuposOcupados
-            - reservas
-        )
+        confirmadas = Inscripcion.objects.filter(
+            inscripcion_torneo=self,
+            inscripcion_estado="Confirmada",
+        ).count()
+
+        disponibles = self.torneo_cupoMaximo - confirmadas - reservas
 
         return max(disponibles, 0)
 
@@ -210,8 +211,12 @@ class Torneo(models.Model):
             and self.torneo_cupoMaximo is not None
         ):
             reservas = 0
+            inscripciones_confirmadas = 0
             if self.pk:
                 ahora = timezone.now()
+                inscripciones_confirmadas = self.inscripciones.filter(
+                    inscripcion_estado="Confirmada",
+                ).count()
                 # Contar reservas activas y pagos sin resolver
                 reservas = self.inscripciones.filter(
                     inscripcion_estado="Pendiente",
@@ -237,7 +242,7 @@ class Torneo(models.Model):
 
             # No permitir menos cupos que los comprometidos
             if (
-                self.torneo_cuposOcupados + reservas
+                inscripciones_confirmadas + reservas
                 > self.torneo_cupoMaximo
             ):
                 raise ValidationError({
