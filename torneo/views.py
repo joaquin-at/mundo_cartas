@@ -16,8 +16,8 @@ from django.shortcuts import (
 from django.views.decorators.http import require_http_methods, require_POST
 from django.utils import timezone
 from registro.models import Perfil
-from .forms import ConfirmarEliminarTorneoForm, JuegoForm, LigaForm, TorneoForm, ResultadoTorneoForm, ReglaPuntuacionTorneoForm
-from .models import Inscripcion, Juego, Torneo, ResultadoTorneo, ReglaPuntuacionTorneo, Liga
+from .forms import ConfirmarEliminarTorneoForm, JuegoForm, LigaForm, PuntajeLigaForm, TorneoForm, ResultadoTorneoForm, ReglaPuntuacionTorneoForm
+from .models import Inscripcion, Juego, Torneo, ResultadoTorneo, ReglaPuntuacionTorneo, Liga, PuntajeLiga
 from .presentacion import normalizar_nombre
 from .services import (
     confirmar_inscripcion_gratuita,
@@ -258,6 +258,183 @@ def admin_editar_liga(request, pk):
             "liga": liga,
             "titulo": "Editar liga",
             "texto_boton": "Guardar cambios",
+        },
+    )
+
+
+@administrador_requerido
+def admin_detalle_liga(request, pk):
+    liga = get_object_or_404(
+        Liga.objects.select_related("liga_juego"),
+        pk=pk,
+    )
+    torneos = list(
+        liga.torneos.select_related("torneo_juego").order_by(
+            "torneo_inicio",
+            "pk",
+        )
+    )
+
+    clasificados = list(
+        ResultadoTorneo.objects.filter(
+            inscripcion__inscripcion_torneo__torneo_liga=liga,
+            inscripcion__inscripcion_torneo__torneo_estado="Finalizado",
+            inscripcion__inscripcion_estado="Confirmada",
+            participo=True,
+            posicion_final=1,
+        ).select_related(
+            "inscripcion__inscripcion_usuario__perfil",
+            "inscripcion__inscripcion_torneo",
+        ).order_by("inscripcion__inscripcion_torneo__torneo_inicio")
+    )
+    clasificados_por_torneo = {
+        resultado.inscripcion.inscripcion_torneo_id: resultado.inscripcion.inscripcion_usuario
+        for resultado in clasificados
+    }
+    for torneo in torneos:
+        torneo.clasificado_playoff = clasificados_por_torneo.get(torneo.pk)
+
+    torneo_seleccionado = None
+    torneo_id = request.GET.get("torneo", "")
+    if torneo_id.isdigit():
+        torneo_seleccionado = next(
+            (torneo for torneo in torneos if torneo.pk == int(torneo_id)),
+            None,
+        )
+    if torneo_seleccionado is None:
+        torneo_seleccionado = next(
+            (
+                torneo for torneo in reversed(torneos)
+                if torneo.torneo_estado == "Finalizado"
+            ),
+            None,
+        )
+
+    participantes = []
+    podio = []
+    if torneo_seleccionado and torneo_seleccionado.torneo_estado == "Finalizado":
+        inscripciones = (
+            Inscripcion.objects.filter(
+                inscripcion_torneo=torneo_seleccionado,
+                inscripcion_estado="Confirmada",
+            ).select_related(
+                "inscripcion_usuario__perfil",
+                "resultado_torneo_nuevo",
+            )
+        )
+        for inscripcion in inscripciones:
+            inscripcion.resultado = getattr(
+                inscripcion,
+                "resultado_torneo_nuevo",
+                None,
+            )
+            participantes.append(inscripcion)
+        participantes.sort(
+            key=lambda inscripcion: (
+                inscripcion.resultado is None
+                or inscripcion.resultado.posicion_final is None,
+                inscripcion.resultado.posicion_final
+                if inscripcion.resultado and inscripcion.resultado.posicion_final
+                else 999999,
+                inscripcion.inscripcion_usuario.username.casefold(),
+            )
+        )
+        podio = [
+            inscripcion for inscripcion in participantes
+            if inscripcion.resultado
+            and inscripcion.resultado.participo
+            and inscripcion.resultado.posicion_final in (1, 2, 3)
+        ]
+
+    resto_participantes = [
+        inscripcion for inscripcion in participantes
+        if inscripcion not in podio
+    ]
+
+    return render(
+        request,
+        "torneo/admin/ligas/admin_detalle_liga.html",
+        {
+            "liga": liga,
+            "torneos": torneos,
+            "torneo_seleccionado": torneo_seleccionado,
+            "clasificados": clasificados,
+            "clasificados_count": len(clasificados),
+            "torneos_finalizados_count": sum(
+                torneo.torneo_estado == "Finalizado" for torneo in torneos
+            ),
+            "podio": podio,
+            "resto_participantes": resto_participantes,
+        },
+    )
+
+
+@administrador_requerido
+@require_http_methods(["GET", "POST"])
+def admin_puntajes_liga(request, liga_id, torneo_id):
+    liga = get_object_or_404(Liga, pk=liga_id)
+    torneo = get_object_or_404(
+        Torneo.objects.select_related("torneo_juego"),
+        pk=torneo_id,
+        torneo_liga=liga,
+    )
+    inscripciones = (
+        Inscripcion.objects
+        .filter(
+            inscripcion_torneo=torneo,
+            inscripcion_estado="Confirmada",
+        )
+        .select_related("inscripcion_usuario__perfil")
+        .order_by("inscripcion_usuario__username")
+    )
+
+    participantes = []
+    for inscripcion in inscripciones:
+        resultado = PuntajeLiga.objects.filter(
+            inscripcion=inscripcion,
+        ).first()
+        if resultado is None:
+            resultado = PuntajeLiga(inscripcion=inscripcion)
+
+        form = PuntajeLigaForm(
+            request.POST
+            if request.method == "POST"
+            and request.POST.get("inscripcion_id") == str(inscripcion.pk)
+            else None,
+            instance=resultado,
+        )
+
+        if (
+            request.method == "POST"
+            and request.POST.get("inscripcion_id") == str(inscripcion.pk)
+            and form.is_valid()
+        ):
+            resultado = form.save(commit=False)
+            resultado.inscripcion = inscripcion
+            resultado.save()
+            messages.success(
+                request,
+                f"Puntaje guardado para {inscripcion.inscripcion_usuario.username}.",
+            )
+            return redirect(
+                "admin_puntajes_liga",
+                liga_id=liga.pk,
+                torneo_id=torneo.pk,
+            )
+
+        participantes.append({
+            "inscripcion": inscripcion,
+            "form": form,
+            "puntaje_guardado": resultado.pk is not None,
+        })
+
+    return render(
+        request,
+        "torneo/admin/ligas/admin_puntajes_liga.html",
+        {
+            "liga": liga,
+            "torneo": torneo,
+            "participantes": participantes,
         },
     )
 

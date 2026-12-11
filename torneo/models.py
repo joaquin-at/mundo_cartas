@@ -495,6 +495,31 @@ class ResultadoTorneo(models.Model):
 
     def __str__(self):
         return f"Resultado de {self.inscripcion}"
+
+
+class PuntajeLiga(models.Model):
+    inscripcion = models.OneToOneField(
+        Inscripcion,
+        on_delete=models.PROTECT,
+        related_name="puntaje_liga",
+    )
+    puntos = models.PositiveIntegerField(default=0)
+
+    def clean(self):
+        super().clean()
+        if self.inscripcion_id:
+            torneo_liga_id = Inscripcion.objects.filter(
+                pk=self.inscripcion_id,
+            ).values_list("inscripcion_torneo__torneo_liga_id", flat=True).first()
+            if torneo_liga_id is None:
+                raise ValidationError({
+                    "inscripcion": "Solo puedes asignar puntos a jugadores de un torneo asociado a una liga.",
+                })
+
+    def __str__(self):
+        return f"Puntaje de liga de {self.inscripcion}"
+
+
 class ReglaPuntuacionTorneo(models.Model):
     nombre = models.CharField(
         max_length=100,

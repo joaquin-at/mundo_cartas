@@ -1,7 +1,7 @@
 from django import forms
 from django.core.files.uploadedfile import UploadedFile
 from django.db.models import Q
-from .models import Juego, Liga, Torneo, ResultadoTorneo, ReglaPuntuacionTorneo
+from .models import Juego, Liga, PuntajeLiga, Torneo, ResultadoTorneo, ReglaPuntuacionTorneo
 from .presentacion import normalizar_nombre
 
 
@@ -139,6 +139,21 @@ class LigaForm(forms.ModelForm):
             juegos_permitidos
         ).order_by("juego_nombre")
 
+        for campo in self.fields.values():
+            campo.widget.attrs["class"] = "torneo-input"
+
+
+class PuntajeLigaForm(forms.ModelForm):
+    class Meta:
+        model = PuntajeLiga
+        fields = ["puntos"]
+        labels = {"puntos": "Puntaje de esta fecha"}
+        widgets = {
+            "puntos": forms.NumberInput(attrs={"min": 0, "step": 1}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         for campo in self.fields.values():
             campo.widget.attrs["class"] = "torneo-input"
 

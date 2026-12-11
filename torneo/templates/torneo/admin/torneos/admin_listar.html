@@ -75,6 +75,12 @@ Listar torneos
                 </a>
                 {% endif %}
 
+                {% if torneo.torneo_liga %}
+                <a class="button button-secondary" href="{% url 'admin_puntajes_liga' torneo.torneo_liga_id torneo.pk %}">
+                    Ingresar puntajes de liga
+                </a>
+                {% endif %}
+
                 {% if torneo.puede_cancelarse %}
                 <a class="button button-secondary" href="{% url 'admin_cancelar_torneo' torneo.pk %}">Cancelar torneo</a>
                 {% endif %}

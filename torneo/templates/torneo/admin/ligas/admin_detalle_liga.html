@@ -1,0 +1,135 @@
+{% extends "gestion/base_admin.html" %}
+{% block titulo_pagina %}{{ liga.liga_nombre }}{% endblock %}
+{% block contenido %}
+
+<section class="admin-page-heading liga-detalle-heading">
+    <span class="eyebrow">HISTORIAL DE LA LIGA</span>
+    <div class="liga-detalle-titulo">
+        <div>
+            <h1>{{ liga.liga_nombre }}</h1>
+            <p>{{ liga.liga_juego.juego_nombre }} · {{ liga.liga_inicio|date:"d/m/Y" }} al {{ liga.liga_fin|date:"d/m/Y" }}</p>
+        </div>
+        <span class="liga-temporada-estado">Temporada {{ liga.liga_inicio|date:"Y" }} · {{ liga.liga_estado }}</span>
+    </div>
+</section>
+
+<div class="admin-acciones liga-detalle-acciones">
+    <a class="button button-secondary" href="{% url 'admin_listar_ligas' %}">Volver a ligas</a>
+    <a class="button button-primary" href="{% url 'admin_listar_torneos' %}?asociar_liga={{ liga.pk }}">Asociar torneo existente</a>
+</div>
+
+<section class="liga-resumen-grid" aria-label="Avance de la liga">
+    <article class="panel panel-pad liga-resumen-card">
+        <span class="liga-resumen-etiqueta">TORNEOS FINALIZADOS</span>
+        <strong>{{ torneos_finalizados_count }}<span> / 8</span></strong>
+        <progress value="{{ torneos_finalizados_count }}" max="8" aria-label="Torneos finalizados de ocho"></progress>
+    </article>
+    <article class="panel panel-pad liga-resumen-card">
+        <span class="liga-resumen-etiqueta">CLASIFICADOS AL PLAYOFF</span>
+        <strong>{{ clasificados_count }}<span> / 8</span></strong>
+        <progress value="{{ clasificados_count }}" max="8" aria-label="Clasificados al playoff de ocho"></progress>
+    </article>
+</section>
+
+<div class="liga-detalle-layout">
+    <aside class="panel panel-pad liga-cronologia">
+        <div class="liga-seccion-cabecera">
+            <div>
+                <span class="liga-resumen-etiqueta">TEMPORADA {{ liga.liga_inicio|date:"Y" }}</span>
+                <h2>Fechas de la liga</h2>
+            </div>
+            <span class="liga-cronologia-contador">{{ torneos|length }} torneos</span>
+        </div>
+
+        <ol class="liga-eventos">
+            {% for torneo in torneos %}
+            <li class="liga-evento {% if torneo_seleccionado.pk == torneo.pk %}is-selected{% endif %} {% if torneo.torneo_estado == 'Finalizado' %}is-finished{% endif %}">
+                <a href="?torneo={{ torneo.pk }}" aria-current="{% if torneo_seleccionado.pk == torneo.pk %}page{% else %}false{% endif %}">
+                    <span class="liga-evento-indicador" aria-hidden="true"></span>
+                    <span class="liga-evento-contenido">
+                        <strong>{{ torneo.torneo_nombre }}</strong>
+                        <small>{{ torneo.torneo_inicio|date:"d M Y · H:i" }}</small>
+                        <span class="liga-evento-estado">{{ torneo.torneo_estado }}</span>
+                        {% if torneo.clasificado_playoff %}
+                        <span class="liga-evento-clasificado">✓ {{ torneo.clasificado_playoff.username }} al playoff</span>
+                        {% endif %}
+                    </span>
+                    <span class="liga-evento-flecha" aria-hidden="true">›</span>
+                </a>
+            </li>
+            {% empty %}
+            <li class="liga-cronologia-vacia">Todavía no hay torneos asociados a esta liga.</li>
+            {% endfor %}
+        </ol>
+    </aside>
+
+    <section class="panel panel-pad liga-resultados-panel" aria-live="polite">
+        {% if torneo_seleccionado %}
+            <header class="liga-resultados-cabecera">
+                <div>
+                    <span class="liga-resumen-etiqueta">RESULTADOS DEL TORNEO</span>
+                    <h2>{{ torneo_seleccionado.torneo_nombre }}</h2>
+                    <p>{{ torneo_seleccionado.torneo_inicio|date:"d/m/Y · H:i" }} · {{ torneo_seleccionado.torneo_juego.juego_nombre }}</p>
+                </div>
+                <span class="liga-evento-estado">{{ torneo_seleccionado.torneo_estado }}</span>
+            </header>
+
+            {% if torneo_seleccionado.torneo_estado == "Finalizado" %}
+                {% if podio %}
+                <section class="liga-podio" aria-label="Podio del torneo">
+                    {% for inscripcion in podio %}
+                    <article class="liga-podio-lugar liga-podio-lugar-{{ inscripcion.resultado.posicion_final }}">
+                        <span class="liga-medalla" aria-label="Puesto {{ inscripcion.resultado.posicion_final }}">{{ inscripcion.resultado.posicion_final }}</span>
+                        <span class="liga-podio-etiqueta">
+                            {% if inscripcion.resultado.posicion_final == 1 %}ORO{% elif inscripcion.resultado.posicion_final == 2 %}PLATA{% else %}BRONCE{% endif %}
+                        </span>
+                        <strong>{{ inscripcion.inscripcion_usuario.get_full_name|default:inscripcion.inscripcion_usuario.username }}</strong>
+                        {% if inscripcion.resultado.posicion_final == 1 %}<span class="liga-podio-clasificado">Clasificado al playoff</span>{% endif %}
+                        <small>{{ inscripcion.resultado.puntos_torneo_guardados|default:0 }} puntos</small>
+                    </article>
+                    {% endfor %}
+                </section>
+                {% else %}
+                <div class="liga-aviso-vacio">Aún no hay posiciones finales registradas para este torneo.</div>
+                {% endif %}
+
+                <div class="liga-tabla-cabecera">
+                    <div>
+                        <h3>Resto de los jugadores</h3>
+                        <p>Resultados registrados para esta fecha.</p>
+                    </div>
+                    <a class="button button-secondary" href="{% url 'admin_resultados_detalle' torneo_seleccionado.pk %}">Gestionar resultados</a>
+                </div>
+                <div class="table-wrap liga-tabla-wrap">
+                    <table class="ranking-table liga-resultados-tabla">
+                        <thead><tr><th>Posición</th><th>Jugador</th><th>Puntos</th><th>Estado</th></tr></thead>
+                        <tbody>
+                            {% for inscripcion in resto_participantes %}
+                            <tr>
+                                <td>{% if inscripcion.resultado and inscripcion.resultado.posicion_final %}{{ inscripcion.resultado.posicion_final }}{% else %}—{% endif %}</td>
+                                <td>{% include "gestion/componentes/identidad_usuario.html" with usuario=inscripcion.inscripcion_usuario only %}</td>
+                                <td>{% if inscripcion.resultado and inscripcion.resultado.participo %}{{ inscripcion.resultado.puntos_torneo_guardados|default:0 }}{% else %}—{% endif %}</td>
+                                <td>{% if inscripcion.resultado %}{% if inscripcion.resultado.participo %}Registrado{% else %}No participó{% endif %}{% else %}Pendiente de registrar{% endif %}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4">No hay más jugadores confirmados en este torneo.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="liga-aviso-vacio">
+                    <strong>Este torneo todavía no finaliza.</strong>
+                    <span>Los resultados y el clasificado al playoff aparecerán aquí cuando se registren sus posiciones finales.</span>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="liga-aviso-vacio">
+                <strong>La cronología comenzará cuando asocies torneos a esta liga.</strong>
+                <span>Después de finalizar un torneo, podrás consultar aquí sus resultados y al jugador clasificado.</span>
+                <a class="button button-primary" href="{% url 'admin_listar_torneos' %}?asociar_liga={{ liga.pk }}">Asociar un torneo</a>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
