@@ -13,6 +13,10 @@
     <a class="button button-secondary" href="{% url 'admin_listar_torneos' %}">Volver a torneos</a>
     {% else %}
     <p>El torneo dejará de aparecer entre los publicados. Se conservará en la base de datos con estado Cancelado y seguirá disponible en la gestión administrativa.</p>
+    <p>Se cancelarán {{ inscripciones_afectadas }} inscripción(es) pendiente(s) o confirmada(s) y se generará un aviso para el correo registrado de cada jugador. En desarrollo, los avisos aparecen en la consola del servidor.</p>
+    {% if pagos_por_devolver %}
+    <p>{{ pagos_por_devolver }} pago(s) con cobro confirmado quedarán en la bandeja de incidencias. La devolución se debe procesar en Transbank y después registrar en Administración → Incidencias de pagos.</p>
+    {% endif %}
     <form method="post" class="admin-acciones">
         {% csrf_token %}
         <button class="button button-primary" type="submit">Confirmar cancelación</button>

@@ -1,9 +1,12 @@
+import logging
 from functools import wraps
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
-from django.db.models import Count
+from django.db.models import Count, F, Q
 from django.db.models.deletion import ProtectedError, RestrictedError
 from django.shortcuts import (
     get_object_or_404,
@@ -20,6 +23,9 @@ from .services import (
     confirmar_inscripcion_gratuita,
     obtener_clasificacion_liga,
 )
+
+
+logger = logging.getLogger(__name__)
 
 
 def administrador_requerido(vista):
@@ -258,26 +264,216 @@ def admin_actualizar_torneo(request, pk):
 def admin_cancelar_torneo(request, pk):
     torneo = get_object_or_404(Torneo, pk=pk)
     if request.method == "POST":
-        if torneo.torneo_estado == "Cancelado":
-            messages.info(
-                request,
-                "El torneo ya estaba cancelado."
+        notificaciones = []
+        pagos_por_devolver = 0
+        cambio_realizado = False
+
+        with transaction.atomic():
+            # Coordinar la cancelación con los pagos que se estén confirmando.
+            Torneo.objects.filter(pk=torneo.pk).update(
+                torneo_cuposOcupados=F("torneo_cuposOcupados")
             )
-        elif not torneo.puede_cancelarse:
-            messages.error(request, "No puedes cancelar un torneo finalizado.")
-        else:
-            actualizado = Torneo.objects.filter(
-                pk=torneo.pk, torneo_estado=torneo.torneo_estado,
-            ).update(torneo_estado="Cancelado")
-            if actualizado:
-                messages.success(request, "Torneo cancelado. Se conserva su historial.")
+            torneo = Torneo.objects.get(pk=torneo.pk)
+
+            if torneo.torneo_estado == "Cancelado":
+                messages.info(request, "El torneo ya estaba cancelado.")
+            elif not torneo.puede_cancelarse:
+                messages.error(request, "No puedes cancelar un torneo finalizado.")
             else:
-                messages.error(request, "El torneo cambió de estado. Recarga la página y vuelve a intentarlo.")
+                actualizado = Torneo.objects.filter(
+                    pk=torneo.pk,
+                    torneo_estado=torneo.torneo_estado,
+                ).update(
+                    torneo_estado="Cancelado",
+                    torneo_cuposOcupados=0,
+                )
+
+                if actualizado:
+                    from pagos.models import Pago, Venta
+
+                    inscripciones = Inscripcion.objects.filter(
+                        inscripcion_torneo=torneo,
+                        inscripcion_estado__in=["Pendiente", "Confirmada"],
+                    ).select_related("inscripcion_usuario")
+
+                    for inscripcion in inscripciones:
+                        venta = (
+                            Venta.objects
+                            .filter(detalle__detalle_inscripcion=inscripcion)
+                            .prefetch_related("pagos")
+                            .first()
+                        )
+                        pagos = list(venta.pagos.all()) if venta else []
+                        pago_cobrado = bool(
+                            venta and venta.venta_estado == "Pagada"
+                        )
+                        pago_pendiente = False
+
+                        for pago in pagos:
+                            if pago.pago_estado == "Aprobado":
+                                # Las devoluciones se gestionan desde
+                                # la bandeja de incidencias de pagos.
+                                pago.pago_estado = "Incidencia"
+                                if not pago.pago_estado_transbank:
+                                    pago.pago_estado_transbank = "AUTHORIZED"
+                                if pago.pago_codigo_respuesta is None:
+                                    pago.pago_codigo_respuesta = 0
+                                pago.save(
+                                    update_fields=[
+                                        "pago_estado",
+                                        "pago_estado_transbank",
+                                        "pago_codigo_respuesta",
+                                    ]
+                                )
+                                pago_cobrado = True
+                                pagos_por_devolver += 1
+                            elif (
+                                pago.pago_estado == "Incidencia"
+                                and pago.pago_estado_transbank == "AUTHORIZED"
+                                and pago.pago_codigo_respuesta == 0
+                            ):
+                                pago_cobrado = True
+                                pagos_por_devolver += 1
+
+                            if pago.pago_estado in (
+                                "Pendiente",
+                                "Revision",
+                                "Incidencia",
+                            ):
+                                pago_pendiente = True
+
+                        if venta and venta.venta_estado != "Pagada":
+                            venta.venta_estado = "Cancelada"
+                            venta.save(update_fields=["venta_estado"])
+
+                        inscripcion.inscripcion_estado = "Cancelada"
+                        inscripcion.inscripcion_reserva_hasta = None
+                        inscripcion.save(
+                            update_fields=[
+                                "inscripcion_estado",
+                                "inscripcion_reserva_hasta",
+                            ]
+                        )
+
+                        jugador = inscripcion.inscripcion_usuario
+                        asunto = f"Cancelación del torneo: {torneo.torneo_nombre}"
+
+                        if pago_cobrado:
+                            detalle_pago = (
+                                "Tu pago fue aprobado. La inscripción quedó cancelada y "
+                                "el pago fue enviado a administración para gestionar "
+                                "la devolución. No realices otro pago."
+                            )
+                        elif pago_pendiente:
+                            detalle_pago = (
+                                "El estado de tu pago todavía está en revisión. "
+                                "No realices otro pago; administración verificará "
+                                "el resultado y te informará."
+                            )
+                        else:
+                            detalle_pago = (
+                                "Tu inscripción quedó cancelada. No se registró "
+                                "ningún pago aprobado para esta inscripción."
+                            )
+
+                        cuerpo = (
+                            f"Hola {jugador.username},\n\n"
+                            f"Te informamos que el torneo "
+                            f"\"{torneo.torneo_nombre}\" fue cancelado.\n\n"
+                            f"{detalle_pago}\n\n"
+                            "Mundo Cartas"
+                        )
+                        notificaciones.append((jugador.email, asunto, cuerpo))
+
+                    cambio_realizado = True
+                else:
+                    messages.error(
+                        request,
+                        "El torneo cambió de estado. Recarga la página y vuelve a intentarlo.",
+                    )
+
+        if cambio_realizado:
+            correos_enviados = 0
+            correos_sin_enviar = 0
+
+            for correo, asunto, cuerpo in notificaciones:
+                if not correo:
+                    correos_sin_enviar += 1
+                    continue
+
+                try:
+                    correo_enviado = send_mail(
+                        asunto,
+                        cuerpo,
+                        settings.DEFAULT_FROM_EMAIL,
+                        [correo],
+                        fail_silently=False,
+                    )
+                    if correo_enviado:
+                        correos_enviados += 1
+                    else:
+                        correos_sin_enviar += 1
+                except Exception:
+                    correos_sin_enviar += 1
+                    logger.exception(
+                        "No se pudo enviar el aviso de cancelación a %s",
+                        correo,
+                    )
+
+            messages.success(
+                request,
+                f"Torneo cancelado. Se cancelaron {len(notificaciones)} "
+                f"inscripciones y {pagos_por_devolver} pago(s) quedaron "
+                "pendientes de devolución.",
+            )
+
+            if (
+                notificaciones
+                and settings.DEBUG
+                and settings.EMAIL_BACKEND.endswith("console.EmailBackend")
+            ):
+                messages.info(
+                    request,
+                    "Modo de desarrollo: los avisos aparecen en la consola "
+                    "del servidor y no se entregan por correo.",
+                )
+
+            if correos_sin_enviar:
+                messages.warning(
+                    request,
+                    f"Se enviaron {correos_enviados} de "
+                    f"{len(notificaciones)} avisos. Revisa el correo "
+                    "configurado para la aplicación.",
+                )
         return redirect("admin_listar_torneos")
+
+    inscripciones_afectadas = Inscripcion.objects.filter(
+        inscripcion_torneo=torneo,
+        inscripcion_estado__in=["Pendiente", "Confirmada"],
+    ).count()
+
+    from pagos.models import Pago
+
+    pagos_por_devolver = Pago.objects.filter(
+        pago_venta__detalle__detalle_inscripcion__inscripcion_torneo=torneo,
+    ).filter(
+        Q(pago_estado="Aprobado")
+        |
+        Q(
+            pago_estado="Incidencia",
+            pago_estado_transbank="AUTHORIZED",
+            pago_codigo_respuesta=0,
+        )
+    ).count()
+
     return render(
         request,
         "torneo/admin/torneos/admin_cancelar.html",
-        {"torneo": torneo}
+        {
+            "torneo": torneo,
+            "inscripciones_afectadas": inscripciones_afectadas,
+            "pagos_por_devolver": pagos_por_devolver,
+        }
     )
 
 

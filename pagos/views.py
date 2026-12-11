@@ -865,10 +865,24 @@ def admin_registrar_devolucion(request, pago_id):
 
             venta = pago.pago_venta
             inscripcion = venta.detalle.detalle_inscripcion
+            torneo = inscripcion.inscripcion_torneo
 
-            # Cancelar la venta y la inscripción cuando
-            # todavía no se habían confirmado.
-            if (
+            if torneo.torneo_estado == "Cancelado":
+                # La venta se conserva como Pagada hasta que
+                # se registre su devolución.
+                if venta.venta_estado in ("Pendiente", "Pagada"):
+                    venta.venta_estado = "Cancelada"
+                    venta.save(update_fields=["venta_estado"])
+
+                inscripcion.inscripcion_estado = "Cancelada"
+                inscripcion.inscripcion_reserva_hasta = None
+                inscripcion.save(
+                    update_fields=[
+                        "inscripcion_estado",
+                        "inscripcion_reserva_hasta",
+                    ]
+                )
+            elif (
                 venta.venta_estado == "Pendiente"
                 and inscripcion.inscripcion_estado == "Pendiente"
             ):
