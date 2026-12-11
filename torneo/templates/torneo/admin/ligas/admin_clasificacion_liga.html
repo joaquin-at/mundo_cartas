@@ -8,7 +8,7 @@ Clasificación de liga
     <span class="eyebrow">CLASIFICACIÓN DE LIGA</span>
     <h1>{{ liga.liga_nombre }}</h1>
     <p>
-        Juego: {{ liga.liga_juego.juego_nombre }}
+        Juego: {{ liga.liga_juego.juego_nombre }} · La tabla suma los puntos ingresados en cada torneo finalizado.
     </p>
 </section>
 
@@ -22,6 +22,7 @@ Clasificación de liga
                     <th>Jugador</th>
                     <th>Torneos jugados</th>
                     <th>Puntos de liga</th>
+                    <th>Puntajes pendientes</th>
                 </tr>
             </thead>
 
@@ -34,11 +35,12 @@ Clasificación de liga
                         <td>
                             <strong>{{ fila.puntos }}</strong>
                         </td>
+                        <td>{% if fila.puntajes_pendientes %}{{ fila.puntajes_pendientes }}{% else %}Al día{% endif %}</td>
                     </tr>
                 {% empty %}
                 
                     <tr>
-                        <td colspan="4">
+                        <td colspan="5">
                             Todavía no hay resultados registrados
                             para esta liga.
                         </td>
@@ -48,9 +50,13 @@ Clasificación de liga
         </table>
     </div>
 
+    <a class="button button-secondary"
+       href="{% url 'admin_listar_ligas' %}">
+        Volver a ligas
+    </a>
     <a class="button button-primary"
-       href="{% url 'admin_resultados_torneos' %}">
-        Volver a resultados
+       href="{% url 'admin_detalle_liga' liga.pk %}">
+        Volver al historial de la liga
     </a>
 </section>
 {% endblock %}

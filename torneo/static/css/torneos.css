@@ -183,6 +183,17 @@
 .liga-tabla-cabecera h3 { margin: 0 0 3px; font-size: 21px; }
 .liga-tabla-cabecera p { font-size: 12px; }
 .liga-tabla-cabecera .button { flex: 0 0 auto; }
+.liga-resultados-acciones { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
+.liga-clasificacion-panel, .liga-clasificados-panel { margin-top: 20px; }
+.liga-clasificacion-panel .liga-tabla-cabecera, .liga-clasificados-panel .liga-tabla-cabecera { align-items: center; margin-bottom: 16px; }
+.liga-tabla-cabecera h2 { margin: 4px 0; font-size: 27px; }
+.liga-clasificacion-tabla { min-width: 740px; }
+.liga-posicion { display: inline-grid; width: 30px; height: 30px; place-items: center; border: 1px solid #e0e3d9; border-radius: 50%; background: #fff; color: #33382c; font-weight: 800; }
+.liga-posicion-1 { border-color: #ead68a; background: #fff3c4; color: #6b5100; }
+.liga-posicion-2 { border-color: #d7dce0; background: #e9edf0; color: #48525c; }
+.liga-posicion-3 { border-color: #e4c1a2; background: #f7e0cf; color: #814518; }
+.liga-clasificados-resumen { padding: 8px 12px; border-radius: 999px; background: #edf2dc; color: #42512f; font-size: 13px; white-space: nowrap; }
+.liga-clasificado-marca { display: inline-flex; padding: 5px 9px; border-radius: 999px; background: #edf2dc; color: #42512f; font-size: 11px; font-weight: 700; }
 .liga-resultados-tabla { min-width: 580px; }
 .liga-resultados-tabla td { vertical-align: middle; }
 .liga-aviso-vacio { display: grid; justify-items: start; gap: 10px; padding: 30px 22px; border: 1px dashed #d7dccd; border-radius: 13px; background: #fafbf7; color: #60665a; }
@@ -190,4 +201,4 @@
 .liga-aviso-vacio .button { margin-top: 5px; }
 @media (max-width: 1050px) { .liga-detalle-layout { grid-template-columns: minmax(250px, .8fr) minmax(0, 1.3fr); } }
 @media (max-width: 850px) { .liga-detalle-layout { grid-template-columns: 1fr; } .liga-eventos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .liga-eventos::before { display: none; } }
-@media (max-width: 600px) { .liga-resumen-grid { grid-template-columns: 1fr; } .liga-detalle-titulo, .liga-resultados-cabecera, .liga-tabla-cabecera { align-items: flex-start; flex-direction: column; } .liga-eventos { grid-template-columns: 1fr; } .liga-podio { grid-template-columns: 1fr; } .liga-podio-lugar { min-height: 150px; } .liga-seccion-cabecera { align-items: flex-start; flex-direction: column; } }
+@media (max-width: 600px) { .liga-resumen-grid { grid-template-columns: 1fr; } .liga-detalle-titulo, .liga-resultados-cabecera, .liga-tabla-cabecera { align-items: flex-start; flex-direction: column; } .liga-resultados-acciones { justify-content: flex-start; } .liga-eventos { grid-template-columns: 1fr; } .liga-podio { grid-template-columns: 1fr; } .liga-podio-lugar { min-height: 150px; } .liga-seccion-cabecera { align-items: flex-start; flex-direction: column; } }

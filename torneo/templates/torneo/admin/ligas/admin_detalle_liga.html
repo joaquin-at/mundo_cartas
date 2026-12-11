@@ -71,7 +71,12 @@
                     <h2>{{ torneo_seleccionado.torneo_nombre }}</h2>
                     <p>{{ torneo_seleccionado.torneo_inicio|date:"d/m/Y · H:i" }} · {{ torneo_seleccionado.torneo_juego.juego_nombre }}</p>
                 </div>
-                <span class="liga-evento-estado">{{ torneo_seleccionado.torneo_estado }}</span>
+                <div class="liga-resultados-acciones">
+                    <span class="liga-evento-estado">{{ torneo_seleccionado.torneo_estado }}</span>
+                    {% if torneo_seleccionado.torneo_estado == "Finalizado" %}
+                    <a class="button button-secondary" href="{% url 'admin_puntajes_liga' liga.pk torneo_seleccionado.pk %}">Ingresar puntos de liga</a>
+                    {% endif %}
+                </div>
             </header>
 
             {% if torneo_seleccionado.torneo_estado == "Finalizado" %}
@@ -132,4 +137,61 @@
         {% endif %}
     </section>
 </div>
+
+<section class="panel panel-pad liga-clasificacion-panel">
+    <header class="liga-tabla-cabecera">
+        <div>
+            <span class="liga-resumen-etiqueta">ACUMULADO DE LA TEMPORADA</span>
+            <h2>Clasificación de la liga</h2>
+            <p>Suma los puntos ingresados en cada torneo finalizado.</p>
+        </div>
+        <a class="button button-secondary" href="{% url 'admin_clasificacion_liga' liga.pk %}">Ver clasificación completa</a>
+    </header>
+    <div class="table-wrap liga-tabla-wrap">
+        <table class="ranking-table liga-clasificacion-tabla">
+            <thead><tr><th>Posición</th><th>Jugador</th><th>Torneos jugados</th><th>Puntos acumulados</th><th>Puntajes pendientes</th></tr></thead>
+            <tbody>
+                {% for fila in clasificacion|slice:":8" %}
+                <tr>
+                    <td><span class="liga-posicion liga-posicion-{{ forloop.counter }}">{{ forloop.counter }}</span></td>
+                    <td>{% include "gestion/componentes/identidad_usuario.html" with usuario=fila.jugador only %}</td>
+                    <td>{{ fila.torneos_jugados }}</td>
+                    <td><strong>{{ fila.puntos }}</strong></td>
+                    <td>{% if fila.puntajes_pendientes %}{{ fila.puntajes_pendientes }}{% else %}Al día{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5">Cuando registres los resultados, los jugadores aparecerán aquí. Los puntajes pendientes se muestran como cero hasta que los ingreses.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel panel-pad liga-clasificados-panel">
+    <header class="liga-tabla-cabecera">
+        <div>
+            <span class="liga-resumen-etiqueta">RUTA AL PLAYOFF</span>
+            <h2>Clasificados por torneo</h2>
+            <p>El ganador de cada torneo finalizado ocupa un lugar de clasificación.</p>
+        </div>
+        <strong class="liga-clasificados-resumen">{{ clasificados_count }} de 8 lugares</strong>
+    </header>
+    <div class="table-wrap liga-tabla-wrap">
+        <table class="ranking-table liga-clasificacion-tabla">
+            <thead><tr><th>Torneo</th><th>Fecha</th><th>Jugador clasificado</th><th>Lugar</th></tr></thead>
+            <tbody>
+                {% for resultado in clasificados %}
+                <tr>
+                    <td>{{ resultado.inscripcion.inscripcion_torneo.torneo_nombre }}</td>
+                    <td>{{ resultado.inscripcion.inscripcion_torneo.torneo_inicio|date:"d/m/Y" }}</td>
+                    <td>{% include "gestion/componentes/identidad_usuario.html" with usuario=resultado.inscripcion.inscripcion_usuario only %}</td>
+                    <td><span class="liga-clasificado-marca">Clasificado</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4">Los ganadores aparecerán aquí cuando se registren los resultados de los torneos finalizados.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
 {% endblock %}

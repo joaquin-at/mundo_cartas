@@ -4,7 +4,7 @@ from django.db.models import F, Q, Sum
 from django.utils import timezone
 
 from django.contrib.auth import get_user_model
-from .models import Inscripcion, ResultadoTorneo, Torneo
+from .models import Inscripcion, PuntajeLiga, ResultadoTorneo, Torneo
 
 
 def sincronizar_cupos_ocupados(torneo_id):
@@ -154,17 +154,32 @@ def obtener_clasificacion_liga(liga):
     if liga is None or liga.pk is None:
         return []
 
-    resultados = (
+    resultados = list(
         ResultadoTorneo.objects
         .filter(
-            inscripcion__inscripcion_torneo__torneo_liga=liga,
+            inscripcion__inscripcion_torneo__torneo_liga_id=liga.pk,
             inscripcion__inscripcion_torneo__torneo_estado="Finalizado",
             inscripcion__inscripcion_estado="Confirmada",
             participo=True,
             posicion_final__isnull=False,
         )
-        .select_related("inscripcion__inscripcion_usuario__perfil")
+        .select_related(
+            "inscripcion__inscripcion_usuario__perfil",
+        )
     )
+    puntajes = list(
+        PuntajeLiga.objects.filter(
+            inscripcion__inscripcion_torneo__torneo_liga_id=liga.pk,
+            inscripcion__inscripcion_torneo__torneo_estado="Finalizado",
+            inscripcion__inscripcion_estado="Confirmada",
+        ).select_related("inscripcion__inscripcion_usuario__perfil")
+    )
+    puntajes_por_inscripcion = {
+        puntaje.inscripcion_id: puntaje for puntaje in puntajes
+    }
+    resultados_por_inscripcion = {
+        resultado.inscripcion_id: resultado for resultado in resultados
+    }
 
     clasificacion = {}
 
@@ -176,10 +191,27 @@ def obtener_clasificacion_liga(liga):
                 "jugador": jugador,
                 "puntos": 0,
                 "torneos_jugados": 0,
+                "puntajes_pendientes": 0,
             }
 
-        clasificacion[jugador.pk]["puntos"] += resultado.calcular_puntos_liga()
         clasificacion[jugador.pk]["torneos_jugados"] += 1
+        if resultado.inscripcion_id not in puntajes_por_inscripcion:
+            clasificacion[jugador.pk]["puntajes_pendientes"] += 1
+
+    for puntaje in puntajes:
+        jugador = puntaje.inscripcion.inscripcion_usuario
+        if jugador.pk not in clasificacion:
+            clasificacion[jugador.pk] = {
+                "jugador": jugador,
+                "puntos": 0,
+                "torneos_jugados": 0,
+                "puntajes_pendientes": 0,
+            }
+
+        fila = clasificacion[jugador.pk]
+        fila["puntos"] += puntaje.puntos
+        if puntaje.inscripcion_id not in resultados_por_inscripcion:
+            fila["torneos_jugados"] += 1
 
     return sorted(
         clasificacion.values(),

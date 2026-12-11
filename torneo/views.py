@@ -287,6 +287,7 @@ def admin_detalle_liga(request, pk):
             "inscripcion__inscripcion_torneo",
         ).order_by("inscripcion__inscripcion_torneo__torneo_inicio")
     )
+    clasificacion = obtener_clasificacion_liga(liga)
     clasificados_por_torneo = {
         resultado.inscripcion.inscripcion_torneo_id: resultado.inscripcion.inscripcion_usuario
         for resultado in clasificados
@@ -360,6 +361,7 @@ def admin_detalle_liga(request, pk):
             "torneo_seleccionado": torneo_seleccionado,
             "clasificados": clasificados,
             "clasificados_count": len(clasificados),
+            "clasificacion": clasificacion,
             "torneos_finalizados_count": sum(
                 torneo.torneo_estado == "Finalizado" for torneo in torneos
             ),
