@@ -1,0 +1,30 @@
+body.notyf-ready .django-notyf-message {
+    display: none !important;
+}
+
+.notyf__toast {
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgb(20 24 15 / 22%);
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.notyf__toast--success {
+    background: #718b17;
+}
+
+.notyf__toast--error {
+    background: #b43d36;
+}
+
+@media (max-width: 480px) {
+    .notyf {
+        right: 12px;
+        left: 12px;
+        width: auto;
+    }
+
+    .notyf__toast {
+        max-width: 100%;
+    }
+}

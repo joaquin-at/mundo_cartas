@@ -13,13 +13,15 @@
     <link rel="stylesheet" href="{% static 'gestion/recursos/css/navbar.css' %}?v=20261116-4">
     <link rel="stylesheet" href="{% static 'gestion/recursos/css/usuarios.css' %}?v=20261122-1">
     <link rel="stylesheet" href="{% static 'gestion/recursos/css/jugadores.css' %}">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/notificaciones.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.css">
 </head>
 
 <body class="player-page">
     {% include "gestion/componentes/navbar.html" %}
     <main class="wrap page-main">
         {% for mensaje in messages %}
-        <div class="panel panel-pad" role="status">{{ mensaje }}</div>
+        <div class="panel panel-pad django-notyf-message" role="status" data-notyf-type="{{ mensaje.tags|default:'info' }}">{{ mensaje }}</div>
         {% endfor %}
     <div class="profile-layout">
         <aside class="panel perfil-lateral">
@@ -419,5 +421,7 @@
 
     <script src="{% static 'gestion/recursos/js/perfil_comentarios.js' %}?v=20261122-2" defer></script>
     <script src="{% static 'gestion/recursos/js/perfil.js' %}?v=20261122-1" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.js" defer></script>
+    <script src="{% static 'gestion/recursos/js/notificaciones.js' %}" defer></script>
 </body>
 </html>
