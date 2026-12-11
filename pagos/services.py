@@ -1,8 +1,9 @@
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import F
+from django.db.models import F, Q
 from django.utils import timezone
+from datetime import timedelta
 
 from torneo.models import Inscripcion, Torneo
 
@@ -80,9 +81,88 @@ def obtener_o_crear_venta(inscripcion_id):
         return venta
 
 
+# RESERVAR UN CUPO DURANTE 10 MINUTOS
+
+def reservar_cupo(inscripcion_id):
+
+    with transaction.atomic():
+
+        inscripcion = Inscripcion.objects.select_related(
+            "inscripcion_torneo"
+        ).get(pk=inscripcion_id)
+
+        torneo = inscripcion.inscripcion_torneo
+
+        # Proteger la comprobación de cupos
+        Torneo.objects.filter(pk=torneo.pk).update(
+            torneo_cuposOcupados=F("torneo_cuposOcupados")
+        )
+
+        torneo.refresh_from_db()
+        ahora = timezone.now()
+
+        # Comprobar que el torneo está disponible
+        if torneo.torneo_estado != "Publicado":
+            raise ValidationError(
+                "El torneo no está disponible."
+            )
+
+        if torneo.torneo_inicio <= ahora:
+            raise ValidationError(
+                "El torneo ya comenzó."
+            )
+
+        # Comprobar que la inscripción está pendiente
+        if inscripcion.inscripcion_estado != "Pendiente":
+            raise ValidationError(
+                "La inscripción no está pendiente."
+            )
+
+        # Contar reservas vigentes y pagos sin resolver
+        reservas = Inscripcion.objects.filter(
+            inscripcion_torneo=torneo,
+            inscripcion_estado="Pendiente",
+            inscripcion_reserva_hasta__isnull=False
+        ).exclude(
+            pk=inscripcion.pk
+        ).filter(
+            Q(inscripcion_reserva_hasta__gt=ahora)
+            |
+            Q(
+                detalle_venta__detalle_venta__pagos__pago_estado__in=[
+                    "Pendiente",
+                    "Revision",
+                    "Incidencia",
+                ]
+            )
+        ).exclude(
+            Q(
+                detalle_venta__detalle_venta__pagos__pago_estado="Incidencia",
+            )
+            & Q(
+                detalle_venta__detalle_venta__pagos__pago_estado_transbank="AUTHORIZED",
+            )
+        ).distinct().count()
+
+        # Comprobar los cupos ocupados y reservados
+        if torneo.torneo_cuposOcupados + reservas >= torneo.torneo_cupoMaximo:
+            raise ValidationError(
+                "El torneo no tiene cupos disponibles."
+            )
+
+        # Reservar durante 10 minutos
+        inscripcion.inscripcion_reserva_hasta = (
+            ahora + timedelta(minutes=10)
+        )
+
+        inscripcion.save(
+            update_fields=["inscripcion_reserva_hasta"]
+        )
+
+        return inscripcion
+
+
 # REGISTRAR EL RESULTADO DE WEBPAY
-
-
 
 def registrar_resultado_webpay(pago_id, respuesta):
     """
@@ -185,7 +265,8 @@ def registrar_resultado_webpay(pago_id, respuesta):
             pago.save(update_fields=campos_basicos)
             return None
 
-        # Resultados negativos conocidos.
+
+        # Pago rechazado por Transbank
         if estado_transbank in (
             "FAILED",
             "REVERSED",
@@ -193,7 +274,22 @@ def registrar_resultado_webpay(pago_id, respuesta):
         ):
             pago.pago_estado = "Rechazado"
             pago.save(update_fields=campos_basicos)
+
+            # Liberar solamente la reserva
+            # correspondiente a este intento
+            reserva_hasta = inscripcion.inscripcion_reserva_hasta
+
+            if reserva_hasta is not None:
+                reserva_desde = reserva_hasta - timedelta(minutes=10)
+
+                if reserva_desde <= pago.pago_fecha <= reserva_hasta:
+                    inscripcion.inscripcion_reserva_hasta = None
+                    inscripcion.save(
+                        update_fields=["inscripcion_reserva_hasta"]
+                    )
+
             return False
+
 
         # Cualquier resultado no confirmado
         # que no sea de los anteriores debe
@@ -247,9 +343,82 @@ def registrar_resultado_webpay(pago_id, respuesta):
             pago.save(update_fields=campos_basicos)
             return None
 
+
+
+        # Comprobar que el pago tenga una reserva
+        reserva_hasta = inscripcion.inscripcion_reserva_hasta
+
+        if reserva_hasta is None:
+            pago.pago_estado = "Incidencia"
+            pago.save(update_fields=campos_basicos)
+            return None
+
+        # Comprobar que el intento se creó
+        # durante los 10 minutos de la reserva
+        reserva_desde = reserva_hasta - timedelta(minutes=10)
+
+        if (
+            pago.pago_fecha < reserva_desde
+            or pago.pago_fecha > reserva_hasta
+        ):
+            pago.pago_estado = "Incidencia"
+            pago.save(update_fields=campos_basicos)
+            return None
+
+        # Solo confirmar automáticamente pagos
+        # que todavía tienen su cupo protegido
+        if pago.pago_estado not in ("Pendiente", "Revision"):
+            pago.pago_estado = "Incidencia"
+            pago.save(update_fields=campos_basicos)
+            return None
+
+
         # Confirmar únicamente si el torneo
         # sigue publicado y tiene cupos.
         torneo = inscripcion.inscripcion_torneo
+
+        # Bloquear el torneo mientras comprobamos los cupos
+        Torneo.objects.filter(pk=torneo.pk).update(
+            torneo_cuposOcupados=F("torneo_cuposOcupados")
+        )
+
+        torneo.refresh_from_db()
+
+        # Contar las reservas de otros jugadores
+        otras_reservas = Inscripcion.objects.filter(
+            inscripcion_torneo=torneo,
+            inscripcion_estado="Pendiente",
+            inscripcion_reserva_hasta__isnull=False
+        ).exclude(
+            pk=inscripcion.pk
+        ).filter(
+            Q(inscripcion_reserva_hasta__gt=timezone.now())
+            |
+            Q(
+                detalle_venta__detalle_venta__pagos__pago_estado__in=[
+                    "Pendiente",
+                    "Revision",
+                    "Incidencia",
+                ]
+            )
+        ).exclude(
+            Q(
+                detalle_venta__detalle_venta__pagos__pago_estado="Incidencia",
+            )
+            & Q(
+                detalle_venta__detalle_venta__pagos__pago_estado_transbank="AUTHORIZED",
+            )
+        ).distinct().count()
+
+        # Evitar ocupar un cupo reservado por otro jugador
+        if (
+            torneo.torneo_cuposOcupados + otras_reservas
+            >= torneo.torneo_cupoMaximo
+        ):
+            pago.pago_estado = "Incidencia"
+            pago.save(update_fields=campos_basicos)
+            return None
+
 
         actualizados = Torneo.objects.filter(
             pk=torneo.pk,
@@ -285,10 +454,17 @@ def registrar_resultado_webpay(pago_id, respuesta):
             update_fields=["venta_estado"]
         )
 
+
+        # Confirmar la inscripción y terminar la reserva
         inscripcion.inscripcion_estado = "Confirmada"
+        inscripcion.inscripcion_reserva_hasta = None
         inscripcion.save(
-            update_fields=["inscripcion_estado"]
+            update_fields=[
+                "inscripcion_estado",
+                "inscripcion_reserva_hasta",
+            ]
         )
+
 
         return True
 
