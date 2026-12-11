@@ -7,6 +7,8 @@ Listar torneos
 <section class="admin-page-heading">
     <span class="eyebrow">GESTIÓN DE TORNEOS</span>
     <h1>Administrar torneos</h1>
+    {% if liga_objetivo %}<p>Selecciona un torneo para asociarlo a la liga {{ liga_objetivo.liga_nombre }}.</p>{% endif %}
+    {% if liga_filtro %}<p>Mostrando torneos asociados a la liga {{ liga_filtro.liga_nombre }}.</p>{% endif %}
     <p>Consulta y administra los torneos registrados.</p>
 </section>
 
@@ -20,6 +22,9 @@ Listar torneos
        href="{% url 'panel_administrador' %}">
         Volver al panel
     </a>
+    {% if liga_filtro %}
+    <a class="button button-secondary" href="{% url 'admin_listar_torneos' %}">Ver todos los torneos</a>
+    {% endif %}
 </div>
 
 <section class="torneos-grid">
@@ -60,10 +65,15 @@ Listar torneos
             </div>
 
             <div class="admin-acciones">
-                <a class="button button-primary"
-                href="{% url 'admin_actualizar_torneo' torneo.pk %}">
+                {% if liga_objetivo %}
+                <a class="button button-primary" href="{% url 'admin_actualizar_torneo' torneo.pk %}?liga={{ liga_objetivo.pk }}">
+                    Asociar a esta liga
+                </a>
+                {% else %}
+                <a class="button button-primary" href="{% url 'admin_actualizar_torneo' torneo.pk %}">
                     Actualizar
                 </a>
+                {% endif %}
 
                 {% if torneo.puede_cancelarse %}
                 <a class="button button-secondary" href="{% url 'admin_cancelar_torneo' torneo.pk %}">Cancelar torneo</a>

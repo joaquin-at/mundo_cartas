@@ -223,6 +223,21 @@ class Torneo(models.Model):
                     "La liga debe pertenecer al mismo juego del torneo."
                 )
 
+        if self.torneo_liga_id and self.torneo_inicio:
+            fecha_torneo = timezone.localtime(self.torneo_inicio).date()
+            if not (
+                self.torneo_liga.liga_inicio
+                <= fecha_torneo
+                <= self.torneo_liga.liga_fin
+            ):
+                raise ValidationError({
+                    "torneo_inicio": (
+                        "La fecha del torneo debe estar dentro del período de la liga "
+                        f"({self.torneo_liga.liga_inicio:%d/%m/%Y} al "
+                        f"{self.torneo_liga.liga_fin:%d/%m/%Y})."
+                    ),
+                })
+
 
         if (
             self.torneo_cuposOcupados is not None

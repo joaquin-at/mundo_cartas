@@ -26,6 +26,8 @@
         </div>
         <div class="admin-acciones">
             <a class="button button-primary" href="{% url 'admin_editar_liga' liga.pk %}">Editar liga</a>
+            <a class="button button-secondary" href="{% url 'admin_listar_torneos' %}?asociar_liga={{ liga.pk }}">Asociar torneo existente</a>
+            <a class="button button-secondary" href="{% url 'admin_listar_torneos' %}?liga={{ liga.pk }}">Ver torneos asociados</a>
         </div>
     </article>
     {% empty %}

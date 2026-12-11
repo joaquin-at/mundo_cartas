@@ -272,10 +272,25 @@ def admin_listar_torneos(request):
         .select_related("torneo_juego", "torneo_liga")
         .order_by("-torneo_inicio")
     )
+    liga_filtro = None
+    liga_id = request.GET.get("liga", "")
+    if liga_id.isdigit():
+        liga_filtro = get_object_or_404(Liga, pk=int(liga_id))
+        torneos = torneos.filter(torneo_liga=liga_filtro)
+
+    liga_objetivo = None
+    asociar_liga_id = request.GET.get("asociar_liga", "")
+    if asociar_liga_id.isdigit():
+        liga_objetivo = get_object_or_404(Liga, pk=int(asociar_liga_id))
+
     return render(
         request,
         "torneo/admin/torneos/admin_listar.html",
-        {"torneos": torneos}
+        {
+            "torneos": torneos,
+            "liga_filtro": liga_filtro,
+            "liga_objetivo": liga_objetivo,
+        }
     )
 
 
@@ -302,7 +317,11 @@ def admin_crear_torneo(request):
 @administrador_requerido
 def admin_actualizar_torneo(request, pk):
     torneo = get_object_or_404(Torneo, pk=pk)
-    form = TorneoForm(instance=torneo)
+    initial = {}
+    liga_id = request.GET.get("liga", "")
+    if liga_id.isdigit():
+        initial["torneo_liga"] = get_object_or_404(Liga, pk=int(liga_id))
+    form = TorneoForm(instance=torneo, initial=initial)
     if request.method == "POST":
         form = TorneoForm(request.POST, instance=torneo)
         if form.is_valid():

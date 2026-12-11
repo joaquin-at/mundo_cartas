@@ -29,6 +29,10 @@ class TorneoForm(forms.ModelForm):
             "torneo_liga": "Liga (opcional)",
         }
 
+        help_texts = {
+            "torneo_liga": "Al asociarlo a una liga, la fecha del torneo debe estar dentro de las fechas de inicio y fin de esa liga.",
+        }
+
         widgets = {
             "torneo_inicio": forms.DateTimeInput(
                 format="%Y-%m-%dT%H:%M",
