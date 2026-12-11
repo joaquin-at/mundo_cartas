@@ -113,12 +113,13 @@ class JuegoForm(forms.ModelForm):
 class LigaForm(forms.ModelForm):
     class Meta:
         model = Liga
-        fields = ["liga_nombre", "liga_juego", "liga_inicio", "liga_fin"]
+        fields = ["liga_nombre", "liga_juego", "liga_inicio", "liga_fin", "liga_estado"]
         labels = {
             "liga_nombre": "Nombre de la liga",
             "liga_juego": "Juego",
             "liga_inicio": "Fecha de inicio",
             "liga_fin": "Fecha de fin",
+            "liga_estado": "Estado",
         }
         widgets = {
             "liga_inicio": forms.DateInput(attrs={"type": "date"}),

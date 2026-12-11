@@ -24,6 +24,11 @@ class Juego(models.Model):
 
 
 class Liga(models.Model):
+    ESTADOS = [
+        ("Activa", "Activa"),
+        ("Inactiva", "Inactiva"),
+    ]
+
     liga_juego = models.ForeignKey(
         Juego,
         on_delete=models.PROTECT,
@@ -34,6 +39,7 @@ class Liga(models.Model):
     liga_fin = models.DateField()
     liga_estado = models.CharField(
         max_length=30,
+        choices=ESTADOS,
         default="Activa"
     )
 
