@@ -360,6 +360,29 @@ class ResultadoTorneo(models.Model):
         blank=True,
     )
 
+    def _puntos_para_validar_posicion(self):
+        puntos_victoria = self.puntos_victoria_aplicados
+        puntos_empate = self.puntos_empate_aplicados
+        puntos_derrota = self.puntos_derrota_aplicados
+
+        if (
+            puntos_victoria is None
+            or puntos_empate is None
+            or puntos_derrota is None
+        ):
+            regla = ReglaPuntuacionTorneo.objects.filter(
+                nombre="Puntuación estándar",
+            ).first()
+            puntos_victoria = regla.puntos_victoria if regla else 3
+            puntos_empate = regla.puntos_empate if regla else 1
+            puntos_derrota = regla.puntos_derrota if regla else 0
+
+        return (
+            self.victorias * puntos_victoria
+            + self.empates * puntos_empate
+            + self.derrotas * puntos_derrota
+        )
+
 
     def clean(self):
         super().clean()
@@ -395,6 +418,41 @@ class ResultadoTorneo(models.Model):
                     "a otro jugador de este torneo."
                 ),
             })
+
+        if self.participo:
+            puntos_jugador = self._puntos_para_validar_posicion()
+            otros_resultados = ResultadoTorneo.objects.filter(
+                inscripcion__inscripcion_torneo_id=inscripcion.inscripcion_torneo_id,
+                participo=True,
+                posicion_final__isnull=False,
+            ).exclude(pk=self.pk)
+
+            for otro_resultado in otros_resultados:
+                otros_puntos = otro_resultado.puntos_torneo_guardados
+                if otros_puntos is None:
+                    otros_puntos = otro_resultado._puntos_para_validar_posicion()
+
+                if (
+                    puntos_jugador > otros_puntos
+                    and self.posicion_final > otro_resultado.posicion_final
+                ):
+                    raise ValidationError({
+                        "posicion_final": (
+                            "Un jugador con más puntos no puede quedar "
+                            "en una posición inferior."
+                        ),
+                    })
+
+                if (
+                    puntos_jugador < otros_puntos
+                    and self.posicion_final < otro_resultado.posicion_final
+                ):
+                    raise ValidationError({
+                        "posicion_final": (
+                            "Un jugador con menos puntos no puede quedar "
+                            "en una posición superior."
+                        ),
+                    })
 
     def calcular_puntos_torneo(self, regla):
         return (
