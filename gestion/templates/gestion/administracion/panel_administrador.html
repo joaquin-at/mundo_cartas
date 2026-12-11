@@ -42,6 +42,18 @@ Panel principal
     </article>
 
     <article class="panel admin-module-card">
+        <h2>Incidencias de pagos</h2>
+        <p>
+            Revisa pagos que necesitan seguimiento y registra
+            las devoluciones realizadas.
+        </p>
+
+        <a class="button button-primary" href="{% url 'admin_incidencias_pagos' %}">
+            Revisar incidencias
+        </a>
+    </article>
+
+    <article class="panel admin-module-card">
         <h2>Gestión de juegos</h2>
         <p>Crea, edita y activa o desactiva los juegos de Mundo Cartas.</p>
         <a class="button button-primary" href="{% url 'admin_listar_juegos' %}">

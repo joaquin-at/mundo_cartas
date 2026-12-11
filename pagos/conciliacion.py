@@ -133,6 +133,7 @@ def consultar_pago_webpay(pago_id):
     # Estos estados ya están cerrados.
     if pago.pago_estado in (
         "Aprobado",
+        "Devuelto",
         "Rechazado",
         "Anulado",
     ):

@@ -64,12 +64,15 @@ class PagoAdmin(admin.ModelAdmin):
         "pago_fecha",
         "pago_monto",
         "pago_estado",
+        "pago_estado_transbank",
+        "pago_codigo_respuesta",
         "pago_metodo",
         "pago_orden_compra",
     )
 
     list_filter = (
         "pago_estado",
+        "pago_estado_transbank",
         "pago_metodo",
         "pago_fecha",
     )
@@ -84,8 +87,13 @@ class PagoAdmin(admin.ModelAdmin):
         "pago_fecha",
         "pago_monto",
         "pago_estado",
+        "pago_estado_transbank",
         "pago_metodo",
         "pago_orden_compra",
         "pago_token",
         "pago_codigo_autorizacion",
+        "pago_codigo_respuesta",
+        "pago_devolucion_fecha",
+        "pago_devolucion_referencia",
+        "pago_devolucion_registrada_por",
     )

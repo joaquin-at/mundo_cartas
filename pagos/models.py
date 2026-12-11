@@ -65,6 +65,7 @@ class Pago(models.Model):
     ESTADOS = [
         ("Pendiente", "Pendiente"),
         ("Aprobado", "Aprobado"),
+        ("Devuelto", "Devuelto"),
         ("Rechazado", "Rechazado"),
         ("Anulado", "Anulado"),
         ("Expirado", "Expirado"),
@@ -118,6 +119,29 @@ class Pago(models.Model):
     pago_estado_transbank = models.CharField(
         max_length=30,
         blank=True,
+    )
+
+    pago_codigo_respuesta = models.IntegerField(
+        null=True,
+        blank=True,
+    )
+
+    pago_devolucion_fecha = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    pago_devolucion_referencia = models.CharField(
+        max_length=100,
+        blank=True,
+    )
+
+    pago_devolucion_registrada_por = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="pagos_devueltos",
     )
 
     pago_revisar_desde = models.DateTimeField(

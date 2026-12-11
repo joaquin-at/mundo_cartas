@@ -1,7 +1,7 @@
 from functools import wraps
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Count
 from django.db.models.deletion import ProtectedError, RestrictedError
@@ -16,7 +16,10 @@ from registro.models import Perfil
 from .forms import ConfirmarEliminarTorneoForm, JuegoForm, TorneoForm, ResultadoTorneoForm, ReglaPuntuacionTorneoForm
 from .models import Inscripcion, Juego, Torneo, ResultadoTorneo, ReglaPuntuacionTorneo, Liga
 from .presentacion import normalizar_nombre
-from .services import obtener_clasificacion_liga
+from .services import (
+    confirmar_inscripcion_gratuita,
+    obtener_clasificacion_liga,
+)
 
 
 def administrador_requerido(vista):
@@ -97,6 +100,22 @@ def solicitar_inscripcion(request, pk):
     ).first()
     if inscripcion_existente is not None:
         if inscripcion_existente.inscripcion_estado == "Pendiente":
+            if inscripcion_existente.inscripcion_precio == 0:
+                try:
+                    confirmar_inscripcion_gratuita(
+                        request.user,
+                        torneo.pk,
+                    )
+                except ValidationError as error:
+                    messages.error(request, "; ".join(error.messages))
+                    return redirect("listar_torneos")
+
+                messages.success(
+                    request,
+                    "Tu inscripción gratuita fue confirmada.",
+                )
+                return redirect("listar_torneos")
+
             return redirect(
                 "resumen_pago",
                 inscripcion_id=inscripcion_existente.pk
@@ -115,14 +134,30 @@ def solicitar_inscripcion(request, pk):
         )
         return redirect("listar_torneos")
 
+    precio = torneo.torneo_precio
+
+    if precio == 0:
+        try:
+            confirmar_inscripcion_gratuita(
+                request.user,
+                torneo.pk,
+            )
+        except ValidationError as error:
+            messages.error(request, "; ".join(error.messages))
+            return redirect("listar_torneos")
+
+        messages.success(
+            request,
+            "Tu inscripción gratuita fue confirmada.",
+        )
+        return redirect("listar_torneos")
+
     if torneo.cupos_disponibles <= 0:
         messages.error(
             request,
             "Este torneo no tiene cupos disponibles."
         )
         return redirect("listar_torneos")
-
-    precio = torneo.torneo_precio
 
     try:
         with transaction.atomic():

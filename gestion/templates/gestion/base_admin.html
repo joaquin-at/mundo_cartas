@@ -94,6 +94,12 @@
                     <span class="sidebar-label">Ligas</span>
                 </div>
 
+                <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_incidencias_pagos' or request.resolver_match.url_name == 'admin_registrar_devolucion' or request.resolver_match.url_name == 'admin_consultar_incidencia' or request.resolver_match.url_name == 'admin_cerrar_incidencia_sin_cobro' %}active{% endif %}"
+                   href="{% url 'admin_incidencias_pagos' %}" title="Incidencias de pagos">
+                    <span class="sidebar-icon" aria-hidden="true">$</span>
+                    <span class="sidebar-label">Incidencias de pagos</span>
+                </a>
+
                 <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_resultados_torneos' or request.resolver_match.url_name == 'admin_resultados_detalle' or request.resolver_match.url_name == 'admin_registrar_resultado' or request.resolver_match.url_name == 'admin_clasificacion_liga' or request.resolver_match.url_name == 'admin_configurar_puntuacion' %}active{% endif %}"
                    href="{% url 'admin_resultados_torneos' %}" title="Resultados y puntuaciones">
                     <span class="sidebar-icon" aria-hidden="true">
