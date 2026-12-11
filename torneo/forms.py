@@ -1,7 +1,7 @@
 from django import forms
 from django.core.files.uploadedfile import UploadedFile
 from django.db.models import Q
-from .models import Juego, Torneo, ResultadoTorneo, ReglaPuntuacionTorneo
+from .models import Juego, Liga, Torneo, ResultadoTorneo, ReglaPuntuacionTorneo
 from .presentacion import normalizar_nombre
 
 
@@ -108,6 +108,34 @@ class JuegoForm(forms.ModelForm):
                     "Selecciona una imagen PNG, JPG o WebP."
                 )
         return imagen
+
+
+class LigaForm(forms.ModelForm):
+    class Meta:
+        model = Liga
+        fields = ["liga_nombre", "liga_juego", "liga_inicio", "liga_fin"]
+        labels = {
+            "liga_nombre": "Nombre de la liga",
+            "liga_juego": "Juego",
+            "liga_inicio": "Fecha de inicio",
+            "liga_fin": "Fecha de fin",
+        }
+        widgets = {
+            "liga_inicio": forms.DateInput(attrs={"type": "date"}),
+            "liga_fin": forms.DateInput(attrs={"type": "date"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        juegos_permitidos = Q(juego_activo=True)
+        if self.instance.pk and self.instance.liga_juego_id:
+            juegos_permitidos |= Q(pk=self.instance.liga_juego_id)
+        self.fields["liga_juego"].queryset = Juego.objects.filter(
+            juegos_permitidos
+        ).order_by("juego_nombre")
+
+        for campo in self.fields.values():
+            campo.widget.attrs["class"] = "torneo-input"
 
 
 class ConfirmarEliminarTorneoForm(forms.Form):

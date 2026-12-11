@@ -16,7 +16,7 @@ from django.shortcuts import (
 from django.views.decorators.http import require_http_methods, require_POST
 from django.utils import timezone
 from registro.models import Perfil
-from .forms import ConfirmarEliminarTorneoForm, JuegoForm, TorneoForm, ResultadoTorneoForm, ReglaPuntuacionTorneoForm
+from .forms import ConfirmarEliminarTorneoForm, JuegoForm, LigaForm, TorneoForm, ResultadoTorneoForm, ReglaPuntuacionTorneoForm
 from .models import Inscripcion, Juego, Torneo, ResultadoTorneo, ReglaPuntuacionTorneo, Liga
 from .presentacion import normalizar_nombre
 from .services import (
@@ -204,6 +204,61 @@ def solicitar_inscripcion(request, pk):
     return redirect(
         "resumen_pago",
         inscripcion_id=inscripcion.pk
+    )
+
+
+@administrador_requerido
+def admin_listar_ligas(request):
+    ligas = Liga.objects.select_related("liga_juego").annotate(
+        total_torneos=Count("torneos")
+    ).order_by("liga_inicio", "liga_nombre")
+    return render(
+        request,
+        "torneo/admin/ligas/admin_ligas.html",
+        {"ligas": ligas},
+    )
+
+
+@administrador_requerido
+@require_http_methods(["GET", "POST"])
+def admin_crear_liga(request):
+    form = LigaForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Liga creada correctamente.")
+        return redirect("admin_listar_ligas")
+    return render(
+        request,
+        "torneo/admin/ligas/admin_liga_formulario.html",
+        {
+            "form": form,
+            "titulo": "Crear liga",
+            "texto_boton": "Crear liga",
+        },
+    )
+
+
+@administrador_requerido
+@require_http_methods(["GET", "POST"])
+def admin_editar_liga(request, pk):
+    liga = get_object_or_404(Liga, pk=pk)
+    form = LigaForm(
+        request.POST if request.method == "POST" else None,
+        instance=liga,
+    )
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Liga actualizada correctamente.")
+        return redirect("admin_listar_ligas")
+    return render(
+        request,
+        "torneo/admin/ligas/admin_liga_formulario.html",
+        {
+            "form": form,
+            "liga": liga,
+            "titulo": "Editar liga",
+            "texto_boton": "Guardar cambios",
+        },
     )
 
 

@@ -1,0 +1,38 @@
+{% extends "gestion/base_admin.html" %}
+{% block titulo_pagina %}Gestión de ligas{% endblock %}
+{% block contenido %}
+
+<section class="admin-page-heading">
+    <span class="eyebrow">GESTIÓN DE LIGAS</span>
+    <h1>Administrar ligas</h1>
+    <p>Consulta las ligas registradas y administra sus fechas y juego asociado.</p>
+</section>
+
+<div class="admin-acciones">
+    <a class="button button-primary" href="{% url 'admin_crear_liga' %}">+ Crear liga</a>
+    <a class="button button-secondary" href="{% url 'panel_administrador' %}">Volver al panel</a>
+</div>
+
+<section class="torneos-grid">
+    {% for liga in ligas %}
+    <article class="panel panel-pad torneo-card">
+        <span class="status-pill">{{ liga.liga_estado }}</span>
+        <h2>{{ liga.liga_nombre }}</h2>
+        <div class="torneo-datos">
+            <p><strong>Juego:</strong> {{ liga.liga_juego.juego_nombre }}</p>
+            <p><strong>Inicio:</strong> {{ liga.liga_inicio|date:"d/m/Y" }}</p>
+            <p><strong>Fin:</strong> {{ liga.liga_fin|date:"d/m/Y" }}</p>
+            <p><strong>Torneos asociados:</strong> {{ liga.total_torneos }}</p>
+        </div>
+        <div class="admin-acciones">
+            <a class="button button-primary" href="{% url 'admin_editar_liga' liga.pk %}">Editar liga</a>
+        </div>
+    </article>
+    {% empty %}
+    <div class="panel panel-pad">
+        <h2>Aún no hay ligas registradas</h2>
+        <p>Usa Crear liga para agregar la primera.</p>
+    </div>
+    {% endfor %}
+</section>
+{% endblock %}

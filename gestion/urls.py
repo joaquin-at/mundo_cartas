@@ -33,4 +33,7 @@ urlpatterns = [
     path("gestion/juegos/crear/", torneo_views.admin_crear_juego, name="admin_crear_juego"),
     path("gestion/juegos/<int:pk>/editar/", torneo_views.admin_actualizar_juego, name="admin_actualizar_juego"),
     path("gestion/juegos/<int:pk>/desactivar/", torneo_views.admin_desactivar_juego, name="admin_desactivar_juego"),
+    path("gestion/ligas/", torneo_views.admin_listar_ligas, name="admin_listar_ligas"),
+    path("gestion/ligas/crear/", torneo_views.admin_crear_liga, name="admin_crear_liga"),
+    path("gestion/ligas/<int:pk>/editar/", torneo_views.admin_editar_liga, name="admin_editar_liga"),
 ]
