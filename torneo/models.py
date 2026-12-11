@@ -37,6 +37,18 @@ class Liga(models.Model):
         default="Activa"
     )
 
+    def clean(self):
+        super().clean()
+
+        if (
+            self.liga_inicio
+            and self.liga_fin
+            and self.liga_fin < self.liga_inicio
+        ):
+            raise ValidationError({
+                "liga_fin": "La fecha de fin no puede ser anterior a la fecha de inicio.",
+            })
+
     def __str__(self):
         return self.liga_nombre
 
