@@ -61,14 +61,15 @@ Panel principal
         </a>
     </article>
 
-    <article class="panel admin-module-card is-disabled">
+    <article class="panel admin-module-card">
         <h2>Gestión de ligas</h2>
         <p>
-            Administración de las ligas
-            y sus torneos asociados.
+            Consulta, crea y edita ligas, sus juegos y sus fechas.
         </p>
 
-        <span>Próximamente</span>
+        <a class="button button-primary" href="{% url 'admin_listar_ligas' %}">
+            Gestionar ligas
+        </a>
     </article>
 
     <article class="panel admin-module-card">
