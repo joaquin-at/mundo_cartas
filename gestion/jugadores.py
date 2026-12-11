@@ -55,7 +55,7 @@ def admin_listar_jugadores(request):
     jugadores = jugadores.annotate(inscripciones_total=Count("inscripciones", distinct=True))
     pagina = Paginator(jugadores.order_by("username", "pk"), 20).get_page(request.GET.get("pagina"))
     filtros = urlencode({"q": busqueda, "estado": estado})
-    return render(request, "gestion/jugadores/admin_jugadores.html", {
+    return render(request, "gestion/admin_jugadores.html", {
         "jugadores": pagina, "busqueda": busqueda, "estado": estado,
         "filtros": filtros,
     })
@@ -77,7 +77,7 @@ def admin_crear_jugador(request):
         else:
             messages.success(request, "Jugador creado correctamente.")
             return redirect("admin_listar_jugadores")
-    return render(request, "gestion/jugadores/admin_jugador_formulario.html", {
+    return render(request, "gestion/admin_jugador_formulario.html", {
         "form": form, "titulo": "Crear jugador", "texto_boton": "Crear jugador",
         "descripcion": "La cuenta se creará activa y con el rol Jugador. Todos los campos marcados con * son obligatorios.",
     })
@@ -93,7 +93,7 @@ def admin_editar_jugador(request, pk):
         form.save()
         messages.success(request, "Datos del jugador actualizados correctamente.")
         return redirect("admin_listar_jugadores")
-    return render(request, "gestion/jugadores/admin_jugador_formulario.html", {
+    return render(request, "gestion/admin_jugador_formulario.html", {
         "form": form, "jugador": jugador, "titulo": "Editar jugador", "texto_boton": "Guardar cambios",
         "descripcion": "Actualiza sus datos personales. La contraseña, el rol y el historial se conservan.",
         "mostrar_cambio_contrasena": True,
@@ -154,7 +154,7 @@ def admin_estado_jugador(request, pk, accion):
         messages.success(request, mensajes[accion])
         return redirect("admin_listar_jugadores")
     titulo, descripcion = opciones[accion]
-    return render(request, "gestion/jugadores/admin_jugador_formulario.html", {
+    return render(request, "gestion/admin_jugador_formulario.html", {
         "form": form, "jugador": jugador, "titulo": titulo,
         "texto_boton": titulo, "descripcion": descripcion,
     })
