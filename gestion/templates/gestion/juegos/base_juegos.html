@@ -6,11 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block titulo %}Juegos{% endblock %} | Mundo Cartas</title>
     {% include "gestion/componentes/fuentes.html" %}
-<link rel="stylesheet" href="{% static 'gestion/recursos/css/main.css' %}">
+<link rel="stylesheet" href="{% static 'gestion/recursos/css/main.css' %}?v=20261212-12">
     <link rel="stylesheet" href="{% static 'css/torneos.css' %}">
-    <link rel="stylesheet" href="{% static 'gestion/recursos/css/juegos.css' %}">
-    <link rel="stylesheet" href="{% static 'gestion/recursos/css/navbar.css' %}?v=20261116-4">
-    <link rel="stylesheet" href="{% static 'gestion/recursos/css/game-cards.css' %}?v=20261116-4">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/publico/juegos.css' %}">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/componentes/navbar.css' %}?v=20261212-2">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/componentes/game-cards.css' %}?v=20261211-1">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/componentes/footer-publico.css' %}?v=20261212-9">
 </head>
 
 <body class="games-page">
@@ -19,8 +20,6 @@
         {% block contenido %}{% endblock %}
     </main>
     
-    <footer class="site-footer">
-        <div class="wrap footer-inner"><p>Mundo Cartas · Comunidad TCG</p></div>
-    </footer>
+    {% include "gestion/componentes/footer_publico.html" %}
 </body>
 </html>

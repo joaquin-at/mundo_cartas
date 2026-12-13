@@ -6,6 +6,9 @@ if (carousel) {
   let pointerStart = null;
   let scrollStart = 0;
   let dragged = false;
+  let lastPointerX = 0;
+  let lastPointerTime = 0;
+  let scrollVelocity = 0;
   const slideLeft = slide => carousel.scrollLeft + slide.getBoundingClientRect().left - carousel.getBoundingClientRect().left;
 
   const showSlide = index => {
@@ -46,7 +49,10 @@ if (carousel) {
   carousel.addEventListener('pointerdown', event => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     pointerStart = event.clientX;
+    lastPointerX = event.clientX;
+    lastPointerTime = performance.now();
     scrollStart = carousel.scrollLeft;
+    scrollVelocity = 0;
     dragged = false;
     carousel.classList.add('is-dragging');
     carousel.setPointerCapture(event.pointerId);
@@ -55,13 +61,27 @@ if (carousel) {
     if (pointerStart === null) return;
     const distance = event.clientX - pointerStart;
     if (Math.abs(distance) > 5) dragged = true;
-    if (dragged) carousel.scrollLeft = scrollStart - distance;
+    if (dragged) {
+      carousel.scrollLeft = scrollStart - distance;
+      const now = performance.now();
+      const elapsed = now - lastPointerTime;
+      if (elapsed > 0) scrollVelocity = -(event.clientX - lastPointerX) / elapsed;
+      lastPointerX = event.clientX;
+      lastPointerTime = now;
+    }
   });
   const finishDrag = () => {
     if (pointerStart === null) return;
     pointerStart = null;
     carousel.classList.remove('is-dragging');
-    if (dragged) showSlide(activeSlide);
+    if (dragged) {
+      const projectedPosition = carousel.scrollLeft + scrollVelocity * 240;
+      const targetSlide = slides.reduce((closest, slide, index) => {
+        const distance = Math.abs(slideLeft(slide) - projectedPosition);
+        return distance < closest.distance ? { index, distance } : closest;
+      }, { index: 0, distance: Infinity });
+      showSlide(targetSlide.index);
+    }
     setTimeout(() => { dragged = false; }, 0);
   };
   carousel.addEventListener('pointerup', finishDrag);
