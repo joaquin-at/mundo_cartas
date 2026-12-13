@@ -8,16 +8,24 @@
     <title>Mundo Cartas | Clasificación</title>
     {% include "gestion/componentes/fuentes.html" %}
     <link rel="stylesheet"
-          href="{% static 'gestion/recursos/css/main.css' %}">
+          href="{% static 'gestion/recursos/css/main.css' %}?v=20261212-12">
     <link rel="stylesheet"
-          href="{% static 'gestion/recursos/css/perfil-jugador.css' %}?v=20261116-2">
-    <link rel="stylesheet" href="{% static 'gestion/recursos/css/navbar.css' %}?v=20261116-4">
-    <link rel="stylesheet" href="{% static 'gestion/recursos/css/usuarios.css' %}?v=20261122-1">
+          href="{% static 'gestion/recursos/css/perfil/perfil-jugador.css' %}?v=20261212-2">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/componentes/navbar.css' %}?v=20261212-2">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/administracion/usuarios.css' %}?v=20261122-1">
 </head>
 
 <body class="player-page">
     {% include "gestion/componentes/navbar.html" %}
     <main class="wrap page-main">
+        {% if requiere_login %}
+        <section class="panel panel-pad clasificacion-login-aviso">
+            <span class="eyebrow">Acceso a clasificaciones</span>
+            <h1>Inicia sesión para ver las clasificaciones</h1>
+            <p>Las posiciones y los puntos de los jugadores están disponibles para usuarios con sesión iniciada.</p>
+            <a class="button button-primary" href="{% url 'iniciar_sesion' %}?next={% url 'clasificacion' %}">Iniciar sesión</a>
+        </section>
+        {% else %}
         <section class="page-intro">
             <span class="eyebrow">Competencia</span>
             <h1>Clasificación de jugadores</h1>
@@ -67,6 +75,7 @@
                 </table>
             </div>
         </section>
+        {% endif %}
     </main>
 </body>
 </html>
