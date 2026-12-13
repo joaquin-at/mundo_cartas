@@ -1,0 +1,63 @@
+.asistencia-estado {
+    margin: 0 0 10px;
+    font-weight: 600;
+}
+
+.asistencia-opciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 10px;
+    padding: 0;
+    border: 0;
+}
+
+.asistencia-opciones legend {
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: #52603e;
+}
+
+.asistencia-opcion {
+    position: relative;
+    cursor: pointer;
+}
+
+.asistencia-opcion input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.asistencia-opcion span {
+    display: block;
+    padding: 9px 12px;
+    border: 1px solid #a7b095;
+    border-radius: 8px;
+    background: #fff;
+    color: #283020;
+    font-weight: 600;
+}
+
+.asistencia-opcion input[value="Presente"]:checked + span {
+    background: #e4efcc;
+    border-color: #718b17;
+    color: #304500;
+}
+
+.asistencia-opcion input[value="Ausente"]:checked + span {
+    background: #fae7e5;
+    border-color: #b43d36;
+    color: #842923;
+}
+
+.asistencia-opcion input:focus-visible + span {
+    outline: 3px solid #315b8a;
+    outline-offset: 3px;
+}
+
+.asistencia-guardar:disabled {
+    opacity: 0.5;
+    cursor: default;
+}

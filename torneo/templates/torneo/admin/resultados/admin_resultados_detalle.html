@@ -1,4 +1,11 @@
 {% extends "gestion/base_admin.html" %}
+{% load static %}
+{% block estilos_extra %}
+<link rel="stylesheet" href="{% static 'torneo/css/asistencia.css' %}">
+{% endblock %}
+{% block scripts_extra %}
+<script src="{% static 'torneo/js/asistencia.js' %}" defer></script>
+{% endblock %}
 {% block titulo_pagina %}
 Resultados del torneo
 {% endblock %}
@@ -15,12 +22,14 @@ Resultados del torneo
 
 <section class="panel panel-pad">
     <h2>Participantes inscritos</h2>
+    <p>La asistencia se registra al finalizar el torneo. Selecciona una opción y guarda el cambio.</p>
     <div class="table-wrap">
         <table class="ranking-table">
             <thead>
                 <tr>
                     <th>Jugador</th>
                     <th>Estado de inscripción</th>
+                    <th>Asistencia</th>
                     <th>Resultado</th>
                     <th>Acciones</th>
                 </tr>
@@ -31,6 +40,32 @@ Resultados del torneo
                     <tr>
                         <td>{% include "gestion/componentes/identidad_usuario.html" with usuario=inscripcion.inscripcion_usuario only %}</td>
                         <td>{{ inscripcion.inscripcion_estado }}</td>
+                        <td>
+                            <p class="asistencia-estado">{{ inscripcion.get_asistencia_display }}</p>
+                            {% if torneo.torneo_estado == "Finalizado" %}
+                                <form method="post" class="asistencia-form"
+                                      data-asistencia-actual="{{ inscripcion.asistencia }}"
+                                      action="{% url 'admin_guardar_asistencia' torneo.pk inscripcion.pk %}">
+                                    {% csrf_token %}
+                                    <fieldset class="asistencia-opciones">
+                                        <legend>Asistencia de {{ inscripcion.inscripcion_usuario.username }}</legend>
+                                        <label class="asistencia-opcion">
+                                            <input type="radio" name="asistencia" value="Presente" required
+                                                   {% if inscripcion.asistencia == "Presente" %}checked{% endif %}>
+                                            <span>Presente</span>
+                                        </label>
+                                        <label class="asistencia-opcion">
+                                            <input type="radio" name="asistencia" value="Ausente" required
+                                                   {% if inscripcion.asistencia == "Ausente" %}checked{% endif %}>
+                                            <span>Ausente</span>
+                                        </label>
+                                    </fieldset>
+                                    <button type="submit" class="button button-secondary asistencia-guardar">Guardar asistencia</button>
+                                </form>
+                            {% else %}
+                                <span>Disponible al finalizar el torneo</span>
+                            {% endif %}
+                        </td>
                         <td>
                             {% if inscripcion.resultado_torneo_nuevo %}
                                 {% if inscripcion.resultado_torneo_nuevo.participo %}
@@ -74,7 +109,7 @@ Resultados del torneo
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="4">
+                        <td colspan="5">
                             Este torneo todavía no tiene
                             inscripciones confirmadas.
                         </td>

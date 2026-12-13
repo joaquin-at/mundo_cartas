@@ -1,0 +1,172 @@
+.resultados-admin {
+    display: grid;
+    gap: 22px;
+    min-width: 0;
+}
+
+.resultados-cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin: 0;
+}
+
+.resultados-cabecera h1 {
+    margin: 6px 0 10px;
+    font-size: clamp(32px, 4vw, 46px);
+}
+
+.resultados-cabecera p {
+    margin: 0;
+}
+
+.resultados-panel {
+    min-width: 0;
+    padding: 24px;
+}
+
+.resultados-filtros {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(180px, 240px) 190px auto;
+    align-items: end;
+    gap: 16px;
+}
+
+.resultados-filtros label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.resultados-filtros .torneo-input {
+    height: 50px;
+    font-size: 14px;
+}
+
+.resultados-filtros-acciones {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.resultados-seccion-cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.resultados-seccion-cabecera h2 {
+    margin: 0;
+    font-size: 26px;
+    line-height: 1.3;
+}
+
+.resultados-seccion-cabecera p {
+    margin: 6px 0 0;
+    color: #666;
+    font-size: 13px;
+}
+
+.resultados-total {
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #f0f0f2;
+    color: #38383e;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.resultados-tabla-contenedor {
+    overflow-x: auto;
+    border: 1px solid #dedee2;
+    border-radius: 10px;
+}
+
+.resultados-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    color: #303036;
+}
+
+.resultados-torneos-tabla { min-width: 1000px; }
+.resultados-ligas-tabla { min-width: 680px; }
+
+.resultados-tabla th,
+.resultados-tabla td {
+    padding: 13px 14px;
+    border-bottom: 1px solid #e8e8ec;
+    text-align: left;
+    vertical-align: middle;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.resultados-tabla th {
+    background: #131217;
+    color: #fff;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.resultados-tabla tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.resultados-tabla time,
+.resultados-tabla .status-pill {
+    white-space: nowrap;
+}
+
+.resultados-tabla .status-pill {
+    display: inline-block;
+    padding: 4px 9px;
+    font-size: 12px;
+}
+
+.resultados-tabla .button,
+.resultados-paginacion .button {
+    min-height: 36px;
+    padding: 8px 12px;
+    font-size: 13px;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.resultados-tabla .resultados-vacio {
+    padding: 28px 16px;
+    text-align: center;
+    color: #666;
+}
+
+.resultados-paginacion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 18px;
+    font-size: 13px;
+}
+
+@media (max-width: 1200px) {
+    .resultados-filtros {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .resultados-filtros {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .resultados-panel {
+        padding: 20px;
+    }
+}
