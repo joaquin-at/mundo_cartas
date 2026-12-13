@@ -14,9 +14,9 @@ from registro.correos import CORREO_DUPLICADO, es_correo_duplicado
 from django.contrib import messages
 from django.views.decorators.http import require_http_methods , require_POST
 from django.views.decorators.debug import sensitive_post_parameters
-from .forms import ComentarioSugerenciaForm
+from .forms import ComentarioSugerenciaForm, NoticiaPortadaForm
 from django.core.exceptions import PermissionDenied
-from .models import ComentarioSugerencia
+from .models import ComentarioSugerencia, NoticiaPortada
 from datetime import timedelta
 from django.contrib.auth import get_user_model, update_session_auth_hash
 from django.core.paginator import Paginator
@@ -25,12 +25,16 @@ from django.http import Http404, QueryDict
 from django.urls import reverse
 from django.utils import timezone
 from .forms import EliminarComentariosForm, RespuestaComentarioForm, SeleccionComentariosForm
-from .forms import SolicitudDesactivacionForm
+from .forms import ConfirmarAccionJugadorForm, SolicitudDesactivacionForm
 
 def inicioView(request):
-    juegos = Juego.objects.filter(juego_activo=True).order_by("juego_nombre")
+    juegos = Juego.objects.filter(juego_activo=True).order_by("juego_nombre")[:9]
     tarjetas = [_presentacion_juego(juego) for juego in juegos]
-    return render(request, "gestion/inicio/index.html", {"tarjetas_inicio": tarjetas})
+    noticias = NoticiaPortada.objects.all().order_by("orden", "pk")
+    return render(request, "gestion/inicio/index.html", {
+        "tarjetas_inicio": tarjetas,
+        "noticias_portada": noticias,
+    })
 
 @login_required
 def panel_administrador(request):
@@ -232,18 +236,33 @@ def actualizar_foto_perfil(request):
     return _mostrar_perfil(request, form_foto=form)
 
 def clasificacion(request):
+    if not request.user.is_authenticated:
+        return render(
+            request,
+            "gestion/clasificacion/clasificacion.html",
+            {"requiere_login": True},
+        )
+
     ranking = obtener_ranking_por_juego()
 
     return render(
         request,
-        "gestion/clasificacion/clasificacion.html",{"ranking": ranking,},
+        "gestion/clasificacion/clasificacion.html",
+        {"ranking": ranking, "requiere_login": False},
     )
 
 
 
 def listar_juegos(request):
+    ahora = timezone.now()
     juegos = Juego.objects.filter(juego_activo=True).annotate(
-        torneos_publicados=Count("torneos", filter=Q(torneos__torneo_estado="Publicado"))
+        torneos_publicados=Count(
+            "torneos",
+            filter=Q(
+                torneos__torneo_estado="Publicado",
+                torneos__torneo_inicio__gt=ahora,
+            ),
+        )
     ).order_by("juego_nombre")
     busqueda = request.GET.get("q", "").strip()[:100]
     filtro = _nombre_normalizado(busqueda)
@@ -256,7 +275,10 @@ def listar_juegos(request):
 
 def detalle_juego(request, pk):
     juego = get_object_or_404(Juego, pk=pk, juego_activo=True)
-    torneos = juego.torneos.filter(torneo_estado="Publicado").select_related("torneo_juego").order_by("torneo_inicio")
+    torneos = juego.torneos.filter(
+        torneo_estado="Publicado",
+        torneo_inicio__gt=timezone.now(),
+    ).select_related("torneo_juego").order_by("torneo_inicio")
     return render(request, "gestion/juegos/detalle_juego.html", {
         "tarjeta": _presentacion_juego(juego), "juego": juego, "torneos": torneos,
     })
@@ -319,6 +341,98 @@ def enviar_comentario_sugerencia(request):
             return redirect(reverse("mi_perfil") + "#comentarios-sugerencias")
 
     return _mostrar_perfil(request, form_comentario=form)
+
+
+@login_required
+@require_POST
+def eliminar_comentario_propio(request, pk):
+    if not Perfil.objects.filter(user=request.user, rol__nombre="Jugador").exists():
+        raise PermissionDenied
+
+    form = ConfirmarAccionJugadorForm(request.POST)
+    with transaction.atomic():
+        comentario = get_object_or_404(
+            ComentarioSugerencia.objects.select_for_update(),
+            pk=pk,
+            usuario=request.user,
+        )
+        if form.is_valid():
+            comentario.delete()
+
+    if form.errors:
+        messages.error(request, "Confirma que deseas eliminar el comentario.")
+    else:
+        messages.success(request, "Tu comentario se eliminó correctamente.")
+
+    comentarios = ComentarioSugerencia.objects.filter(usuario=request.user).order_by("-fecha_envio", "-pk")
+    pagina = Paginator(comentarios, 5).get_page(request.POST.get("mensajes_pagina")).number
+    return redirect(f"{reverse('mi_perfil')}?mensajes_pagina={pagina}#comentarios-sugerencias")
+
+
+@login_required
+def admin_noticias_portada(request):
+    _exigir_administrador(request)
+    noticias = NoticiaPortada.objects.all().order_by("orden", "pk")
+    return render(request, "gestion/noticias/admin_listar.html", {
+        "noticias": noticias,
+        "limite_noticias": 3,
+    })
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def admin_crear_noticia_portada(request):
+    _exigir_administrador(request)
+    form = NoticiaPortadaForm(request.POST or None, request.FILES or None)
+    if request.method == "POST":
+        if NoticiaPortada.objects.count() >= 3:
+            form.add_error(None, "El carrusel admite un máximo de 3 noticias. Elimina una antes de crear otra.")
+        elif form.is_valid():
+            form.save()
+            messages.success(request, "La noticia se agregó al carrusel de portada.")
+            return redirect("admin_noticias_portada")
+
+    return render(request, "gestion/noticias/admin_formulario.html", {
+        "form": form,
+        "titulo": "Agregar noticia",
+        "boton": "Agregar noticia",
+    })
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def admin_editar_noticia_portada(request, pk):
+    _exigir_administrador(request)
+    noticia = get_object_or_404(NoticiaPortada, pk=pk)
+    form = NoticiaPortadaForm(
+        request.POST or None,
+        request.FILES or None,
+        instance=noticia,
+    )
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "La noticia se actualizó correctamente.")
+        return redirect("admin_noticias_portada")
+
+    return render(request, "gestion/noticias/admin_formulario.html", {
+        "form": form,
+        "noticia": noticia,
+        "titulo": "Editar noticia",
+        "boton": "Guardar cambios",
+    })
+
+
+@login_required
+@require_POST
+def admin_eliminar_noticia_portada(request, pk):
+    _exigir_administrador(request)
+    noticia = get_object_or_404(NoticiaPortada, pk=pk)
+    imagen = noticia.imagen
+    noticia.delete()
+    if imagen:
+        imagen.delete(save=False)
+    messages.success(request, "La noticia se eliminó del carrusel.")
+    return redirect("admin_noticias_portada")
 
 
 def _exigir_administrador(request):
@@ -466,7 +580,7 @@ def admin_responder_comentario(request, pk):
     )
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
-            ComentarioSugerencia.objects.select_for_update().get(pk=comentario.pk)
+            get_object_or_404(ComentarioSugerencia.objects.select_for_update(), pk=comentario.pk)
             comentario = form.save(commit=False)
             comentario.respondido_por = request.user
             comentario.fecha_respuesta = timezone.now()

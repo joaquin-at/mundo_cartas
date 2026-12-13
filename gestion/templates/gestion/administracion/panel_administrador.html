@@ -5,24 +5,23 @@ Panel principal
 {% endblock %}
 
 {% block contenido %}
-<section class="admin-page-heading">
+<section class="admin-page-heading admin-panel-heading">
     <span class="eyebrow">
-        PANEL DE ADMINISTRACIÓN
+        MUNDO CARTAS
     </span>
 
-    <h1>Administración de Mundo Cartas</h1>
+    <h1>Panel de administración</h1>
     <p>
         Bienvenido, {{ user.username }}.
-        Selecciona el módulo que deseas gestionar.
+        Elige la sección que deseas administrar.
     </p>
 </section>
 
 <section class="admin-module-grid">
     <article class="panel admin-module-card">
-        <h2>Gestión de torneos</h2>
+        <h2>Torneos</h2>
         <p>
-            Crea, consulta, actualiza y cancela
-            los torneos de Mundo Cartas.
+            Crea y edita torneos, administra sus cupos y cancela eventos.
         </p>
 
         <a class="button button-primary"
@@ -32,10 +31,9 @@ Panel principal
     </article>
 
     <article class="panel admin-module-card">
-        <h2>Gestión de jugadores</h2>
+        <h2>Jugadores</h2>
         <p>
-            Crea y edita jugadores, revisa sus solicitudes
-            y activa o desactiva sus cuentas conservando el historial.
+            Administra las cuentas, los datos y las solicitudes de desactivación.
         </p>
 
         <a class="button button-primary" href="{% url 'admin_listar_jugadores' %}">Gestionar jugadores</a>
@@ -44,8 +42,7 @@ Panel principal
     <article class="panel admin-module-card">
         <h2>Incidencias de pagos</h2>
         <p>
-            Revisa pagos que necesitan seguimiento y registra
-            las devoluciones realizadas.
+            Revisa las incidencias y registra las devoluciones realizadas en Transbank.
         </p>
 
         <a class="button button-primary" href="{% url 'admin_incidencias_pagos' %}">
@@ -54,17 +51,17 @@ Panel principal
     </article>
 
     <article class="panel admin-module-card">
-        <h2>Gestión de juegos</h2>
-        <p>Crea, edita y activa o desactiva los juegos de Mundo Cartas.</p>
+        <h2>Juegos</h2>
+        <p>Administra los juegos del catálogo, sus imágenes y su disponibilidad.</p>
         <a class="button button-primary" href="{% url 'admin_listar_juegos' %}">
             Gestionar juegos
         </a>
     </article>
 
     <article class="panel admin-module-card">
-        <h2>Gestión de ligas</h2>
+        <h2>Ligas</h2>
         <p>
-            Consulta, crea y edita ligas, sus juegos y sus fechas.
+            Crea ligas, define sus fechas y asocia los torneos correspondientes.
         </p>
 
         <a class="button button-primary" href="{% url 'admin_listar_ligas' %}">
@@ -75,8 +72,7 @@ Panel principal
     <article class="panel admin-module-card">
         <h2>Resultados y puntuaciones</h2>
         <p>
-            Registra y consulta los resultados,
-            posiciones y puntos de los jugadores.
+            Registra asistencia, resultados, posiciones y puntos de cada torneo.
         </p>
 
         <a class="button button-primary"
@@ -88,14 +84,19 @@ Panel principal
     <article class="panel admin-module-card">
         <h2>Comentarios</h2>
         <p>
-            Consulta, responde y archiva los comentarios
-            enviados por los jugadores.
+            Lee, responde y archiva los comentarios enviados por los jugadores.
         </p>
 
         <a class="button button-primary"
-        href="{% url 'admin_comentarios_sugerencias' %}">
+           href="{% url 'admin_comentarios_sugerencias' %}">
             Gestionar comentarios
         </a>
+    </article>
+
+    <article class="panel admin-module-card">
+        <h2>Noticias de portada</h2>
+        <p>Edita el carrusel de noticias que aparece en la página principal. Puedes publicar hasta tres.</p>
+        <a class="button button-primary" href="{% url 'admin_noticias_portada' %}">Gestionar noticias</a>
     </article>
 </section>
 {% endblock %}

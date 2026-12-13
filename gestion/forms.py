@@ -1,5 +1,69 @@
 from django import forms
-from .models import ComentarioSugerencia
+from urllib.parse import urlsplit
+from .models import ComentarioSugerencia, NoticiaPortada
+
+
+class NoticiaPortadaForm(forms.ModelForm):
+    url_enlace = forms.CharField(
+        label="URL del enlace (opcional)",
+        max_length=500,
+        required=False,
+        help_text="Acepta una URL https:// o una ruta interna como /juegos/.",
+        widget=forms.TextInput(attrs={"placeholder": "https://... o /juegos/"}),
+    )
+
+    class Meta:
+        model = NoticiaPortada
+        fields = [
+            "subtitulo", "titulo", "descripcion", "imagen",
+            "texto_enlace", "url_enlace", "orden",
+        ]
+        labels = {
+            "subtitulo": "Subtítulo / categoría",
+            "titulo": "Título",
+            "descripcion": "Descripción",
+            "imagen": "Imagen de portada",
+            "texto_enlace": "Texto del enlace (opcional)",
+            "url_enlace": "URL del enlace (opcional)",
+            "orden": "Posición en el carrusel",
+        }
+        help_texts = {
+            "imagen": "Usa una imagen horizontal para que luzca bien en la portada.",
+            "texto_enlace": "Déjalo vacío si no quieres mostrar un botón.",
+            "url_enlace": "Completa este campo junto con el texto del enlace.",
+        }
+        widgets = {
+            "orden": forms.Select(choices=[(1, "1"), (2, "2"), (3, "3")]),
+        }
+
+    def clean(self):
+        datos = super().clean()
+        texto = datos.get("texto_enlace", "").strip()
+        url = datos.get("url_enlace", "").strip()
+        if bool(texto) != bool(url):
+            mensaje = "Completa el texto y la URL, o deja ambos vacíos para ocultar el enlace."
+            if not texto:
+                self.add_error("texto_enlace", mensaje)
+            if not url:
+                self.add_error("url_enlace", mensaje)
+        return datos
+
+    def clean_url_enlace(self):
+        url = self.cleaned_data.get("url_enlace", "").strip()
+        if not url:
+            return url
+        partes = urlsplit(url)
+        es_ruta_interna = url.startswith("/") and not url.startswith("//") and not partes.scheme
+        es_url_segura = partes.scheme in {"http", "https"} and bool(partes.netloc)
+        if not (es_ruta_interna or es_url_segura):
+            raise forms.ValidationError("Usa una ruta interna que comience con / o una dirección https:// válida.")
+        return url
+
+    def clean_orden(self):
+        orden = self.cleaned_data["orden"]
+        if orden not in (1, 2, 3):
+            raise forms.ValidationError("La posición debe estar entre 1 y 3.")
+        return orden
 
 class ComentarioSugerenciaForm(forms.ModelForm):
     class Meta:
@@ -14,6 +78,7 @@ class ComentarioSugerenciaForm(forms.ModelForm):
                 attrs={
                     "rows": 4,
                     "id": "mensaje-comentario",
+                    "aria-describedby": "contador-comentario",
                     "maxlength": 500,
                     "placeholder": "Escribe tu comentario...",
                 }

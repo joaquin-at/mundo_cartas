@@ -145,6 +145,12 @@ def admin_detalle_jugador(request, pk):
         "jugador": jugador,
         "estadisticas": estadisticas,
         "historial": historial,
+        "historial_asistencia": jugador.inscripciones.filter(
+            inscripcion_estado="Confirmada",
+            inscripcion_torneo__torneo_estado="Finalizado",
+        ).select_related("inscripcion_torneo__torneo_juego").order_by(
+            "-inscripcion_torneo__torneo_inicio", "-pk",
+        ),
     })
 
 
