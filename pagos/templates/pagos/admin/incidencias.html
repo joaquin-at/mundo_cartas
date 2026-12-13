@@ -1,72 +1,155 @@
 {% extends "gestion/base_admin.html" %}
+{% load static %}
 
 {% block titulo_pagina %}Incidencias de pagos{% endblock %}
+{% block estilos_extra %}
+<link rel="stylesheet" href="{% static 'pagos/css/incidencias.css' %}?v=20261211-1">
+{% endblock %}
 
 {% block contenido %}
-<section class="admin-page-heading">
-    <span class="eyebrow">ADMINISTRACIÓN DE PAGOS</span>
-    <h1>Incidencias de pagos</h1>
-    <p>
-        Revisa las transacciones que requieren atención y registra
-        las devoluciones que ya se realizaron.
-    </p>
-</section>
+<div class="incidencias-admin">
+    <section class="admin-page-heading incidencias-cabecera">
+        <div>
+            <span class="eyebrow">ADMINISTRACIÓN DE PAGOS</span>
+            <h1>Incidencias de pagos</h1>
+            <p>Revisa los pagos que requieren atención y las devoluciones ya registradas.</p>
+        </div>
+        <a class="button button-secondary" href="{% url 'panel_administrador' %}">Volver al panel</a>
+    </section>
 
-<section class="panel panel-pad">
-    <h2>Pagos por revisar</h2>
-
-    {% for pago in pagos_incidencia %}
-    <article class="torneo-datos">
-        <h3>Pago #{{ pago.pk }} · {{ pago.pago_venta.detalle.detalle_inscripcion.inscripcion_torneo.torneo_nombre }}</h3>
-        <p><strong>Jugador:</strong> {{ pago.pago_venta.venta_usuario.username }}</p>
-        <p><strong>Monto:</strong> ${{ pago.pago_monto|floatformat:0 }}</p>
-        <p><strong>Fecha:</strong> {{ pago.pago_fecha|date:"d/m/Y H:i" }}</p>
-        <p><strong>Orden Webpay:</strong> {{ pago.pago_orden_compra }}</p>
-        <p><strong>Estado Transbank:</strong> {{ pago.pago_estado_transbank|default:"Sin confirmar" }}</p>
-        <p><strong>Código de respuesta:</strong> {% if pago.pago_codigo_respuesta == 0 %}0{% elif pago.pago_codigo_respuesta %}{{ pago.pago_codigo_respuesta }}{% else %}Sin confirmar{% endif %}</p>
-        <p><strong>Código de autorización:</strong> {{ pago.pago_codigo_autorizacion|default:"No registrado" }}</p>
-
-        <form method="post" action="{% url 'admin_consultar_incidencia' pago.pk %}">
-            {% csrf_token %}
-            <button class="button button-secondary" type="submit">Consultar Transbank</button>
+    <section class="panel panel-pad incidencias-panel" aria-label="Filtros de pagos">
+        <form method="get" class="incidencias-filtros" action="{% url 'admin_incidencias_pagos' %}">
+            <div>
+                <label for="buscar-incidencia">Buscar pago</label>
+                <input class="torneo-input" type="search" id="buscar-incidencia" name="q" value="{{ busqueda }}"
+                       maxlength="100" placeholder="Usuario, torneo, orden, comprobante o número de pago">
+            </div>
+            <div>
+                <label for="estado-incidencia">Estado en Transbank</label>
+                <select class="torneo-input" id="estado-incidencia" name="estado">
+                    <option value="">Todos los estados</option>
+                    {% for valor, texto in estados %}
+                        <option value="{{ valor }}" {% if estado == valor %}selected{% endif %}>{{ texto }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="incidencias-filtros-acciones">
+                <button class="button button-primary" type="submit">Buscar</button>
+                <a class="button button-secondary" href="{% url 'admin_incidencias_pagos' %}">Limpiar</a>
+            </div>
         </form>
+    </section>
 
-        {% if pago.pago_estado_transbank == "AUTHORIZED" and pago.pago_codigo_respuesta == 0 %}
-        <a class="button button-primary" href="{% url 'admin_registrar_devolucion' pago.pk %}">
-            Registrar devolución
-        </a>
-        {% elif pago.pago_estado_transbank == "FAILED" or pago.pago_estado_transbank == "REVERSED" or pago.pago_estado_transbank == "NULLIFIED" %}
-        <form method="post" action="{% url 'admin_cerrar_incidencia_sin_cobro' pago.pk %}">
-            {% csrf_token %}
-            <button class="button button-primary" type="submit">Cerrar como rechazado</button>
-        </form>
-        {% else %}
-        <p>
-            No se puede registrar una devolución todavía: confirma primero
-            en Transbank si se realizó el cobro.
-        </p>
+    <section class="panel panel-pad incidencias-panel" id="pagos-revision">
+        <header class="incidencias-seccion-cabecera">
+            <h2>Pagos por revisar</h2>
+            <span class="incidencias-total">{{ pagos_incidencia.paginator.count }} pago{{ pagos_incidencia.paginator.count|pluralize:"s" }}</span>
+        </header>
+        <div class="incidencias-tabla-contenedor" tabindex="0" role="region" aria-label="Pagos pendientes de revisión">
+            <table class="incidencias-tabla">
+                <thead>
+                    <tr>
+                        <th scope="col">Pago y torneo</th>
+                        <th scope="col">Jugador</th>
+                        <th scope="col">Monto</th>
+                        <th scope="col">Fecha</th>
+                        <th scope="col">Transbank</th>
+                        <th scope="col">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pago in pagos_incidencia %}
+                        <tr>
+                            <td>
+                                <strong>Pago #{{ pago.pk }}</strong>
+                                <span class="incidencias-dato">{{ pago.pago_venta.detalle.detalle_inscripcion.inscripcion_torneo.torneo_nombre }}</span>
+                                <details class="incidencias-detalle">
+                                    <summary>Ver detalle</summary>
+                                    <dl>
+                                        <dt>Orden Webpay</dt><dd>{{ pago.pago_orden_compra }}</dd>
+                                        <dt>Código de respuesta</dt><dd>{{ pago.pago_codigo_respuesta|default_if_none:"Sin confirmar" }}</dd>
+                                        <dt>Autorización</dt><dd>{{ pago.pago_codigo_autorizacion|default:"No registrada" }}</dd>
+                                    </dl>
+                                </details>
+                            </td>
+                            <td>{% include "gestion/componentes/identidad_usuario.html" with usuario=pago.pago_venta.venta_usuario only %}</td>
+                            <td class="incidencias-monto">${{ pago.pago_monto|floatformat:0 }}</td>
+                            <td><time datetime="{{ pago.pago_fecha|date:'c' }}">{{ pago.pago_fecha|date:"d/m/Y H:i" }}</time></td>
+                            <td><span class="incidencias-estado" data-estado="{{ pago.pago_estado_transbank }}">{{ pago.pago_estado_transbank|default:"Sin confirmar" }}</span></td>
+                            <td>
+                                <div class="incidencias-acciones">
+                                    <form method="post" action="{% url 'admin_consultar_incidencia' pago.pk %}">
+                                        {% csrf_token %}
+                                        <button class="button button-secondary" type="submit">Consultar Transbank</button>
+                                    </form>
+                                    {% if pago.pago_estado_transbank == "AUTHORIZED" and pago.pago_codigo_respuesta == 0 %}
+                                        <a class="button button-primary" href="{% url 'admin_registrar_devolucion' pago.pk %}">Registrar devolución</a>
+                                    {% elif pago.pago_estado_transbank == "FAILED" or pago.pago_estado_transbank == "REVERSED" or pago.pago_estado_transbank == "NULLIFIED" %}
+                                        <form method="post" action="{% url 'admin_cerrar_incidencia_sin_cobro' pago.pk %}">
+                                            {% csrf_token %}
+                                            <button class="button button-primary" type="submit">Cerrar como rechazado</button>
+                                        </form>
+                                    {% else %}
+                                        <p class="incidencias-ayuda">Confirma primero en Transbank si se realizó el cobro para poder registrar una devolución.</p>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6" class="incidencias-vacio">No hay pagos por revisar con estos filtros.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if pagos_incidencia.has_other_pages %}
+            <nav class="incidencias-paginacion" aria-label="Páginas de incidencias">
+                {% if pagos_incidencia.has_previous %}<a class="button button-secondary" href="?{{ filtros_incidencias }}&amp;pagina_incidencias={{ pagos_incidencia.previous_page_number }}#pagos-revision">Anterior</a>{% endif %}
+                <span>Página {{ pagos_incidencia.number }} de {{ pagos_incidencia.paginator.num_pages }}</span>
+                {% if pagos_incidencia.has_next %}<a class="button button-secondary" href="?{{ filtros_incidencias }}&amp;pagina_incidencias={{ pagos_incidencia.next_page_number }}#pagos-revision">Siguiente</a>{% endif %}
+            </nav>
         {% endif %}
-    </article>
-    <hr>
-    {% empty %}
-    <p>No hay pagos pendientes de revisión.</p>
-    {% endfor %}
-</section>
+    </section>
 
-<section class="panel panel-pad">
-    <h2>Devoluciones registradas</h2>
-    {% for pago in devoluciones %}
-    <article class="torneo-datos">
-        <h3>Pago #{{ pago.pk }} · {{ pago.pago_venta.detalle.detalle_inscripcion.inscripcion_torneo.torneo_nombre }}</h3>
-        <p><strong>Jugador:</strong> {{ pago.pago_venta.venta_usuario.username }}</p>
-        <p><strong>Monto devuelto:</strong> ${{ pago.pago_monto|floatformat:0 }}</p>
-        <p><strong>Fecha:</strong> {{ pago.pago_devolucion_fecha|date:"d/m/Y H:i" }}</p>
-        <p><strong>Comprobante:</strong> {{ pago.pago_devolucion_referencia }}</p>
-        <p><strong>Registrada por:</strong> {{ pago.pago_devolucion_registrada_por.username|default:"Usuario eliminado" }}</p>
-    </article>
-    <hr>
-    {% empty %}
-    <p>Todavía no hay devoluciones registradas.</p>
-    {% endfor %}
-</section>
+    <section class="panel panel-pad incidencias-panel" id="devoluciones-registradas">
+        <header class="incidencias-seccion-cabecera">
+            <h2>Devoluciones registradas</h2>
+            <span class="incidencias-total">{{ devoluciones.paginator.count }} {% if devoluciones.paginator.count == 1 %}devolución{% else %}devoluciones{% endif %}</span>
+        </header>
+        <div class="incidencias-tabla-contenedor" tabindex="0" role="region" aria-label="Devoluciones registradas">
+            <table class="incidencias-tabla">
+                <thead>
+                    <tr>
+                        <th scope="col">Pago y torneo</th>
+                        <th scope="col">Jugador</th>
+                        <th scope="col">Monto devuelto</th>
+                        <th scope="col">Fecha</th>
+                        <th scope="col">Comprobante</th>
+                        <th scope="col">Registrada por</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pago in devoluciones %}
+                        <tr>
+                            <td><strong>Pago #{{ pago.pk }}</strong><span class="incidencias-dato">{{ pago.pago_venta.detalle.detalle_inscripcion.inscripcion_torneo.torneo_nombre }}</span></td>
+                            <td>{% include "gestion/componentes/identidad_usuario.html" with usuario=pago.pago_venta.venta_usuario only %}</td>
+                            <td class="incidencias-monto">${{ pago.pago_monto|floatformat:0 }}</td>
+                            <td><time datetime="{{ pago.pago_devolucion_fecha|date:'c' }}">{{ pago.pago_devolucion_fecha|date:"d/m/Y H:i" }}</time></td>
+                            <td>{{ pago.pago_devolucion_referencia }}</td>
+                            <td>{{ pago.pago_devolucion_registrada_por.username|default:"Usuario eliminado" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6" class="incidencias-vacio">No hay devoluciones registradas con estos filtros.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if devoluciones.has_other_pages %}
+            <nav class="incidencias-paginacion" aria-label="Páginas de devoluciones">
+                {% if devoluciones.has_previous %}<a class="button button-secondary" href="?{{ filtros_devoluciones }}&amp;pagina_devoluciones={{ devoluciones.previous_page_number }}#devoluciones-registradas">Anterior</a>{% endif %}
+                <span>Página {{ devoluciones.number }} de {{ devoluciones.paginator.num_pages }}</span>
+                {% if devoluciones.has_next %}<a class="button button-secondary" href="?{{ filtros_devoluciones }}&amp;pagina_devoluciones={{ devoluciones.next_page_number }}#devoluciones-registradas">Siguiente</a>{% endif %}
+            </nav>
+        {% endif %}
+    </section>
+</div>
 {% endblock %}
