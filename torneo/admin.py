@@ -53,6 +53,7 @@ class InscripcionAdmin(admin.ModelAdmin):
         "inscripcion_estado",
         "inscripcion_precio",
         "inscripcion_fecha",
+        "asistencia",
     )
 
     list_filter = ("inscripcion_estado",)
@@ -61,7 +62,7 @@ class InscripcionAdmin(admin.ModelAdmin):
         "inscripcion_torneo__torneo_nombre",
     )
 
-    readonly_fields = ("inscripcion_fecha",)
+    readonly_fields = ("inscripcion_fecha", "asistencia")
 
 
 @admin.register(ResultadoTorneo)
