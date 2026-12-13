@@ -1,0 +1,137 @@
+.ligas-admin {
+    display: grid;
+    gap: 22px;
+    min-width: 0;
+}
+
+.ligas-cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin: 0;
+}
+
+.ligas-cabecera h1 {
+    margin: 6px 0 10px;
+    font-size: clamp(32px, 4vw, 46px);
+}
+
+.ligas-cabecera p { margin: 0; }
+.ligas-cabecera-acciones,
+.ligas-filtros-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ligas-filtros-panel { padding: 24px; }
+
+.ligas-filtros {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(180px, 240px) 170px auto;
+    align-items: end;
+    gap: 16px;
+}
+
+.ligas-filtros label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.ligas-filtros .torneo-input { height: 50px; font-size: 14px; }
+.ligas-total { margin: 18px 0 0; color: #666; font-size: 13px; }
+
+.ligas-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.liga-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    min-width: 0;
+    padding: 20px;
+}
+
+.liga-card .liga-estado {
+    align-self: flex-start;
+    padding: 4px 9px;
+    font-size: 12px;
+}
+
+.liga-card h2 {
+    margin: 0;
+    font-size: 23px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.liga-datos {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 7px 12px;
+    margin: 0;
+    padding-top: 12px;
+    border-top: 1px solid #e4e5e8;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.liga-datos dt { color: #303036; font-weight: 600; }
+.liga-datos dd { margin: 0; color: #676b72; overflow-wrap: anywhere; }
+
+.ligas-acciones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 4px;
+}
+
+.ligas-acciones .button {
+    min-height: 42px;
+    padding: 9px 10px;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.ligas-admin .button:focus-visible {
+    outline: 3px solid #4e6b13;
+    outline-offset: 4px;
+}
+
+.ligas-vacio { grid-column: 1 / -1; }
+.ligas-vacio h2 { margin: 0 0 8px; font-size: 25px; }
+.ligas-vacio p { margin: 0; }
+
+.ligas-paginacion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    font-size: 13px;
+}
+
+.ligas-paginacion .button {
+    min-height: 38px;
+    padding: 8px 12px;
+    font-size: 13px;
+}
+
+@media (max-width: 1250px) {
+    .ligas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 1100px) {
+    .ligas-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+    .ligas-grid,
+    .ligas-filtros { grid-template-columns: minmax(0, 1fr); }
+    .ligas-filtros-panel { padding: 20px; }
+}

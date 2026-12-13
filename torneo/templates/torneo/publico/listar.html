@@ -10,12 +10,13 @@
     {% include "gestion/componentes/fuentes.html" %}
 
 <link rel="stylesheet"
-          href="{% static 'gestion/recursos/css/main.css' %}">
+          href="{% static 'gestion/recursos/css/main.css' %}?v=20261212-12">
 
     <link rel="stylesheet"
           href="{% static 'css/torneos.css' %}">
-    <link rel="stylesheet" href="{% static 'gestion/recursos/css/navbar.css' %}?v=20261116-4">
-    <link rel="stylesheet" href="{% static 'gestion/recursos/css/notificaciones.css' %}">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/componentes/navbar.css' %}?v=20261212-2">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/componentes/notificaciones.css' %}">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/componentes/footer-publico.css' %}?v=20261212-9">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.css">
 </head>
 
@@ -116,12 +117,7 @@
         </section>
     </main>
 
-    <footer class="site-footer">
-        <div class="wrap footer-inner">
-            <p>Mundo Cartas · Comunidad TCG</p>
-            <span>© 2026 Mundo Cartas</span>
-        </div>
-    </footer>
+    {% include "gestion/componentes/footer_publico.html" %}
     <script src="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.js" defer></script>
     <script src="{% static 'gestion/recursos/js/notificaciones.js' %}" defer></script>
 </body>
