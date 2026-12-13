@@ -1,0 +1,169 @@
+.navbar-notificaciones {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.navbar-notificaciones:not([open]) .notificaciones-panel {
+    display: none;
+}
+
+.notificaciones-campana {
+    display: flex;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid #85858f;
+    border-radius: 10px;
+    background: #26242c;
+    color: #fff;
+    list-style: none;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease;
+}
+
+.navbar-notificaciones[open] .notificaciones-campana {
+    background: #3b3844;
+    border-color: #d7d6dc;
+}
+
+.notificaciones-campana::-webkit-details-marker {
+    display: none;
+}
+
+.notificaciones-contador {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    min-width: 21px;
+    padding: 1px 5px;
+    border: 2px solid #131217;
+    border-radius: 999px;
+    background: #287a3e;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.notificaciones-panel {
+    position: absolute;
+    z-index: 100;
+    top: calc(100% + 12px);
+    right: 0;
+    width: min(390px, calc(100vw - 40px));
+    border: 1px solid #d6d6dc;
+    border-radius: 14px;
+    background: #fff;
+    color: #303036;
+    box-shadow: 0 12px 36px #0003;
+    overflow: hidden;
+}
+
+.notificaciones-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px;
+    border-bottom: 1px solid #e8e8ec;
+}
+
+.notificaciones-cabecera h2 {
+    margin: 0;
+    color: #131217;
+    font-size: 20px;
+    line-height: 1.4;
+}
+
+.notificaciones-cabecera p {
+    margin: 4px 0 0;
+    color: #666;
+    font-size: 12px;
+}
+
+.notificaciones-vaciar button {
+    padding: 8px 11px;
+    border: 1px solid #85858f;
+    border-radius: 8px;
+    background: #fff;
+    color: #303036;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.notificaciones-vaciar button:hover {
+    border-color: #131217;
+    background: #f4f4f6;
+}
+
+.notificaciones-vaciar button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.notificaciones-lista {
+    max-height: min(320px, 45vh);
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.notificacion-item {
+    padding: 12px 18px;
+    border-bottom: 1px solid #e8e8ec;
+    border-left: 3px solid #85858f;
+}
+
+.notificacion-success { border-left-color: #287a3e; }
+.notificacion-error { border-left-color: #a12626; }
+.notificacion-warning { border-left-color: #b7791f; }
+.notificacion-info { border-left-color: #315b8a; }
+
+.notificacion-tipo {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.notificacion-item p {
+    margin: 0 0 6px;
+    color: #303036;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.notificacion-item time {
+    color: #71717a;
+    font-size: 11px;
+}
+
+.notificaciones-vacio {
+    padding: 28px 18px;
+    color: #666;
+    font-size: 13px;
+    text-align: center;
+}
+
+.notificaciones-estado {
+    margin: 0;
+    padding: 0 18px;
+    color: #666;
+    font-size: 12px;
+}
+
+.notificaciones-estado:not(:empty) {
+    padding-block: 12px;
+}
+
+@media (max-width: 1250px) {
+    .site-navbar .profile-nav { position: relative; }
+    .navbar-notificaciones { position: static; }
+    .notificaciones-panel { right: auto; left: 0; max-width: 100%; }
+}

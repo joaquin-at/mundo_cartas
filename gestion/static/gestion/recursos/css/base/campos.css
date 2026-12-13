@@ -1,0 +1,6 @@
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+    outline: 3px solid #4e6b13;
+    outline-offset: 4px;
+}
