@@ -3,7 +3,8 @@
 {% block titulo_pagina %}Comentarios{% endblock %}
 {% block contenido %}
 
-<section class="admin-page-heading">
+<div class="comentarios-pagina">
+<section class="admin-page-heading comentarios-cabecera">
     <span class="eyebrow">Administración</span>
     <h1>Comentarios</h1>
     <p>Consulta las opiniones de los jugadores y responde sus mensajes.</p>
@@ -74,8 +75,10 @@
         <table class="admin-comentarios-tabla">
             <thead>
                 <tr>
-                    <th><input type="checkbox" id="seleccionar-todos" aria-label="Seleccionar todos los mensajes de esta página"></th>
-                    <th>Jugador</th><th>Comentario</th><th>Acciones</th>
+                    <th scope="col"><input type="checkbox" id="seleccionar-todos" aria-label="Seleccionar todos los mensajes de esta página"></th>
+                    <th scope="col">Jugador</th>
+                    <th scope="col">Comentario</th>
+                    <th scope="col">Acciones</th>
                 </tr>
             </thead>
 
@@ -130,6 +133,7 @@
     {% endif %}
 </section>
 
+</div>
 <dialog id="confirmar-eliminacion" class="comentarios-dialogo" aria-labelledby="titulo-eliminacion" aria-describedby="descripcion-eliminacion">
     <form method="dialog" id="form-confirmar-eliminacion">
         <span class="comentarios-dialogo-etiqueta">Eliminación definitiva</span>

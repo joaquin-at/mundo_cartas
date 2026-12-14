@@ -289,6 +289,11 @@ class Torneo(models.Model):
 
 
 class Inscripcion(models.Model):
+    ASISTENCIA = [
+        ("", "Sin registrar"),
+        ("Presente", "Presente"),
+        ("Ausente", "Ausente"),
+    ]
     ESTADOS = [
         ("Pendiente", "Pendiente"),
         ("Confirmada", "Confirmada"),
@@ -321,6 +326,12 @@ class Inscripcion(models.Model):
     inscripcion_reserva_hasta = models.DateTimeField(
         null=True,
         blank=True
+    )
+    asistencia = models.CharField(
+        max_length=10,
+        choices=ASISTENCIA,
+        default="",
+        blank=True,
     )
 
     class Meta:

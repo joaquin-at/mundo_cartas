@@ -1,0 +1,36 @@
+<details class="navbar-notificaciones">
+    <summary class="notificaciones-campana" aria-label="Notificaciones: {{ cantidad_notificaciones }}">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+            <path d="M10 21h4"></path>
+        </svg>
+        <span class="notificaciones-contador" aria-hidden="true">{{ cantidad_notificaciones }}</span>
+    </summary>
+    <section class="notificaciones-panel" aria-label="Historial de notificaciones">
+        <header class="notificaciones-cabecera">
+            <div>
+                <h2>Notificaciones</h2>
+                <p>Se conservan las últimas {{ limite_notificaciones }}.</p>
+            </div>
+            <form method="post" action="{% url 'vaciar_notificaciones' %}" class="notificaciones-vaciar">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" {% if not cantidad_notificaciones %}disabled{% endif %}>Vaciar</button>
+            </form>
+        </header>
+        <ul class="notificaciones-lista">
+            {% for notificacion in notificaciones_navbar %}
+                <li class="notificacion-item notificacion-{{ notificacion.tipo }}">
+                    {% if notificacion.tipo != "success" %}
+                        <span class="notificacion-tipo">{{ notificacion.get_tipo_display }}</span>
+                    {% endif %}
+                    <p>{{ notificacion.mensaje }}</p>
+                    <time datetime="{{ notificacion.fecha_creacion|date:'c' }}">{{ notificacion.fecha_creacion|date:"d/m/Y H:i" }}</time>
+                </li>
+            {% empty %}
+                <li class="notificaciones-vacio">No tienes notificaciones.</li>
+            {% endfor %}
+        </ul>
+        <p class="notificaciones-estado" role="status" aria-live="polite"></p>
+    </section>
+</details>

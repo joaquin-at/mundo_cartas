@@ -69,12 +69,15 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'gestion.notificaciones.notificaciones_navbar',
             ],
         },
     },
 ]
 
 WSGI_APPLICATION = 'mundoCartas.wsgi.application'
+
+MESSAGE_STORAGE = 'gestion.notificaciones.MensajesConHistorial'
 
 
 # Database

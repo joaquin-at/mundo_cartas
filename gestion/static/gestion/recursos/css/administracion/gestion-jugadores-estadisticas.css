@@ -1,0 +1,442 @@
+.jugadores-lista-identidad { display: flex; align-items: center; gap: 11px; min-width: 190px; }
+.jugadores-lista-identidad > span:last-child { display: grid; gap: 2px; }
+.jugadores-lista-identidad > span:last-child > strong { color: #252920; font-size: 13px; }
+.jugadores-lista-avatar { width: 48px; height: 48px; flex: 0 0 48px; }
+.jugadores-ciudad { color: #69705e; font-size: 12px; }
+.jugadores-puntos { color: #6f8d13; font-size: 17px; font-weight: 800; }
+.jugadores-tabla { min-width: 1420px; }
+.jugadores-tabla th { white-space: nowrap; }
+.jugadores-tabla td { vertical-align: middle; }
+.jugadores-tabla td:first-child { min-width: 245px; }
+.jugadores-acciones { max-width: 230px; }
+.jugadores-detalle-cabecera { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; }
+.jugadores-detalle-identidad { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.jugadores-detalle-identidad h1 { margin: 5px 0; font-size: clamp(34px, 5vw, 54px); overflow-wrap: anywhere; }
+.jugadores-detalle-identidad p { color: #666; }
+.jugadores-detalle-avatar { width: 84px; height: 84px; flex: 0 0 84px; font-size: 28px; }
+.jugadores-estadisticas-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin: 0 0 22px; }
+.jugadores-estadistica-card { display: grid; align-content: start; gap: 8px; min-height: 122px; }
+.jugadores-estadistica-card > span { color: #737373; font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+.jugadores-estadistica-card > strong { color: #222; font-family: Oswald, "Arial Narrow", sans-serif; font-size: 34px; line-height: 1.1; }
+.jugadores-estadistica-puntos > strong { color: #131217; }
+.jugadores-estadistica-card > small { color: #737373; font-size: 11px; }
+.jugadores-historial-panel { margin-top: 20px; }
+.jugadores-historial-cabecera { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+.jugadores-historial-cabecera h2 { margin: 5px 0; font-size: 29px; }
+.jugadores-historial-cabecera p { font-size: 13px; }
+.jugadores-historial-total { padding: 6px 11px; border-radius: 999px; background: #f0f0f2; color: #38383e; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.jugadores-historial-tabla { min-width: 1000px; }
+.jugadores-historial-tabla td:first-child { min-width: 220px; }
+
+.jugador-detalle {
+    display: grid;
+    gap: 22px;
+    min-width: 0;
+}
+
+.jugador-detalle .jugadores-detalle-cabecera {
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 0;
+}
+
+.jugador-detalle .jugadores-detalle-identidad p {
+    margin: 0;
+}
+
+.jugador-detalle .admin-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+}
+
+.jugador-detalle .jugadores-estadisticas-grid {
+    margin: 0;
+}
+
+.jugador-detalle .jugadores-estadistica-card {
+    box-sizing: border-box;
+    min-height: 142px;
+    padding: 24px;
+}
+
+.jugador-detalle .jugadores-estadistica-card > span {
+    min-height: 16px;
+    line-height: 1.6;
+}
+
+.jugador-detalle .jugadores-historial-panel {
+    min-width: 0;
+    margin: 0;
+    padding: 28px;
+}
+
+.jugador-detalle .jugadores-historial-cabecera {
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.jugador-detalle .jugadores-historial-cabecera h2 {
+    margin: 6px 0;
+    font-size: 28px;
+    line-height: 1.25;
+}
+
+.jugador-detalle .jugadores-historial-cabecera p {
+    margin: 0;
+    color: #666;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.jugadores-listado .jugadores-tabla-contenedor,
+.jugador-detalle .jugadores-tabla-contenedor {
+    overflow-x: auto;
+    border: 1px solid #dedee2;
+    border-radius: 10px;
+}
+
+.jugadores-listado .jugadores-tabla,
+.jugador-detalle .jugadores-tabla {
+    width: 100%;
+    min-width: 880px;
+    table-layout: fixed;
+    border-collapse: collapse;
+    background: #fff;
+    color: #303036;
+}
+
+.jugador-detalle .jugadores-asistencia-tabla {
+    min-width: 640px;
+}
+
+.jugadores-listado .jugadores-tabla th,
+.jugadores-listado .jugadores-tabla td,
+.jugador-detalle .jugadores-tabla th,
+.jugador-detalle .jugadores-tabla td {
+    box-sizing: border-box;
+    padding: 16px 14px;
+    border-bottom: 1px solid #e8e8ec;
+    vertical-align: middle;
+    text-align: left;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.jugadores-listado .jugadores-tabla th,
+.jugador-detalle .jugadores-tabla th {
+    background: #131217;
+    color: #fff;
+    font-weight: 700;
+}
+
+.jugador-detalle .jugadores-tabla th:first-child {
+    width: 26%;
+}
+
+.jugador-detalle .jugadores-tabla th:nth-child(2) {
+    width: 20%;
+}
+
+.jugador-detalle .jugadores-tabla th:nth-child(3) {
+    width: 14%;
+}
+
+.jugadores-listado .jugadores-tabla td:first-child,
+.jugador-detalle .jugadores-tabla td:first-child {
+    min-width: 0;
+}
+
+.jugador-detalle .jugadores-historial-tabla th:nth-child(n+4),
+.jugador-detalle .jugadores-historial-tabla td:nth-child(n+4) {
+    text-align: center;
+}
+
+.jugador-detalle .jugadores-tabla td:nth-child(3) {
+    white-space: nowrap;
+}
+
+.jugadores-listado .jugadores-tabla tbody tr:last-child td,
+.jugador-detalle .jugadores-tabla tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.jugadores-listado .jugadores-tabla .jugadores-vacio,
+.jugador-detalle .jugadores-tabla .jugadores-vacio {
+    padding: 28px 16px;
+    text-align: center;
+    color: #666;
+    white-space: normal;
+}
+
+.jugadores-listado .jugadores-puntos,
+.jugador-detalle .jugadores-puntos {
+    color: #131217;
+}
+
+.jugadores-asistencia-estado {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: #f1f1f3;
+    color: #606066;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.jugadores-asistencia-estado.is-presente {
+    border-color: #287a3e;
+    background: #287a3e;
+    color: #fff;
+}
+
+.jugadores-asistencia-estado.is-ausente {
+    border-color: #a12626;
+    background: #a12626;
+    color: #fff;
+}
+
+.jugadores-listado {
+    display: grid;
+    gap: 22px;
+    min-width: 0;
+}
+
+.jugadores-listado .jugadores-cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin: 0;
+}
+
+.jugadores-listado .jugadores-cabecera h1 {
+    margin: 6px 0 10px;
+    font-size: clamp(32px, 4vw, 46px);
+}
+
+.jugadores-listado .jugadores-cabecera p {
+    margin: 0;
+}
+
+.jugadores-listado-panel {
+    min-width: 0;
+    padding: 28px;
+}
+
+.jugadores-listado .jugadores-filtros {
+    display: grid;
+    grid-template-columns: minmax(240px, 1fr) 230px auto;
+    align-items: end;
+    gap: 16px;
+}
+
+.jugadores-listado .jugadores-filtros label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.jugadores-listado .jugadores-filtros input,
+.jugadores-listado .jugadores-filtros select {
+    box-sizing: border-box;
+    width: 100%;
+    height: 48px;
+    padding: 10px 12px;
+    border: 1px solid #d6d6dc;
+    border-radius: 8px;
+    background: #fff;
+    color: #303036;
+    font: inherit;
+    font-size: 14px;
+}
+
+.jugadores-filtros-acciones {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.jugadores-listado .jugadores-total {
+    margin: 22px 0 12px;
+    color: #666;
+    font-size: 13px;
+}
+
+.jugadores-listado .jugadores-tabla {
+    min-width: 1320px;
+}
+
+.jugadores-listado .jugadores-tabla th {
+    white-space: normal;
+}
+
+.jugadores-listado .jugadores-tabla th:nth-child(-n+2) {
+    width: 19%;
+}
+
+.jugadores-listado .jugadores-tabla th:nth-child(n+3):nth-child(-n+6) {
+    width: 6%;
+}
+
+.jugadores-listado .jugadores-tabla th:nth-child(7),
+.jugadores-listado .jugadores-tabla th:nth-child(8) {
+    width: 10%;
+}
+
+.jugadores-listado .jugadores-tabla th:last-child {
+    width: 18%;
+}
+
+.jugadores-listado .jugadores-tabla th:nth-child(n+3):nth-child(-n+7),
+.jugadores-listado .jugadores-tabla td:nth-child(n+3):nth-child(-n+7) {
+    text-align: center;
+}
+
+.jugadores-listado .jugadores-lista-identidad {
+    min-width: 0;
+}
+
+.jugadores-listado .jugadores-lista-identidad > span:last-child {
+    min-width: 0;
+}
+
+.jugadores-listado .jugadores-dato,
+.jugadores-correo {
+    display: block;
+}
+
+.jugadores-listado .jugadores-dato {
+    margin-top: 5px;
+    color: #666;
+    font-size: 12px;
+}
+
+.jugadores-listado .jugadores-ciudad {
+    color: #666;
+}
+
+.jugadores-listado .jugadores-estado,
+.jugadores-listado .jugadores-solicitud {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 7px;
+    background: #287a3e;
+    color: #fff;
+    font-size: 12px;
+}
+
+.jugadores-listado .jugadores-estado.is-inactivo,
+.jugadores-listado .jugadores-solicitud {
+    background: #f0f0f2;
+    color: #38383e;
+}
+
+.jugadores-listado .jugadores-solicitud {
+    margin-top: 8px;
+}
+
+.jugadores-listado .jugadores-acciones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    max-width: none;
+}
+
+.jugadores-boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border: 1px solid var(--button-border, #85858f);
+    border-radius: 8px;
+    background: #fff;
+    color: #24242a;
+    text-align: center;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.jugadores-boton:hover {
+    background: #f4f4f6;
+}
+
+.jugadores-boton:not(.jugadores-boton-peligro):hover {
+    border-color: var(--button-border-hover, #131217);
+}
+
+.jugadores-boton:focus-visible {
+    outline: 2px solid #131217;
+    outline-offset: 2px;
+}
+
+.jugadores-boton-ancho {
+    grid-column: 1 / -1;
+}
+
+.jugadores-boton-peligro {
+    border-color: #a12626;
+    background: #a12626;
+    color: #fff;
+}
+
+.jugadores-boton-peligro:hover {
+    background: #7e1717;
+}
+
+@media (max-width: 1050px) {
+    .jugadores-listado .jugadores-filtros {
+        grid-template-columns: minmax(0, 1fr) 220px;
+    }
+
+    .jugadores-filtros-acciones {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 700px) {
+    .jugadores-listado .jugadores-filtros {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .jugadores-listado-panel {
+        padding: 20px;
+    }
+
+    .jugador-detalle .jugadores-detalle-cabecera,
+    .jugador-detalle .jugadores-historial-cabecera {
+        align-items: flex-start;
+    }
+
+    .jugador-detalle .jugadores-detalle-identidad {
+        flex-direction: row;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .jugador-detalle .jugadores-estadistica-card {
+        padding: 20px;
+    }
+
+    .jugador-detalle .jugadores-historial-panel {
+        padding: 20px;
+    }
+
+    .jugador-detalle .jugadores-historial-cabecera h2 {
+        font-size: 25px;
+    }
+}
+@media (max-width: 1100px) { .jugadores-estadisticas-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .jugadores-detalle-cabecera, .jugadores-detalle-identidad, .jugadores-historial-cabecera { align-items: flex-start; flex-direction: column; } .jugadores-estadisticas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .jugadores-detalle-avatar { width: 68px; height: 68px; flex-basis: 68px; } }
+@media (max-width: 420px) { .jugadores-estadisticas-grid { grid-template-columns: 1fr; } }

@@ -126,8 +126,8 @@ class LigaForm(forms.ModelForm):
             "liga_estado": "Estado",
         }
         widgets = {
-            "liga_inicio": forms.DateInput(attrs={"type": "date"}),
-            "liga_fin": forms.DateInput(attrs={"type": "date"}),
+            "liga_inicio": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+            "liga_fin": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -164,6 +164,13 @@ class ConfirmarEliminarTorneoForm(forms.Form):
         required=True,
         error_messages={"required": "Debes confirmar la eliminación definitiva del torneo."},
     )
+
+
+class AsistenciaForm(forms.Form):
+    asistencia = forms.ChoiceField(choices=[
+        ("Presente", "Presente"),
+        ("Ausente", "Ausente"),
+    ])
 
 
 class ResultadoTorneoForm(forms.ModelForm):

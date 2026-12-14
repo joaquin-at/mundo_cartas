@@ -93,15 +93,18 @@
     font: inherit;
 }
 
-.torneo-input:focus {
-    outline: 2px solid var(--lime);
-    outline-offset: 2px;
-}
-
 .form-error {
     color: #a43f32;
     font-size: 14px;
 }
+
+.estado-torneo {
+    background: #60616b;
+    color: #fff;
+}
+.estado-torneo[data-estado="Publicado"] { background: #287a3e; }
+.estado-torneo[data-estado="Cancelado"] { background: #a12626; }
+.estado-torneo[data-estado="Finalizado"] { background: #315b8a; }
 
 @media (max-width: 850px) {
     .torneos-grid {
@@ -136,6 +139,16 @@
 .liga-detalle-titulo { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
 .liga-detalle-titulo h1 { margin-bottom: 8px; }
 .liga-temporada-estado, .liga-cronologia-contador, .liga-evento-estado { display: inline-flex; align-items: center; width: fit-content; padding: 6px 11px; border-radius: 999px; background: #edf2dc; color: #42512f; font-size: 12px; font-weight: 700; }
+.liga-estado {
+    border: 1px solid #287a3e;
+    background: #287a3e;
+    color: #fff;
+}
+.liga-estado.is-inactiva {
+    border-color: #dfe2e5;
+    background: #f1f3f5;
+    color: #5d6670;
+}
 .liga-detalle-acciones { margin-top: 0; }
 .liga-resumen-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0 0 20px; }
 .liga-resumen-card { display: grid; gap: 8px; }

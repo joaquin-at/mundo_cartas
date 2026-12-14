@@ -1,10 +1,18 @@
 from django import forms
-from django.contrib.auth.forms import PasswordChangeForm, SetPasswordForm, UserCreationForm, UsernameField
+from django.contrib.auth.forms import (
+    AdminUserCreationForm,
+    PasswordChangeForm,
+    SetPasswordForm,
+    UserChangeForm,
+    UserCreationForm,
+    UsernameField,
+)
 from django.contrib.auth.models import User
 from django.db import transaction
 import re
 import unicodedata
 from .models import Perfil
+from .correos import validar_correo_unico
 
 
 class NombrePersonaField(forms.CharField):
@@ -87,14 +95,7 @@ class CustomUserCreationForm(UserCreationForm):
         }
 
     def clean_email(self):
-        email = self.cleaned_data["email"].strip().lower()
-
-        if User.objects.filter(email__iexact=email).exists():
-            raise forms.ValidationError(
-                "Ya existe una cuenta con este correo electrónico."
-            )
-
-        return email
+        return validar_correo_unico(self.cleaned_data["email"], self.instance.pk)
 
     def clean_password1(self):
         password = self.cleaned_data["password1"]
@@ -107,6 +108,16 @@ class CustomUserCreationForm(UserCreationForm):
         if not password.strip():
             raise forms.ValidationError("La confirmación no puede contener solo espacios.")
         return password
+
+
+class CrearUsuarioAdminForm(AdminUserCreationForm):
+    def clean_email(self):
+        return validar_correo_unico(self.cleaned_data["email"], self.instance.pk)
+
+
+class EditarUsuarioAdminForm(UserChangeForm):
+    def clean_email(self):
+        return validar_correo_unico(self.cleaned_data["email"], self.instance.pk)
 
 
 class CambiarContrasenaForm(PasswordChangeForm):
@@ -163,11 +174,7 @@ class PerfilUsuarioForm(forms.ModelForm):
         return username
 
     def clean_email(self):
-        email = self.cleaned_data["email"].strip().lower()
-        otros = User.objects.filter(email__iexact=email).exclude(pk=self.instance.pk)
-        if otros.exists():
-            raise forms.ValidationError("Ya existe una cuenta con este correo electrónico.")
-        return email
+        return validar_correo_unico(self.cleaned_data["email"], self.instance.pk)
 
     def save(self, commit=True):
         usuario = super().save(commit=False)

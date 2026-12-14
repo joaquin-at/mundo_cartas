@@ -1,0 +1,159 @@
+.torneos-administracion {
+    display: grid;
+    gap: 22px;
+    min-width: 0;
+}
+
+.torneos-administracion-cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin: 0;
+}
+
+.torneos-administracion-cabecera h1 {
+    margin: 6px 0 10px;
+    font-size: clamp(32px, 4vw, 46px);
+}
+
+.torneos-administracion-cabecera p,
+.torneos-administracion-cabecera .admin-acciones {
+    margin: 0;
+}
+
+.torneos-filtros-panel {
+    padding: 24px;
+}
+
+.torneos-filtros {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(200px, 280px) auto;
+    align-items: end;
+    gap: 16px;
+}
+
+.torneos-filtros label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.torneos-filtros .torneo-input {
+    height: 50px;
+    font-size: 14px;
+}
+
+.torneos-filtros-acciones {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.torneos-total {
+    margin: 18px 0 0;
+    color: #666;
+    font-size: 13px;
+}
+
+.torneos-administracion .torneos-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin: 0;
+}
+
+.torneos-administracion .torneo-card {
+    align-items: stretch;
+    gap: 12px;
+    padding: 20px;
+}
+
+.torneos-administracion .torneo-imagen {
+    height: 112px;
+}
+
+.torneos-administracion .torneo-imagen img {
+    padding: 10px;
+}
+
+.torneos-administracion .status-pill {
+    align-self: flex-start;
+    padding: 4px 9px;
+    font-size: 12px;
+}
+
+.torneos-administracion .torneo-card h2 {
+    font-size: 22px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.torneos-administracion .torneo-datos {
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 6px 12px;
+    margin: 0;
+    padding-top: 12px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.torneos-administracion .torneo-datos dt {
+    color: #303036;
+    font-weight: 600;
+}
+
+.torneos-administracion .torneo-datos dd {
+    margin: 0;
+    color: #676b72;
+    overflow-wrap: anywhere;
+}
+
+.torneos-administracion .torneo-card .admin-acciones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: auto 0 0;
+    padding-top: 4px;
+}
+
+.torneos-administracion .torneo-card .button {
+    min-height: 40px;
+    padding: 9px 10px;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.torneo-accion-ancha,
+.torneos-administracion .torneos-vacio {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 1250px) {
+    .torneos-administracion .torneos-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1050px) {
+    .torneos-filtros {
+        grid-template-columns: minmax(0, 1fr) minmax(180px, 240px);
+    }
+
+    .torneos-filtros-acciones {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 760px) {
+    .torneos-administracion .torneos-grid,
+    .torneos-filtros {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .torneos-filtros-panel {
+        padding: 20px;
+    }
+}

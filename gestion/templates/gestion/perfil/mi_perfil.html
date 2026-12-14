@@ -8,12 +8,12 @@
     <title>Mundo Cartas | Mi perfil</title>
     {% include "gestion/componentes/fuentes.html" %}
 
-    <link rel="stylesheet" href="{% static 'gestion/recursos/css/main.css' %}">
-    <link rel="stylesheet" href="{% static 'gestion/recursos/css/perfil-jugador.css' %}?v=20261122-4">
-    <link rel="stylesheet" href="{% static 'gestion/recursos/css/navbar.css' %}?v=20261116-4">
-    <link rel="stylesheet" href="{% static 'gestion/recursos/css/usuarios.css' %}?v=20261122-1">
-    <link rel="stylesheet" href="{% static 'gestion/recursos/css/jugadores.css' %}">
-    <link rel="stylesheet" href="{% static 'gestion/recursos/css/notificaciones.css' %}">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/main.css' %}?v=20261212-12">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/perfil/perfil-jugador.css' %}?v=20261212-10">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/componentes/navbar.css' %}?v=20261212-2">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/administracion/usuarios.css' %}?v=20261122-1">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/administracion/jugadores.css' %}">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/componentes/notificaciones.css' %}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.css">
 </head>
 
@@ -43,17 +43,26 @@
 
             <nav class="perfil-lateral-menu" aria-label="Secciones del perfil" data-seccion-inicial="{% if form_comentario.errors %}comentarios-sugerencias{% else %}mis-datos{% endif %}">
                 <a class="selected" href="#mis-datos">Resumen</a>
+                {% if es_jugador %}
                 <a href="#mis-torneos">Mis torneos</a>
                 <a href="#mis-puntos">Mis puntos</a>
-                {% if es_jugador %}<a href="#comentarios-sugerencias">Comentarios</a>{% endif %}
+                <a href="#comentarios-sugerencias">Comentarios</a>
+                {% else %}
+                <a href="{% url 'panel_administrador' %}">Volver al panel</a>
+                {% endif %}
             </nav>
         </aside>
 
     <div class="profile-sections">
         <section class="page-intro">
             <span class="eyebrow">Mi cuenta</span>
-            <h1>Mi perfil</h1>
-            <p>Consulta y gestiona la información de tu cuenta.</p>
+            {% if user.perfil.rol.nombre == "Administrador" %}
+                <h1>Perfil de administrador</h1>
+                <p>Actualiza tus datos personales y gestiona tu contraseña.</p>
+            {% else %}
+                <h1>Mi perfil</h1>
+                <p>Consulta y gestiona la información de tu cuenta.</p>
+            {% endif %}
         </section>
 
         <section class="panel panel-pad" id="mis-datos">
@@ -195,6 +204,7 @@
 
         </section>
 
+        {% if es_jugador %}
     <section class="panel panel-pad" id="mis-torneos">
             <div class="perfil-titulo">
                 <div>
@@ -204,13 +214,17 @@
             </div>
 
             <p class="perfil-descripcion">
-                Consulta los torneos en los que estás inscrito y tu historial de participaciones.
+                Revisa tus inscripciones y tu historial de torneos.
             </p>
 
             <div class="torneos-resumen">
                 <div class="torneos-columna">
-                    <h3>Torneos inscritos</h3>
-                    <p>Consulta tus inscripciones pendientes, confirmadas y canceladas.</p>
+                    <div class="torneos-columna-cabecera">
+                        <h3>Mis inscripciones</h3>
+                        <span class="perfil-contador">{{ torneos_inscritos|length }}</span>
+                    </div>
+                    <p>Consulta el estado de cada inscripción.</p>
+                    <div class="perfil-inscripciones-listado" tabindex="0" role="region" aria-label="Mis inscripciones, lista desplazable">
                     {% for inscripcion in torneos_inscritos %}
                         <div class="torneo-jugador">
                             {% with imagen=inscripcion.inscripcion_torneo.torneo_juego|imagen_juego %}
@@ -239,7 +253,7 @@
                                 <p>
                                     <strong>Fecha:</strong>
                                     {{ inscripcion.inscripcion_torneo.torneo_inicio|date:"d/m/Y H:i" }}</p>
-                                <span class="torneo-jugador-estado">
+                                <span class="torneo-jugador-estado" data-estado="{{ inscripcion.inscripcion_estado }}">
                                     Inscripción: {{ inscripcion.inscripcion_estado }}
                                 </span>
                                 {% if inscripcion.inscripcion_estado != "Cancelada" and inscripcion.inscripcion_torneo.torneo_estado == "Publicado" and inscripcion.inscripcion_torneo.torneo_inicio > ahora %}
@@ -260,11 +274,15 @@
                             </span>
                         </div>
                     {% endfor %}
+                    </div>
                 </div>
 
                 <div class="torneos-columna">
-                    <h3>Historial reciente</h3>
-                    <p>Tus últimos torneos finalizados o cancelados.</p>
+                    <div class="torneos-columna-cabecera">
+                        <h3>Historial reciente</h3>
+                        <span class="perfil-contador">{{ historial_reciente|length }}</span>
+                    </div>
+                    <p>Hasta tres torneos finalizados o cancelados de tu historial.</p>
                     {% for inscripcion in historial_reciente %}
                         <div class="torneo-jugador">
                             {% with imagen=inscripcion.inscripcion_torneo.torneo_juego|imagen_juego %}
@@ -295,9 +313,14 @@
                                     {{ inscripcion.inscripcion_torneo.torneo_inicio|date:"d/m/Y H:i" }}
                                 </p>
 
-                                <span class="torneo-jugador-estado">
-                                    Estado: {{ inscripcion.inscripcion_torneo.torneo_estado }}
-                                </span>
+                                <div class="torneo-jugador-etiquetas">
+                                    <span class="torneo-jugador-estado" data-estado="{{ inscripcion.inscripcion_torneo.torneo_estado }}">
+                                        {{ inscripcion.inscripcion_torneo.torneo_estado }}
+                                    </span>
+                                    {% if inscripcion.inscripcion_torneo.torneo_estado == "Finalizado" %}
+                                        <span class="torneo-jugador-estado" data-asistencia="{{ inscripcion.asistencia }}">Asistencia: {{ inscripcion.get_asistencia_display }}</span>
+                                    {% endif %}
+                                </div>
                             </div>
                         </div>
                     {% empty %}
@@ -358,13 +381,12 @@
             </div>
         </section>
 
-        {% if es_jugador %}
         <section class="panel panel-pad" id="comentarios-sugerencias">
             <div class="perfil-titulo">
                 <div><span class="eyebrow">Tu opinión</span><h2>Comentarios</h2></div>
             </div>
 
-            <p>Comparte tu opinión sobre la plataforma o las actividades de Mundo Cartas.</p>
+            <p>Envía un comentario y consulta aquí la respuesta del equipo.</p>
             <form class="comentarios-form" method="post" action="{% url 'enviar_comentario_sugerencia' %}#comentarios-sugerencias">
                 {% csrf_token %}
                 {% if form_comentario.non_field_errors %}
@@ -383,16 +405,25 @@
                 </div>
                 {% endfor %}
 
-                <p class="comentarios-ayuda">Espera 30 segundos entre envíos. Evita repetir el mismo mensaje durante 5 minutos.</p>
-                <div class="comentarios-acciones"><button type="submit" class="button button-primary">Enviar</button></div>
+                <div class="comentarios-form-pie">
+                    <p class="comentarios-ayuda">Un envío cada 30 segundos. No repitas un comentario durante 5 minutos.</p>
+                    <div class="comentarios-acciones"><button type="submit" class="button button-primary">Enviar comentario</button></div>
+                </div>
             </form>
 
-            <h3 class="comentarios-historial-titulo">Mis comentarios enviados ({{ comentarios_usuario.paginator.count }})</h3>
+            <div class="comentarios-historial-cabecera">
+                <h3 class="comentarios-historial-titulo">Mis comentarios</h3>
+                <span class="perfil-contador">{{ comentarios_usuario.paginator.count }}</span>
+            </div>
             <div class="comentarios-historial">
                 {% for comentario in comentarios_usuario %}
                 <article class="comentario-enviado">
                     <div class="comentario-enviado-cabecera">
                         <time datetime="{{ comentario.fecha_envio|date:'c' }}">{{ comentario.fecha_envio|date:"d/m/Y H:i" }}</time>
+                        <div class="comentario-estados">
+                            {% if not comentario.respuesta %}<span class="comentario-etiqueta is-pendiente">Pendiente de respuesta</span>{% endif %}
+                            {% if comentario.archivado %}<span class="comentario-etiqueta is-archivado">Archivado</span>{% endif %}
+                        </div>
                     </div>
                     <p class="comentario-texto">{{ comentario.mensaje|linebreaksbr }}</p>
                     {% if comentario.respuesta %}
@@ -401,16 +432,30 @@
                         <p>{{ comentario.respuesta|linebreaksbr }}</p>
                     </div>
                     {% endif %}
-                    {% if not comentario.respuesta %}<span class="comentario-etiqueta">Pendiente de respuesta</span>{% endif %}
-                    {% if comentario.archivado %}<span class="comentario-etiqueta">Archivado</span>{% endif %}
+                    <div class="comentario-enviado-acciones">
+                        <details class="comentario-eliminar">
+                            <summary aria-label="Eliminar mi comentario del {{ comentario.fecha_envio|date:'d/m/Y H:i' }}">Eliminar</summary>
+                            <form method="post" class="comentario-eliminar-form" data-eliminar-comentario-propio
+                                  action="{% url 'eliminar_comentario_propio' comentario.pk %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="mensajes_pagina" value="{{ comentarios_usuario.number }}">
+                                <p>Se eliminará este comentario{% if comentario.respuesta %} y su respuesta{% endif %}. Esta acción no se puede deshacer.</p>
+                                <label class="comentario-eliminar-confirmacion">
+                                    <input type="checkbox" name="confirmar" required>
+                                    Confirmo que quiero eliminarlo.
+                                </label>
+                                <button class="button button-danger" type="submit">Eliminar comentario</button>
+                            </form>
+                        </details>
+                    </div>
                 </article>
-                {% empty %}<p>Todavía no has enviado comentarios.</p>{% endfor %}
+                {% empty %}<p class="perfil-comentarios-vacio">Todavía no has enviado comentarios.</p>{% endfor %}
             </div>
             {% if comentarios_usuario.has_other_pages %}
             <nav class="comentarios-paginacion" aria-label="Páginas de mis mensajes">
-                {% if comentarios_usuario.has_previous %}<a href="?mensajes_pagina={{ comentarios_usuario.previous_page_number }}#comentarios-sugerencias">Anterior</a>{% endif %}
+                {% if comentarios_usuario.has_previous %}<a class="button button-secondary" href="?mensajes_pagina={{ comentarios_usuario.previous_page_number }}#comentarios-sugerencias">Anterior</a>{% endif %}
                 <span>Página {{ comentarios_usuario.number }} de {{ comentarios_usuario.paginator.num_pages }}</span>
-                {% if comentarios_usuario.has_next %}<a href="?mensajes_pagina={{ comentarios_usuario.next_page_number }}#comentarios-sugerencias">Siguiente</a>{% endif %}
+                {% if comentarios_usuario.has_next %}<a class="button button-secondary" href="?mensajes_pagina={{ comentarios_usuario.next_page_number }}#comentarios-sugerencias">Siguiente</a>{% endif %}
             </nav>
             {% endif %}
         </section>
@@ -419,8 +464,10 @@
 </div>
     </main>
 
-    <script src="{% static 'gestion/recursos/js/perfil_comentarios.js' %}?v=20261122-2" defer></script>
-    <script src="{% static 'gestion/recursos/js/perfil.js' %}?v=20261122-1" defer></script>
+    {% if es_jugador %}
+    <script src="{% static 'gestion/recursos/js/perfil_comentarios.js' %}?v=20261212-2" defer></script>
+    {% endif %}
+    <script src="{% static 'gestion/recursos/js/perfil.js' %}?v=20261212-1" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.js" defer></script>
     <script src="{% static 'gestion/recursos/js/notificaciones.js' %}" defer></script>
 </body>

@@ -2,19 +2,21 @@
   --ink: #101114;
   --muted: #676b72;
   --line: #e4e5e8;
+  --button-border: #85858f;
+  --button-border-hover: #131217;
   --paper: #f4f4f2;
   --white: #fff;
   --black: #050505;
   --lime: #d7f16d;
   --radius: 20px;
   --shadow: 0 12px 36px rgba(10,12,15,.07);
-  --home-hero-image: url("../assets/inicio-fondo.png");
+  --home-hero-image: url("../../assets/inicio-fondo.png");
   --home-hero-overlay: rgba(244, 244, 242, 0.788);
-  --home-sides-color: #000000;
-  --home-news-bg: #edf3f8;
+  --home-sides-color: #f4f4f2;
+  --home-news-bg: #efefec;
   --home-games-bg: #f4f1eb;
-  --home-callout-bg: #e9eddd;
   --home-section-divider: #000000;
+  --home-content-gutter: max(clamp(20px,5vw,76px), calc(50vw - 644px));
 }
 
 * {
@@ -23,7 +25,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 100px;
+  scroll-padding-top: 40px;
 }
 
 body {

@@ -1,11 +1,12 @@
 from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST, require_http_methods
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from .forms import CustomUserCreationForm
+from .correos import CORREO_DUPLICADO, es_correo_duplicado
 from .models import Perfil
 
 
@@ -17,15 +18,20 @@ def registrar_usuario(request):
         form = CustomUserCreationForm(request.POST)
 
         if form.is_valid():
-            with transaction.atomic():
-                user = form.save()
-                Perfil.objects.create(
-                    user=user,
-                    telefono=form.cleaned_data["telefono"],
-                    ciudad=form.cleaned_data["ciudad"],
-                )
-
-            return redirect("iniciar_sesion")
+            try:
+                with transaction.atomic():
+                    user = form.save()
+                    Perfil.objects.create(
+                        user=user,
+                        telefono=form.cleaned_data["telefono"],
+                        ciudad=form.cleaned_data["ciudad"],
+                    )
+            except IntegrityError as error:
+                if not es_correo_duplicado(error):
+                    raise
+                form.add_error("email", CORREO_DUPLICADO)
+            else:
+                return redirect("iniciar_sesion")
     else:
         form = CustomUserCreationForm()
 

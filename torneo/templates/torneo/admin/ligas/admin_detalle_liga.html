@@ -9,7 +9,7 @@
             <h1>{{ liga.liga_nombre }}</h1>
             <p>{{ liga.liga_juego.juego_nombre }} · {{ liga.liga_inicio|date:"d/m/Y" }} al {{ liga.liga_fin|date:"d/m/Y" }}</p>
         </div>
-        <span class="liga-temporada-estado">Temporada {{ liga.liga_inicio|date:"Y" }} · {{ liga.liga_estado }}</span>
+        <span class="liga-temporada-estado liga-estado {% if liga.liga_estado == 'Inactiva' %}is-inactiva{% endif %}">Temporada {{ liga.liga_inicio|date:"Y" }} · {{ liga.liga_estado }}</span>
     </div>
 </section>
 

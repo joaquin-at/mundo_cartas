@@ -1,12 +1,19 @@
 from django.urls import path
 from . import views
-from torneo import views as torneo_views
+from torneo.views import juegos as torneo_juegos
+from torneo.views import ligas as torneo_ligas
 from . import jugadores
+from . import notificaciones
 
 
 urlpatterns = [
+    path("notificaciones/vaciar/", notificaciones.vaciar_notificaciones, name="vaciar_notificaciones"),
     path("", views.inicioView, name="inicio"),
     path("gestion/panel/", views.panel_administrador, name="panel_administrador"),
+    path("gestion/noticias/", views.admin_noticias_portada, name="admin_noticias_portada"),
+    path("gestion/noticias/nueva/", views.admin_crear_noticia_portada, name="admin_crear_noticia_portada"),
+    path("gestion/noticias/<int:pk>/editar/", views.admin_editar_noticia_portada, name="admin_editar_noticia_portada"),
+    path("gestion/noticias/<int:pk>/eliminar/", views.admin_eliminar_noticia_portada, name="admin_eliminar_noticia_portada"),
     path("gestion/jugadores/", jugadores.admin_listar_jugadores, name="admin_listar_jugadores"),
     path("gestion/jugadores/crear/", jugadores.admin_crear_jugador, name="admin_crear_jugador"),
     path("gestion/jugadores/<int:pk>/editar/", jugadores.admin_editar_jugador, name="admin_editar_jugador"),
@@ -21,6 +28,7 @@ urlpatterns = [
     path("mi-perfil/contrasena/", views.cambiar_contrasena, name="cambiar_contrasena"),
     path("mi-perfil/foto/", views.actualizar_foto_perfil, name="actualizar_foto_perfil"),
     path("mi-perfil/enviar-comentario/",views.enviar_comentario_sugerencia,name="enviar_comentario_sugerencia",),
+    path("mi-perfil/comentarios/<int:pk>/eliminar/", views.eliminar_comentario_propio, name="eliminar_comentario_propio"),
     path("gestion/comentarios/eliminar/",views.admin_eliminar_comentarios,name="admin_eliminar_comentarios",),
     path("gestion/comentarios/archivar/", views.admin_archivar_comentarios, name="admin_archivar_comentarios"),
     path("gestion/comentarios/restaurar/", views.admin_restaurar_comentarios, name="admin_restaurar_comentarios"),
@@ -30,11 +38,12 @@ urlpatterns = [
     path("clasificacion/", views.clasificacion, name="clasificacion"),
     path("juegos/", views.listar_juegos, name="listar_juegos"),
     path("juegos/<int:pk>/", views.detalle_juego, name="detalle_juego"),
-    path("gestion/juegos/", torneo_views.admin_listar_juegos, name="admin_listar_juegos"),
-    path("gestion/juegos/crear/", torneo_views.admin_crear_juego, name="admin_crear_juego"),
-    path("gestion/juegos/<int:pk>/editar/", torneo_views.admin_actualizar_juego, name="admin_actualizar_juego"),
-    path("gestion/juegos/<int:pk>/desactivar/", torneo_views.admin_desactivar_juego, name="admin_desactivar_juego"),
-    path("gestion/ligas/", torneo_views.admin_listar_ligas, name="admin_listar_ligas"),
-    path("gestion/ligas/crear/", torneo_views.admin_crear_liga, name="admin_crear_liga"),
-    path("gestion/ligas/<int:pk>/editar/", torneo_views.admin_editar_liga, name="admin_editar_liga"),
+    # Catálogo de juegos y ligas gestionado desde la administración.
+    path("gestion/juegos/", torneo_juegos.admin_listar_juegos, name="admin_listar_juegos"),
+    path("gestion/juegos/crear/", torneo_juegos.admin_crear_juego, name="admin_crear_juego"),
+    path("gestion/juegos/<int:pk>/editar/", torneo_juegos.admin_actualizar_juego, name="admin_actualizar_juego"),
+    path("gestion/juegos/<int:pk>/desactivar/", torneo_juegos.admin_desactivar_juego, name="admin_desactivar_juego"),
+    path("gestion/ligas/", torneo_ligas.admin_listar_ligas, name="admin_listar_ligas"),
+    path("gestion/ligas/crear/", torneo_ligas.admin_crear_liga, name="admin_crear_liga"),
+    path("gestion/ligas/<int:pk>/editar/", torneo_ligas.admin_editar_liga, name="admin_editar_liga"),
 ]

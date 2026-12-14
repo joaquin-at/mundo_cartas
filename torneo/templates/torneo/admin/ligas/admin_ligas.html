@@ -1,41 +1,93 @@
 {% extends "gestion/base_admin.html" %}
-{% block titulo_pagina %}Gestión de ligas{% endblock %}
+{% load static %}
+{% block titulo_pagina %}Administrar ligas{% endblock %}
+{% block estilos_extra %}
+<link rel="stylesheet" href="{% static 'torneo/css/administrar-ligas.css' %}?v=20261211-1">
+{% endblock %}
 {% block contenido %}
 
-<section class="admin-page-heading">
-    <span class="eyebrow">GESTIÓN DE LIGAS</span>
-    <h1>Administrar ligas</h1>
-    <p>Consulta las ligas registradas y administra sus fechas y juego asociado.</p>
-</section>
+<div class="ligas-admin">
+    <section class="admin-page-heading ligas-cabecera">
+        <div>
+            <span class="eyebrow">GESTIÓN DE LIGAS</span>
+            <h1>Administrar ligas</h1>
+            <p>Encuentra una liga y consulta sus fechas, resultados y torneos.</p>
+        </div>
+        <div class="ligas-cabecera-acciones">
+            <a class="button button-primary" href="{% url 'admin_crear_liga' %}">+ Crear liga</a>
+            <a class="button button-secondary" href="{% url 'panel_administrador' %}">Volver al panel</a>
+        </div>
+    </section>
 
-<div class="admin-acciones">
-    <a class="button button-primary" href="{% url 'admin_crear_liga' %}">+ Crear liga</a>
-    <a class="button button-secondary" href="{% url 'panel_administrador' %}">Volver al panel</a>
+    <section class="panel panel-pad ligas-filtros-panel" aria-label="Filtros de ligas">
+        <form method="get" class="ligas-filtros" action="{% url 'admin_listar_ligas' %}">
+            <div>
+                <label for="buscar-liga">Buscar liga</label>
+                <input class="torneo-input" type="search" id="buscar-liga" name="q" value="{{ busqueda }}"
+                       maxlength="100" placeholder="Nombre de la liga o del juego">
+            </div>
+            <div>
+                <label for="juego-liga">Juego</label>
+                <select class="torneo-input" id="juego-liga" name="juego">
+                    <option value="">Todos los juegos</option>
+                    {% for juego in juegos %}
+                        <option value="{{ juego.pk }}" {% if juego_seleccionado == juego.pk|stringformat:"s" %}selected{% endif %}>{{ juego.juego_nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="estado-liga">Estado</label>
+                <select class="torneo-input" id="estado-liga" name="estado">
+                    <option value="">Todos los estados</option>
+                    {% for valor, texto in estados %}
+                        <option value="{{ valor }}" {% if estado == valor %}selected{% endif %}>{{ texto }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="ligas-filtros-acciones">
+                <button class="button button-primary" type="submit">Buscar</button>
+                <a class="button button-secondary" href="{% url 'admin_listar_ligas' %}">Limpiar</a>
+            </div>
+        </form>
+        <p class="ligas-total" role="status">{{ ligas.paginator.count }} liga{{ ligas.paginator.count|pluralize:"s" }} encontrada{{ ligas.paginator.count|pluralize:"s" }}</p>
+    </section>
+
+    <section class="ligas-grid" aria-label="Ligas registradas">
+        {% for liga in ligas %}
+            <article class="panel panel-pad liga-card" aria-labelledby="liga-{{ liga.pk }}">
+                <span class="status-pill liga-estado {% if liga.liga_estado == 'Inactiva' %}is-inactiva{% endif %}">{{ liga.liga_estado }}</span>
+                <h2 id="liga-{{ liga.pk }}">{{ liga.liga_nombre }}</h2>
+                <dl class="liga-datos">
+                    <dt>Juego</dt><dd>{{ liga.liga_juego.juego_nombre }}</dd>
+                    <dt>Inicio</dt><dd><time datetime="{{ liga.liga_inicio|date:'Y-m-d' }}">{{ liga.liga_inicio|date:"d/m/Y" }}</time></dd>
+                    <dt>Fin</dt><dd><time datetime="{{ liga.liga_fin|date:'Y-m-d' }}">{{ liga.liga_fin|date:"d/m/Y" }}</time></dd>
+                    <dt>Torneos</dt><dd>{{ liga.total_torneos }}</dd>
+                </dl>
+                <div class="ligas-acciones">
+                    <a class="button button-primary" href="{% url 'admin_editar_liga' liga.pk %}" aria-label="Editar {{ liga.liga_nombre }}">Editar liga</a>
+                    <a class="button button-secondary" href="{% url 'admin_detalle_liga' liga.pk %}" aria-label="Ver cronología y resultados de {{ liga.liga_nombre }}">Cronología y resultados</a>
+                    <a class="button button-secondary" href="{% url 'admin_listar_torneos' %}?liga={{ liga.pk }}" aria-label="Ver torneos de {{ liga.liga_nombre }}">Ver torneos</a>
+                    <a class="button button-secondary" href="{% url 'admin_listar_torneos' %}?asociar_liga={{ liga.pk }}" aria-label="Asociar un torneo a {{ liga.liga_nombre }}">Asociar torneo</a>
+                </div>
+            </article>
+        {% empty %}
+            <div class="panel panel-pad ligas-vacio">
+                {% if busqueda or juego_seleccionado or estado %}
+                    <h2>No se encontraron ligas</h2>
+                    <p>Prueba otro nombre o utiliza Limpiar para ver todas las ligas.</p>
+                {% else %}
+                    <h2>Aún no hay ligas registradas</h2>
+                    <p>Usa Crear liga para agregar la primera.</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </section>
+    {% if ligas.has_other_pages %}
+        <nav class="ligas-paginacion" aria-label="Páginas de ligas">
+            {% if ligas.has_previous %}<a class="button button-secondary" href="?{{ filtros }}{% if filtros %}&amp;{% endif %}pagina={{ ligas.previous_page_number }}">Anterior</a>{% endif %}
+            <span>Página {{ ligas.number }} de {{ ligas.paginator.num_pages }}</span>
+            {% if ligas.has_next %}<a class="button button-secondary" href="?{{ filtros }}{% if filtros %}&amp;{% endif %}pagina={{ ligas.next_page_number }}">Siguiente</a>{% endif %}
+        </nav>
+    {% endif %}
 </div>
-
-<section class="torneos-grid">
-    {% for liga in ligas %}
-    <article class="panel panel-pad torneo-card">
-        <span class="status-pill">{{ liga.liga_estado }}</span>
-        <h2>{{ liga.liga_nombre }}</h2>
-        <div class="torneo-datos">
-            <p><strong>Juego:</strong> {{ liga.liga_juego.juego_nombre }}</p>
-            <p><strong>Inicio:</strong> {{ liga.liga_inicio|date:"d/m/Y" }}</p>
-            <p><strong>Fin:</strong> {{ liga.liga_fin|date:"d/m/Y" }}</p>
-            <p><strong>Torneos asociados:</strong> {{ liga.total_torneos }}</p>
-        </div>
-        <div class="admin-acciones">
-            <a class="button button-primary" href="{% url 'admin_editar_liga' liga.pk %}">Editar liga</a>
-            <a class="button button-secondary" href="{% url 'admin_detalle_liga' liga.pk %}">Ver cronología y resultados</a>
-            <a class="button button-secondary" href="{% url 'admin_listar_torneos' %}?asociar_liga={{ liga.pk }}">Asociar torneo existente</a>
-            <a class="button button-secondary" href="{% url 'admin_listar_torneos' %}?liga={{ liga.pk }}">Ver torneos asociados</a>
-        </div>
-    </article>
-    {% empty %}
-    <div class="panel panel-pad">
-        <h2>Aún no hay ligas registradas</h2>
-        <p>Usa Crear liga para agregar la primera.</p>
-    </div>
-    {% endfor %}
-</section>
 {% endblock %}

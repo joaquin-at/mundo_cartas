@@ -1,0 +1,54 @@
+{% extends "gestion/base_admin.html" %}
+{% load static %}
+
+{% block titulo_pagina %}Noticias de portada{% endblock %}
+{% block estilos_extra %}<link rel="stylesheet" href="{% static 'gestion/recursos/css/administracion/noticias-admin.css' %}?v=20261212-1">{% endblock %}
+
+{% block contenido %}
+<section class="admin-page-heading">
+    <span class="eyebrow">Portada</span>
+    <h1>Noticias</h1>
+    <p>Administra las noticias que aparecen en el carrusel de la página principal.</p>
+</section>
+
+<section class="panel panel-pad noticias-admin-panel">
+    <header class="noticias-admin-header">
+        <div>
+            <h2>Noticias del carrusel</h2>
+            <p>{{ noticias|length }} de {{ limite_noticias }} noticias</p>
+        </div>
+        {% if noticias|length < limite_noticias %}
+        <a class="button button-primary" href="{% url 'admin_crear_noticia_portada' %}">Agregar noticia</a>
+        {% else %}
+        <span class="noticias-limite">Máximo de 3 noticias alcanzado</span>
+        {% endif %}
+    </header>
+
+    <div class="noticias-admin-lista">
+        {% for noticia in noticias %}
+        <article class="noticia-admin-card">
+            <img src="{{ noticia.imagen.url }}" alt="Imagen de {{ noticia.titulo }}">
+            <div class="noticia-admin-contenido">
+                <span class="noticia-admin-subtitulo">Posición {{ noticia.orden }} · {{ noticia.subtitulo }}</span>
+                <h3>{{ noticia.titulo }}</h3>
+                <p>{{ noticia.descripcion }}</p>
+                {% if noticia.texto_enlace and noticia.url_enlace %}<span class="noticia-admin-enlace">Botón: {{ noticia.texto_enlace }}</span>{% else %}<span class="noticia-admin-enlace is-hidden">Sin botón de enlace</span>{% endif %}
+            </div>
+            <div class="noticia-admin-acciones">
+                <a class="button button-secondary" href="{% url 'admin_editar_noticia_portada' noticia.pk %}">Editar</a>
+                <form method="post" action="{% url 'admin_eliminar_noticia_portada' noticia.pk %}" onsubmit="return confirm('¿Eliminar esta noticia del carrusel?');">
+                    {% csrf_token %}
+                    <button class="button button-danger" type="submit">Eliminar</button>
+                </form>
+            </div>
+        </article>
+        {% empty %}
+        <div class="noticias-admin-vacio">
+            <h3>Aún no hay noticias administrables</h3>
+            <p>Aún no hay noticias en el carrusel. Agrega una para mostrarla en la página principal.</p>
+            <a class="button button-primary" href="{% url 'admin_crear_noticia_portada' %}">Agregar primera noticia</a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

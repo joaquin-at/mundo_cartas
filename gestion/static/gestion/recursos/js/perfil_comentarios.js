@@ -1,4 +1,20 @@
 document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("[data-eliminar-comentario-propio]").forEach(function (formulario) {
+        const eliminar = formulario.querySelector('button[type="submit"]');
+        formulario.addEventListener("submit", function (evento) {
+            if (eliminar.disabled) {
+                evento.preventDefault();
+                return;
+            }
+            eliminar.disabled = true;
+            eliminar.textContent = "Eliminando…";
+        });
+        window.addEventListener("pageshow", function () {
+            eliminar.disabled = false;
+            eliminar.textContent = "Eliminar comentario";
+        });
+    });
+
     const mensaje = document.getElementById("mensaje-comentario");
     const contador = document.getElementById("contador-comentario");
 
@@ -39,7 +55,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
     window.addEventListener("pageshow", function () {
         boton.disabled = false;
-        boton.textContent = "Enviar";
+        boton.textContent = "Enviar comentario";
     });
 
     actualizarContador();

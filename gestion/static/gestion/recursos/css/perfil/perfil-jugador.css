@@ -10,6 +10,10 @@
     scroll-margin-top: 24px;
 }
 
+.player-page .profile-sections > section[hidden] {
+    display: none;
+}
+
 .perfil-titulo {
     display: flex;
     justify-content: space-between;
@@ -126,11 +130,6 @@
     font: inherit;
 }
 
-.perfil-formulario input:focus {
-    outline: 2px solid #b9d64d;
-    outline-offset: 1px;
-}
-
 .perfil-formulario button:disabled {
     opacity: .55;
     cursor: not-allowed;
@@ -245,11 +244,6 @@
     resize: vertical;
 }
 
-.perfil-comentarios textarea:focus {
-    outline: 2px solid #b9d64d;
-    outline-offset: 1px;
-}
-
 .perfil-comentarios button {
     margin-top: 10px;
 }
@@ -333,18 +327,19 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
     margin-top: 20px;
+    align-items: start;
 }
 
 .player-page .torneos-columna {
     min-width: 0;
     padding: 18px;
-    background: #f6f9ec;
-    border: 1px solid #e1e8cb;
+    background: #f7f9f2;
+    border: 1px solid #d8dece;
     border-radius: 15px;
 }
 
 .player-page .torneos-columna h3 {
-    margin: 0 0 6px;
+    margin: 0;
     font-size: 21px;
     color: #101114;
 }
@@ -353,6 +348,36 @@
     margin: 0 0 16px;
     font-size: 13px;
     color: #555b63;
+}
+
+.torneos-columna-cabecera,
+.comentarios-historial-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.perfil-contador {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #e9e9ee;
+    color: #38383e;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.perfil-inscripciones-listado {
+    max-height: 480px;
+    padding: 4px;
+    margin: -4px;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
 }
 
 .player-page .torneos-vacio {
@@ -499,16 +524,10 @@
 }
 
 
-.player-page .torneos-columna {
-    background: var(--home-games-bg);
-    border-color: var(--line);
-}
-
-
 .player-page .torneo-jugador {
     display: flex;
-    align-items: center;
-    gap: 14px;
+    align-items: flex-start;
+    gap: 12px;
     padding: 14px;
     background: #ffffff;
     border: 1px solid var(--line);
@@ -522,8 +541,8 @@
 
 
 .player-page .torneo-jugador-imagen {
-    width: 120px;
-    height: 100px;
+    width: 84px;
+    height: 76px;
     flex-shrink: 0;
     display: flex;
     align-items: center;
@@ -548,10 +567,11 @@
 }
 
 .player-page .torneo-jugador-info h4 {
-    margin: 0 0 10px;
+    margin: 0 0 6px;
     color: var(--ink);
     font-family: Oswald, sans-serif;
-    font-size: 20px;
+    font-size: 18px;
+    line-height: 1.35;
     overflow-wrap: anywhere;
 }
 
@@ -570,14 +590,48 @@
 .player-page .torneo-jugador-estado {
     display: inline-block;
     margin-top: 6px;
-    padding: 5px 10px;
-    background: #eeeeee;
-    color: var(--ink);
-    border-radius: 20px;
+    padding: 4px 8px;
+    background: #f0f0f2;
+    color: #606066;
+    border-radius: 7px;
     font-size: 12px;
     font-weight: 700;
 }
 
+.player-page .torneo-jugador-estado[data-estado="Confirmada"],
+.player-page .torneo-jugador-estado[data-estado="Publicado"],
+.player-page .torneo-jugador-estado[data-asistencia="Presente"] {
+    background: #287a3e;
+    color: #fff;
+}
+
+.player-page .torneo-jugador-estado[data-estado="Cancelada"],
+.player-page .torneo-jugador-estado[data-estado="Cancelado"],
+.player-page .torneo-jugador-estado[data-asistencia="Ausente"] {
+    background: #a12626;
+    color: #fff;
+}
+
+.player-page .torneo-jugador-estado[data-estado="Pendiente"] {
+    background: #8a6512;
+    color: #fff;
+}
+
+.player-page .torneo-jugador-estado[data-estado="Finalizado"] {
+    background: #315b8a;
+    color: #fff;
+}
+
+.torneo-jugador-etiquetas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.player-page .torneo-jugador-etiquetas .torneo-jugador-estado { margin: 0; }
+.torneo-jugador-info > form { margin-top: 10px; }
+.torneo-jugador-info .button { min-height: 36px; padding: 8px 10px; font-size: 12px; line-height: 1.4; }
 
 .player-page .historial-listado {
     display: grid;
@@ -586,14 +640,14 @@
 
 
 .player-page .historial-listado .torneo-jugador-imagen {
-    width: 175px;
-    height: 115px;
+    width: 100px;
+    height: 80px;
 }
 
 
 .player-page .historial-panel {
-    background: var(--home-games-bg);
-    border: 1px solid var(--line);
+    background: #fff;
+    border: 1px solid #dedee2;
     border-radius: 15px;
 }
 
@@ -602,14 +656,14 @@
 
 
 #comentarios-sugerencias .comentarios-form {
-    background: #f5f4ed;
-    border: 1px solid #e5e7dc;
+    background: #f7f9f2;
+    border: 1px solid #d8dece;
     border-radius: 12px;
-    padding: 24px;
+    padding: 20px;
     margin-top: 20px;
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 14px;
 }
 
 #comentarios-sugerencias .comentarios-campo {
@@ -628,7 +682,7 @@
     width: 100%;
     box-sizing: border-box;
     padding: 12px 14px;
-    border: 1px solid #d4d6cf;
+    border: 1px solid #bfc1c9;
     border-radius: 9px;
     background: #ffffff;
     color: #242424;
@@ -640,18 +694,12 @@
 }
 
 #comentarios-sugerencias textarea {
-    min-height: 120px;
+    min-height: 112px;
     resize: vertical;
 }
 
-#comentarios-sugerencias select:focus,
-#comentarios-sugerencias textarea:focus {
-    outline: 2px solid #a4bb60;
-    outline-offset: 1px;
-}
-
 #comentarios-sugerencias .comentarios-campo small {
-    color: #666b60;
+    color: #666;
     text-align: right;
 }
 
@@ -671,15 +719,23 @@
 }
 
 #comentarios-sugerencias .comentarios-acciones button:hover {
-    background: #394b1a;
+    background: #303036;
 }
 
+.comentarios-form-pie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+.comentarios-form-pie .comentarios-ayuda { flex: 1 1 240px; }
 
 
 
 
 #comentarios-sugerencias .comentarios-contador {
-    color: #666b60;
+    color: #666;
     text-align: right;
     font-weight: 500;
 }
@@ -700,17 +756,22 @@
 
 #comentarios-sugerencias .comentarios-errores { color: #a51d17; font-size: 14px; }
 #comentarios-sugerencias .errorlist { margin: 0; padding-left: 20px; }
-#comentarios-sugerencias .comentarios-ayuda { color: #666b60; font-size: 13px; margin: 0; }
+#comentarios-sugerencias .comentarios-ayuda { color: #666; font-size: 12px; line-height: 1.6; margin: 0; }
 #comentarios-sugerencias button:disabled { opacity: .6; cursor: wait; }
-.comentarios-historial-titulo { margin-top: 28px; }
-.comentarios-historial { display: grid; gap: 14px; }
-.comentario-enviado { border: 1px solid #d4d6cf; border-radius: 10px; padding: 16px; background: white; min-width: 0; }
-.comentario-enviado-cabecera { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-.comentario-enviado time { font-size: 13px; color: #666b60; }
-.comentario-texto { overflow-wrap: anywhere; }
-.comentario-etiqueta { display: inline-block; background: #edf2dc; color: #303d1b; padding: 4px 8px; border-radius: 7px; font-size: 12px; }
+.comentarios-historial-cabecera { margin: 30px 0 16px; padding-bottom: 10px; border-bottom: 1px solid #e2e5dc; }
+.comentarios-historial-titulo { margin: 0; font-size: 25px; letter-spacing: .01em; }
+.comentarios-historial { display: grid; gap: 12px; }
+.comentario-enviado { border: 1px solid #d8dece; border-left: 4px solid #171717; border-radius: 11px; padding: 14px 16px; background: #f7f9f2; min-width: 0; box-shadow: 0 2px 7px rgb(30 40 20 / 4%); }
+.comentario-enviado-cabecera { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.comentario-enviado time { font-size: 13px; color: #626977; }
+.comentario-texto { margin: 10px 0 0; color: #272a31; font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; }
+.comentario-estados { display: flex; flex-wrap: wrap; gap: 6px; }
+.comentario-etiqueta { display: inline-flex; align-items: center; min-height: 24px; padding: 4px 10px; border: 1px solid #e1e2e6; border-radius: 999px; background: #f3f4f6; color: #555b66; font-size: 11px; font-weight: 600; line-height: 1.2; }
+.comentario-etiqueta.is-pendiente { border-color: #8a6512; background: #8a6512; color: #fff; }
+.comentario-etiqueta.is-archivado { border-color: #60616b; background: #60616b; color: #fff; }
+.perfil-comentarios-vacio { margin: 0; padding: 24px; border: 1px dashed #c7c7cf; border-radius: 10px; color: #666; text-align: center; }
 .comentarios-paginacion { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 20px; }
-.comentarios-paginacion a { color: #303d1b; text-decoration: underline; padding: 8px; }
+.comentarios-paginacion a { min-height: 38px; color: #303036; text-decoration: none; padding: 8px 12px; font-size: 13px; }
 
 .perfil-cambiar-foto { display: inline-block; margin-top: 12px; color: #42512f; text-decoration: underline; font-size: 13px; }
 .perfil-foto-control { border-top: 1px solid #e4e7dc; margin-top: 22px; padding-top: 18px; }
@@ -723,6 +784,48 @@
 .perfil-foto-campo label { font-size: 14px; }
 .perfil-foto-formulario .button { justify-self: start; }
 .perfil-foto-formulario .errorlist { color: #a51d17; font-size: 13px; padding-left: 20px; }
-.comentario-respuesta { border-left: 3px solid #a8be6b; border-radius: 0 8px 8px 0; background: #f3f6e9; padding: 14px; margin: 15px 0; overflow-wrap: anywhere; }
+.comentario-respuesta { border: 1px solid #dfe5d3; border-left: 3px solid #171717; border-radius: 9px; background: #eef3e3; padding: 12px 14px; margin: 12px 0 0; overflow-wrap: anywhere; }
 .comentario-respuesta-cabecera { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 7px; font-size: 13px; }
-.comentario-respuesta p { margin: 10px 0 0; line-height: 1.7; }
+.comentario-respuesta p { margin: 10px 0 0; color: #303036; font-size: 14px; line-height: 1.7; }
+
+.comentario-enviado-acciones { display: flex; justify-content: flex-end; margin-top: 10px; }
+.comentario-eliminar { text-align: right; }
+.comentario-eliminar[open] { width: 100%; }
+.comentario-eliminar summary {
+    display: inline-flex;
+    padding: 7px 11px;
+    border: 1px solid #a12626;
+    border-radius: 8px;
+    background: #a12626;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+}
+.comentario-eliminar summary::-webkit-details-marker { display: none; }
+.comentario-eliminar summary:hover { border-color: #7e1717; background: #7e1717; }
+.comentario-eliminar-form {
+    display: grid;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 14px;
+    border: 1px solid #efc9c5;
+    border-radius: 10px;
+    background: #fff8f7;
+    text-align: left;
+    font-size: 13px;
+}
+.comentario-eliminar-form p { margin: 0; color: #5d3633; }
+.comentario-eliminar-confirmacion { display: flex; align-items: flex-start; gap: 8px; }
+.comentario-eliminar-confirmacion input { flex: 0 0 16px; width: 16px; height: 16px; margin: 3px 0 0; accent-color: #a12626; }
+.comentario-eliminar-form .button { justify-self: end; min-height: 38px; padding: 8px 12px; border-color: #a12626; background: #a12626; color: #fff; font-size: 13px; }
+.comentario-eliminar-form .button:hover { border-color: #7e1717; background: #7e1717; }
+
+@media (max-width: 520px) {
+    .player-page .torneos-columna { padding: 14px; }
+    .player-page .torneo-jugador-imagen,
+    .player-page .historial-listado .torneo-jugador-imagen { width: 72px; height: 64px; }
+    #comentarios-sugerencias .comentarios-form { padding: 16px; }
+    .comentario-enviado { padding: 14px; }
+}

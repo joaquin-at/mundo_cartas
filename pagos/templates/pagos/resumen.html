@@ -12,18 +12,19 @@
 
     <link
         rel="stylesheet"
-        href="{% static 'gestion/recursos/css/main.css' %}"
+        href="{% static 'gestion/recursos/css/main.css' %}?v=20261212-12"
     >
 
     <link
         rel="stylesheet"
-        href="{% static 'gestion/recursos/css/navbar.css' %}"
+        href="{% static 'gestion/recursos/css/componentes/navbar.css' %}?v=20261212-2"
     >
 
     <link
         rel="stylesheet"
         href="{% static 'css/torneos.css' %}"
     >
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/componentes/footer-publico.css' %}?v=20261212-9">
 </head>
 
 <body>
@@ -100,12 +101,7 @@
 
     </main>
 
-    <footer class="site-footer">
-        <div class="wrap footer-inner">
-            <p>Mundo Cartas · Comunidad TCG</p>
-            <span>© 2026 Mundo Cartas</span>
-        </div>
-    </footer>
+    {% include "gestion/componentes/footer_publico.html" %}
 
 </body>
 </html>

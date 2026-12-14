@@ -1,84 +1,134 @@
 {% extends "gestion/base_admin.html" %}
-{% block titulo_pagina %}
-Resultados y puntuaciones
+{% load static %}
+{% block titulo_pagina %}Resultados y puntuaciones{% endblock %}
+{% block estilos_extra %}
+<link rel="stylesheet" href="{% static 'torneo/css/resultados.css' %}?v=20261211-1">
 {% endblock %}
 {% block contenido %}
 
-<section class="admin-page-heading">
-    <span class="eyebrow">GESTIÓN DE RESULTADOS</span>
-    <h1>Resultados y puntuaciones</h1>
-    <p>
-        Consulta los torneos registrados para
-        gestionar los resultados de sus jugadores.
-    </p>
-
-    <div class="admin-acciones">
-        <a class="button button-primary"
-        href="{% url 'admin_configurar_puntuacion' %}">
-            Configurar puntuación
-        </a>
-    </div>
-</section>
-
-<section class="panel panel-pad">
-    <h2>Torneos registrados</h2>
-    {% for torneo in torneos %}
-        <div class="torneo-datos">
-            <h3>{{ torneo.torneo_nombre }}</h3>
-            <p>
-                <strong>Juego:</strong>
-                {{ torneo.torneo_juego.juego_nombre }}
-            </p>
-
-            <p>
-                <strong>Fecha:</strong>
-                {{ torneo.torneo_inicio|date:"d/m/Y H:i" }}
-            </p>
-
-            <p>
-                <strong>Estado:</strong>
-                {{ torneo.torneo_estado }}
-                
-            </p>
-            
-            <a class="button button-primary"
-                href="{% url 'admin_resultados_detalle' torneo.pk %}">
-                Ver participantes
-            </a>
+<div class="resultados-admin">
+    <section class="admin-page-heading resultados-cabecera">
+        <div>
+            <span class="eyebrow">GESTIÓN DE RESULTADOS</span>
+            <h1>Resultados y puntuaciones</h1>
+            <p>Encuentra un torneo para gestionar sus participantes, asistencia y resultados.</p>
         </div>
+        <a class="button button-primary" href="{% url 'admin_configurar_puntuacion' %}">Configurar puntuación</a>
+    </section>
 
-        <hr>
-    {% empty %}
-        <p>Todavía no hay torneos registrados.</p>
-    {% endfor %}
-</section>
+    <section class="panel panel-pad resultados-panel" aria-label="Filtros de resultados">
+        <form method="get" class="resultados-filtros" action="{% url 'admin_resultados_torneos' %}">
+            <div>
+                <label for="buscar-resultados">Buscar torneo o liga</label>
+                <input class="torneo-input" type="search" name="q" id="buscar-resultados" value="{{ busqueda }}"
+                       maxlength="100" placeholder="Nombre del torneo, liga o juego">
+            </div>
+            <div>
+                <label for="juego-resultados">Juego</label>
+                <select class="torneo-input" name="juego" id="juego-resultados">
+                    <option value="">Todos los juegos</option>
+                    {% for juego in juegos %}
+                        <option value="{{ juego.pk }}" {% if juego_seleccionado == juego.pk|stringformat:"s" %}selected{% endif %}>{{ juego.juego_nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="estado-resultados">Estado del torneo</label>
+                <select class="torneo-input" name="estado" id="estado-resultados">
+                    <option value="">Todos los estados</option>
+                    {% for valor, texto in estados %}
+                        <option value="{{ valor }}" {% if estado == valor %}selected{% endif %}>{{ texto }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="resultados-filtros-acciones">
+                <button class="button button-primary" type="submit">Buscar</button>
+                <a class="button button-secondary" href="{% url 'admin_resultados_torneos' %}">Limpiar</a>
+            </div>
+        </form>
+    </section>
 
-<section class="panel panel-pad">
-    <h2>Clasificaciones de liga</h2>
-    <p>
-        Consulta los puntos acumulados de los jugadores
-        en cada liga.
-    </p>
-
-    {% for liga in ligas %}
-        <div class="torneo-datos">
-            <h3>{{ liga.liga_nombre }}</h3>
-            <p>
-                <strong>Juego:</strong>
-                {{ liga.liga_juego.juego_nombre }}
-            </p>
-
-            <a class="button button-primary"
-               href="{% url 'admin_clasificacion_liga' liga.pk %}">
-                Ver clasificación
-            </a>
+    <section class="panel panel-pad resultados-panel" id="tabla-torneos">
+        <header class="resultados-seccion-cabecera">
+            <h2>Torneos registrados</h2>
+            <span class="resultados-total">{{ torneos.paginator.count }} torneo{{ torneos.paginator.count|pluralize:"s" }}</span>
+        </header>
+        <div class="resultados-tabla-contenedor" tabindex="0" role="region" aria-label="Resultados de torneos">
+            <table class="resultados-tabla resultados-torneos-tabla">
+                <thead>
+                    <tr>
+                        <th scope="col">Torneo</th>
+                        <th scope="col">Juego</th>
+                        <th scope="col">Liga</th>
+                        <th scope="col">Fecha</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for torneo in torneos %}
+                        <tr>
+                            <td><strong>{{ torneo.torneo_nombre }}</strong></td>
+                            <td>{{ torneo.torneo_juego.juego_nombre }}</td>
+                            <td>{{ torneo.torneo_liga|default:"Sin liga" }}</td>
+                            <td><time datetime="{{ torneo.torneo_inicio|date:'c' }}">{{ torneo.torneo_inicio|date:"d/m/Y H:i" }}</time></td>
+                            <td><span class="status-pill estado-torneo" data-estado="{{ torneo.torneo_estado }}">{{ torneo.torneo_estado }}</span></td>
+                            <td><a class="button button-primary" href="{% url 'admin_resultados_detalle' torneo.pk %}">Ver participantes</a></td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6" class="resultados-vacio">No hay torneos que coincidan con la búsqueda y los filtros.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
+        {% if torneos.has_other_pages %}
+            <nav class="resultados-paginacion" aria-label="Páginas de torneos">
+                {% if torneos.has_previous %}<a class="button button-secondary" href="?{{ filtros_torneos }}&amp;pagina_torneos={{ torneos.previous_page_number }}#tabla-torneos">Anterior</a>{% endif %}
+                <span>Página {{ torneos.number }} de {{ torneos.paginator.num_pages }}</span>
+                {% if torneos.has_next %}<a class="button button-secondary" href="?{{ filtros_torneos }}&amp;pagina_torneos={{ torneos.next_page_number }}#tabla-torneos">Siguiente</a>{% endif %}
+            </nav>
+        {% endif %}
+    </section>
 
-        <hr>
-    {% empty %}
-        <p>
-            Todavía no hay ligas registradas.
-        </p>
-    {% endfor %}
-</section>
+    <section class="panel panel-pad resultados-panel" id="tabla-ligas">
+        <header class="resultados-seccion-cabecera">
+            <div>
+                <h2>Clasificaciones de liga</h2>
+                <p>Consulta los puntos acumulados. Se filtran por búsqueda y juego.</p>
+            </div>
+            <span class="resultados-total">{{ ligas.paginator.count }} liga{{ ligas.paginator.count|pluralize:"s" }}</span>
+        </header>
+        <div class="resultados-tabla-contenedor" tabindex="0" role="region" aria-label="Clasificaciones de ligas">
+            <table class="resultados-tabla resultados-ligas-tabla">
+                <thead>
+                    <tr>
+                        <th scope="col">Liga</th>
+                        <th scope="col">Juego</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for liga in ligas %}
+                        <tr>
+                            <td><strong>{{ liga.liga_nombre }}</strong></td>
+                            <td>{{ liga.liga_juego.juego_nombre }}</td>
+                            <td><span class="status-pill liga-estado {% if liga.liga_estado == 'Inactiva' %}is-inactiva{% endif %}">{{ liga.liga_estado }}</span></td>
+                            <td><a class="button button-secondary" href="{% url 'admin_clasificacion_liga' liga.pk %}">Ver clasificación</a></td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4" class="resultados-vacio">No hay ligas que coincidan con la búsqueda y el juego seleccionado.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if ligas.has_other_pages %}
+            <nav class="resultados-paginacion" aria-label="Páginas de ligas">
+                {% if ligas.has_previous %}<a class="button button-secondary" href="?{{ filtros_ligas }}&amp;pagina_ligas={{ ligas.previous_page_number }}#tabla-ligas">Anterior</a>{% endif %}
+                <span>Página {{ ligas.number }} de {{ ligas.paginator.num_pages }}</span>
+                {% if ligas.has_next %}<a class="button button-secondary" href="?{{ filtros_ligas }}&amp;pagina_ligas={{ ligas.next_page_number }}#tabla-ligas">Siguiente</a>{% endif %}
+            </nav>
+        {% endif %}
+    </section>
+</div>
 {% endblock %}

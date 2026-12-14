@@ -10,15 +10,18 @@
     {% include "gestion/componentes/fuentes.html" %}
 
 <link rel="stylesheet"
-          href="{% static 'gestion/recursos/css/main.css' %}">
+          href="{% static 'gestion/recursos/css/main.css' %}?v=20261212-12">
     <link rel="stylesheet"
-      href="{% static 'gestion/recursos/css/panel-administrador.css' %}?v=20261122-10">
+      href="{% static 'gestion/recursos/css/administracion/panel-administrador.css' %}?v=20261212-1">
     <link rel="stylesheet"
-          href="{% static 'css/torneos.css' %}?v=20261211-2">
-    <link rel="stylesheet" href="{% static 'gestion/recursos/css/navbar.css' %}?v=20261116-4">
-    <link rel="stylesheet" href="{% static 'gestion/recursos/css/game-cards.css' %}?v=20261116-4">
-    <link rel="stylesheet" href="{% static 'gestion/recursos/css/usuarios.css' %}?v=20261122-1">
-    <link rel="stylesheet" href="{% static 'gestion/recursos/css/jugadores.css' %}">
+          href="{% static 'css/torneos.css' %}?v=20261211-5">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/componentes/navbar.css' %}?v=20261212-2">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/componentes/game-cards.css' %}?v=20261211-1">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/administracion/usuarios.css' %}?v=20261122-1">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/administracion/jugadores.css' %}?v=20261211-1">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.css">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/componentes/notificaciones.css' %}">
+    {% block estilos_extra %}{% endblock %}
 </head>
 
 <body class="admin-body">
@@ -46,24 +49,41 @@
                 <a class="sidebar-link {% if request.resolver_match.url_name == 'panel_administrador' %}active{% endif %}"
                    title="Panel principal"
                    href="{% url 'panel_administrador' %}">
-                    <span class="sidebar-icon">▦</span>
+                    <span class="sidebar-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7" rx="1"/>
+                            <rect x="14" y="3" width="7" height="7" rx="1"/>
+                            <rect x="3" y="14" width="7" height="7" rx="1"/>
+                            <rect x="14" y="14" width="7" height="7" rx="1"/>
+                        </svg>
+                    </span>
                     <span class="sidebar-label">Panel principal</span>
                 </a>
 
                 <button type="button"
                         class="sidebar-link sidebar-dropdown"
                         id="torneosMenuToggle"
+                        title="Torneos"
+                        aria-label="Torneos"
                         aria-expanded="true"
                         aria-controls="torneosSubmenu">
-                    <span class="sidebar-icon">♜</span>
+                    <span class="sidebar-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m14.5 17.5-11.5-11.5V3h3L17.5 14.5 M13 19l6-6 M16 16l4 4 M19 21l2-2 M14.5 6.5 18 3h3v3l-3.5 3.5 M5 14l4 4 M7 16l-3 3 M3 18l3 3"/>
+                        </svg>
+                    </span>
                     <span class="sidebar-label">Torneos</span>
-                    <span class="sidebar-chevron">⌄</span>
+                    <span class="sidebar-chevron" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m6 9 6 6 6-6"/>
+                        </svg>
+                    </span>
                 </button>
 
                 <div class="sidebar-submenu" id="torneosSubmenu">
                     <a href="{% url 'admin_listar_torneos' %}"
                        class="{% if request.resolver_match.url_name == 'admin_listar_torneos' %}active{% endif %}">
-                        Listar torneos
+                        Administrar torneos
                     </a>
 
                     <a href="{% url 'admin_crear_torneo' %}"
@@ -72,19 +92,29 @@
                     </a>
                 </div>
 
-                <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_listar_jugadores' or request.resolver_match.url_name == 'admin_crear_jugador' or request.resolver_match.url_name == 'admin_editar_jugador' or request.resolver_match.url_name == 'admin_cambiar_contrasena_jugador' or request.resolver_match.url_name == 'admin_estado_jugador' %}active{% endif %}"
+                <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_listar_jugadores' or request.resolver_match.url_name == 'admin_crear_jugador' or request.resolver_match.url_name == 'admin_editar_jugador' or request.resolver_match.url_name == 'admin_cambiar_contrasena_jugador' or request.resolver_match.url_name == 'admin_estado_jugador' or request.resolver_match.url_name == 'admin_detalle_jugador' %}active{% endif %}"
                    href="{% url 'admin_listar_jugadores' %}" title="Gestión de jugadores">
-                    <span class="sidebar-icon">♙</span>
+                    <span class="sidebar-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="9" cy="7" r="3"/>
+                            <path d="M3 21v-3a6 6 0 0 1 12 0v3 M16 4a3 3 0 0 1 0 6 M17 13a5 5 0 0 1 4 5v3"/>
+                        </svg>
+                    </span>
                     <span class="sidebar-label">Jugadores</span>
                 </a>
 
                 <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_listar_juegos' or request.resolver_match.url_name == 'admin_crear_juego' or request.resolver_match.url_name == 'admin_actualizar_juego' or request.resolver_match.url_name == 'admin_desactivar_juego' %}active{% endif %}"
-                   href="{% url 'admin_listar_juegos' %}">
-                    <span class="sidebar-icon">▤</span>
+                   href="{% url 'admin_listar_juegos' %}" title="Gestión de juegos">
+                    <span class="sidebar-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="8" y="5" width="12" height="16" rx="2"/>
+                            <path d="M5 18H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10 M14 10l2 3-2 3-2-3 2-3Z"/>
+                        </svg>
+                    </span>
                     <span class="sidebar-label">Juegos</span>
                 </a>
 
-                <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_listar_ligas' or request.resolver_match.url_name == 'admin_crear_liga' or request.resolver_match.url_name == 'admin_editar_liga' %}active{% endif %}"
+                <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_listar_ligas' or request.resolver_match.url_name == 'admin_crear_liga' or request.resolver_match.url_name == 'admin_editar_liga' or request.resolver_match.url_name == 'admin_detalle_liga' or request.resolver_match.url_name == 'admin_puntajes_liga' %}active{% endif %}"
                    href="{% url 'admin_listar_ligas' %}" title="Gestión de ligas">
                     <span class="sidebar-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -92,12 +122,6 @@
                         </svg>
                     </span>
                     <span class="sidebar-label">Ligas</span>
-                </a>
-
-                <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_incidencias_pagos' or request.resolver_match.url_name == 'admin_registrar_devolucion' or request.resolver_match.url_name == 'admin_consultar_incidencia' or request.resolver_match.url_name == 'admin_cerrar_incidencia_sin_cobro' %}active{% endif %}"
-                   href="{% url 'admin_incidencias_pagos' %}" title="Incidencias de pagos">
-                    <span class="sidebar-icon" aria-hidden="true">$</span>
-                    <span class="sidebar-label">Incidencias de pagos</span>
                 </a>
 
                 <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_resultados_torneos' or request.resolver_match.url_name == 'admin_resultados_detalle' or request.resolver_match.url_name == 'admin_registrar_resultado' or request.resolver_match.url_name == 'admin_clasificacion_liga' or request.resolver_match.url_name == 'admin_configurar_puntuacion' %}active{% endif %}"
@@ -110,6 +134,17 @@
                     <span class="sidebar-label">Resultados y puntuaciones</span>
                 </a>
 
+                <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_incidencias_pagos' or request.resolver_match.url_name == 'admin_registrar_devolucion' or request.resolver_match.url_name == 'admin_consultar_incidencia' or request.resolver_match.url_name == 'admin_cerrar_incidencia_sin_cobro' %}active{% endif %}"
+                   href="{% url 'admin_incidencias_pagos' %}" title="Incidencias de pagos">
+                    <span class="sidebar-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="5" width="18" height="14" rx="2"/>
+                            <path d="M3 10h18 M7 15h4"/>
+                        </svg>
+                    </span>
+                    <span class="sidebar-label">Incidencias de pagos</span>
+                </a>
+
                 <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_comentarios_sugerencias' or request.resolver_match.url_name == 'admin_responder_comentario' %}active{% endif %}"
                    href="{% url 'admin_comentarios_sugerencias' %}" title="Comentarios">
                     <span class="sidebar-icon" aria-hidden="true">
@@ -118,6 +153,16 @@
                         </svg>
                     </span>
                     <span class="sidebar-label">Comentarios</span>
+                </a>
+
+                <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_noticias_portada' or request.resolver_match.url_name == 'admin_crear_noticia_portada' or request.resolver_match.url_name == 'admin_editar_noticia_portada' %}active{% endif %}"
+                   href="{% url 'admin_noticias_portada' %}" title="Noticias de portada">
+                    <span class="sidebar-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h4v4H7z M14 8h4 M14 12h4 M7 16h11"/>
+                        </svg>
+                    </span>
+                    <span class="sidebar-label">Noticias</span>
                 </a>
             </nav>
         </aside>
@@ -146,5 +191,6 @@
             defer></script>
     <script src="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.js" defer></script>
     <script src="{% static 'gestion/recursos/js/notificaciones.js' %}" defer></script>
+    {% block scripts_extra %}{% endblock %}
 </body>
 </html>

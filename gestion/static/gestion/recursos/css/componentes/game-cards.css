@@ -14,7 +14,7 @@
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
-  border: 2px solid #000000;
+  border: 1px solid #b6b8bf;
   border-radius: 20px;
   background: #ffffff;
   box-shadow: 0 4px 16px rgba(16, 24, 32, .04);
@@ -25,7 +25,7 @@
 .admin-game-grid .game-card:hover,
 .game-card:focus-within {
   transform: translateY(-4px);
-  border-color: #000000;
+  border-color: #7c8089;
   box-shadow: 0 14px 30px rgba(16, 24, 32, .09);
 }
 
@@ -134,10 +134,10 @@
 .game-card .admin-game-status {
   align-self: flex-start;
   padding: 4px 10px;
-  border: 1px solid #d9e6d1;
+  border: 1px solid #287a3e;
   border-radius: 999px;
-  background: #f0f6ec;
-  color: #405b32;
+  background: #287a3e;
+  color: #ffffff;
   font-size: 12px;
   font-weight: 700;
 }

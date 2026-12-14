@@ -1,98 +1,117 @@
 {% extends "gestion/base_admin.html" %}
+{% load static %}
 {% block titulo_pagina %}
-Listar torneos
+Administrar torneos
+{% endblock %}
+{% block estilos_extra %}
+<link rel="stylesheet" href="{% static 'torneo/css/administrar-torneos.css' %}?v=20261211-3">
 {% endblock %}
 {% block contenido %}
 
-<section class="admin-page-heading">
-    <span class="eyebrow">GESTIÓN DE TORNEOS</span>
-    <h1>Administrar torneos</h1>
-    {% if liga_objetivo %}<p>Selecciona un torneo para asociarlo a la liga {{ liga_objetivo.liga_nombre }}.</p>{% endif %}
-    {% if liga_filtro %}<p>Mostrando torneos asociados a la liga {{ liga_filtro.liga_nombre }}.</p>{% endif %}
-    <p>Consulta y administra los torneos registrados.</p>
+<div class="torneos-administracion">
+<section class="admin-page-heading torneos-administracion-cabecera">
+    <div>
+        <span class="eyebrow">GESTIÓN DE TORNEOS</span>
+        <h1>Administrar torneos</h1>
+        {% if liga_objetivo %}<p>Selecciona un torneo para asociarlo a la liga {{ liga_objetivo.liga_nombre }}.</p>{% endif %}
+        {% if liga_filtro %}<p>Mostrando torneos asociados a la liga {{ liga_filtro.liga_nombre }}.</p>{% endif %}
+        <p>Consulta y administra los torneos registrados.</p>
+    </div>
+
+    <div class="admin-acciones">
+        <a class="button button-primary" href="{% url 'admin_crear_torneo' %}">+ Crear torneo</a>
+        <a class="button button-secondary" href="{% url 'panel_administrador' %}">Volver al panel</a>
+        {% if liga_filtro %}
+            <a class="button button-secondary" href="{% url 'admin_listar_torneos' %}">Ver todos los torneos</a>
+        {% endif %}
+    </div>
+
 </section>
 
-<div class="admin-acciones">
-    <a class="button button-primary"
-       href="{% url 'admin_crear_torneo' %}">
-        + Crear torneo
-    </a>
-
-    <a class="button button-secondary"
-       href="{% url 'panel_administrador' %}">
-        Volver al panel
-    </a>
-    {% if liga_filtro %}
-    <a class="button button-secondary" href="{% url 'admin_listar_torneos' %}">Ver todos los torneos</a>
-    {% endif %}
-</div>
+<section class="panel panel-pad torneos-filtros-panel" aria-label="Filtros de torneos">
+    <form method="get" class="torneos-filtros" action="{% url 'admin_listar_torneos' %}">
+        {% if liga_filtro %}<input type="hidden" name="liga" value="{{ liga_filtro.pk }}">{% endif %}
+        {% if liga_objetivo %}<input type="hidden" name="asociar_liga" value="{{ liga_objetivo.pk }}">{% endif %}
+        <div>
+            <label for="buscar-torneo">Buscar torneo</label>
+            <input class="torneo-input" type="search" id="buscar-torneo" name="q" value="{{ busqueda }}"
+                   maxlength="100" placeholder="Nombre del torneo, juego o liga">
+        </div>
+        <div>
+            <label for="juego-torneo">Juego</label>
+            <select class="torneo-input" id="juego-torneo" name="juego">
+                <option value="">Todos los juegos</option>
+                {% for juego in juegos %}
+                    <option value="{{ juego.pk }}" {% if juego_seleccionado == juego.pk|stringformat:"s" %}selected{% endif %}>{{ juego.juego_nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="torneos-filtros-acciones">
+            <button class="button button-primary" type="submit">Buscar</button>
+            <a class="button button-secondary" href="{% url 'admin_listar_torneos' %}{% if filtros_liga %}?{{ filtros_liga }}{% endif %}">Limpiar</a>
+        </div>
+    </form>
+    <p class="torneos-total" role="status">{{ total_torneos }} torneo{{ total_torneos|pluralize:"s" }} encontrado{{ total_torneos|pluralize:"s" }}</p>
+</section>
 
 <section class="torneos-grid">
     {% for torneo in torneos %}
         <article class="panel panel-pad torneo-card">
             {% include "torneo/componentes/_imagen_juego.html" %}
-            <span class="status-pill">
+            <span class="status-pill estado-torneo" data-estado="{{ torneo.torneo_estado }}">
                 {{ torneo.torneo_estado }}
             </span>
 
             <h2>{{ torneo.torneo_nombre }}</h2>
-            <div class="torneo-datos">
-                <p>
-                    <strong>Juego:</strong>
-                    {{ torneo.torneo_juego.juego_nombre }}
-                </p>
-
-                <p>
-                    <strong>Liga:</strong>
-                    {{ torneo.torneo_liga|default:"Sin liga" }}
-                </p>
-
-                <p>
-                    <strong>Fecha:</strong>
-                    {{ torneo.torneo_inicio|date:"d/m/Y H:i" }}
-                </p>
-
-                <p>
-                    <strong>Precio:</strong>
-                    ${{ torneo.torneo_precio|floatformat:0 }}
-                </p>
-
-                <p>
-                    <strong>Cupos:</strong>
-                    {{ torneo.torneo_cuposOcupados }}
-                    / {{ torneo.torneo_cupoMaximo }}
-                </p>
-            </div>
+            <dl class="torneo-datos">
+                <dt>Juego</dt><dd>{{ torneo.torneo_juego.juego_nombre }}</dd>
+                <dt>Liga</dt><dd>{{ torneo.torneo_liga|default:"Sin liga" }}</dd>
+                <dt>Fecha</dt><dd>{{ torneo.torneo_inicio|date:"d/m/Y H:i" }}</dd>
+                <dt>Precio</dt><dd>${{ torneo.torneo_precio|floatformat:0 }}</dd>
+                <dt>Cupos</dt><dd>{{ torneo.torneo_cuposOcupados }} / {{ torneo.torneo_cupoMaximo }}</dd>
+            </dl>
 
             <div class="admin-acciones">
+                <a class="button button-secondary torneo-accion-ancha" href="{% url 'admin_resultados_detalle' torneo.pk %}">
+                    Participantes y asistencia
+                </a>
                 {% if liga_objetivo %}
-                <a class="button button-primary" href="{% url 'admin_actualizar_torneo' torneo.pk %}?liga={{ liga_objetivo.pk }}">
+                <a class="button button-primary {% if not torneo.puede_cancelarse %}torneo-accion-ancha{% endif %}" href="{% url 'admin_actualizar_torneo' torneo.pk %}?liga={{ liga_objetivo.pk }}">
                     Asociar a esta liga
                 </a>
                 {% else %}
-                <a class="button button-primary" href="{% url 'admin_actualizar_torneo' torneo.pk %}">
+                <a class="button button-primary {% if not torneo.puede_cancelarse %}torneo-accion-ancha{% endif %}" href="{% url 'admin_actualizar_torneo' torneo.pk %}">
                     Actualizar
                 </a>
                 {% endif %}
 
                 {% if torneo.torneo_liga %}
-                <a class="button button-secondary" href="{% url 'admin_puntajes_liga' torneo.torneo_liga_id torneo.pk %}">
-                    Ingresar puntajes de liga
+                <a class="button button-secondary torneo-accion-ancha" href="{% url 'admin_puntajes_liga' torneo.torneo_liga_id torneo.pk %}">
+                    Puntajes de liga
                 </a>
                 {% endif %}
 
                 {% if torneo.puede_cancelarse %}
                 <a class="button button-secondary" href="{% url 'admin_cancelar_torneo' torneo.pk %}">Cancelar torneo</a>
                 {% endif %}
-                <a class="button button-danger" href="{% url 'admin_eliminar_torneo' torneo.pk %}">Eliminar definitivamente</a>
+                <a class="button button-danger torneo-accion-ancha" href="{% url 'admin_eliminar_torneo' torneo.pk %}">Eliminar definitivamente</a>
             </div>
         </article>
     {% empty %}
 
-        <div class="panel panel-pad">
-            <h2>No hay torneos registrados</h2>
-            <p>Crea un torneo para comenzar.</p>
+        <div class="panel panel-pad torneos-vacio">
+            {% if hay_filtros %}
+                <h2>No se encontraron torneos</h2>
+                <p>Prueba con otro nombre o selecciona otro juego.</p>
+            {% elif liga_filtro %}
+                <h2>Esta liga todavía no tiene torneos asociados</h2>
+                <p>Puedes asociar un torneo desde la gestión de ligas.</p>
+            {% else %}
+                <h2>No hay torneos registrados</h2>
+                <p>Crea un torneo para comenzar.</p>
+            {% endif %}
         </div>
     {% endfor %}
 </section>
+</div>
 {% endblock %}
