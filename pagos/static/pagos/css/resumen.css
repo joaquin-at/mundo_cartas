@@ -1,0 +1,40 @@
+.payment-summary-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 14px;
+}
+
+.payment-summary-actions form {
+    margin: 0;
+}
+
+.payment-summary-actions .payment-action-pagar {
+    transition: color 180ms ease, background-color 180ms ease,
+        border-color 180ms ease, transform 180ms ease;
+}
+
+.payment-summary-actions .payment-action-pagar:hover,
+.payment-summary-actions .payment-action-pagar:focus-visible {
+    color: #080808;
+    background-color: #fff;
+    border-color: #080808;
+}
+
+.payment-summary-actions .payment-action-pagar:focus-visible {
+    outline: 3px solid #8b9e48;
+    outline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+    .payment-summary-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .payment-summary-actions form,
+    .payment-summary-actions .button {
+        width: 100%;
+    }
+}
