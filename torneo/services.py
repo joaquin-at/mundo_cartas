@@ -6,6 +6,8 @@ from django.utils import timezone
 from django.contrib.auth import get_user_model
 from .models import Inscripcion, PuntajeLiga, ResultadoTorneo, Torneo
 
+CUPOS_PLAYOFF_LIGA = 8
+
 
 def sincronizar_cupos_ocupados(torneo_id):
     """Actualiza el contador a partir de las inscripciones confirmadas."""
@@ -228,6 +230,50 @@ def obtener_clasificacion_liga(liga):
             fila["jugador"].username.lower(),
         ),
     )
+
+
+def obtener_clasificados_playoff(liga):
+    """Elige un jugador distinto por torneo hasta completar ocho cupos."""
+    if liga is None or liga.pk is None:
+        return []
+
+    resultados = ResultadoTorneo.objects.filter(
+        inscripcion__inscripcion_torneo__torneo_liga_id=liga.pk,
+        inscripcion__inscripcion_torneo__torneo_estado="Finalizado",
+        inscripcion__inscripcion_estado="Confirmada",
+        participo=True,
+        posicion_final__isnull=False,
+    ).select_related(
+        "inscripcion__inscripcion_usuario__perfil",
+        "inscripcion__inscripcion_torneo",
+    ).order_by(
+        "inscripcion__inscripcion_torneo__torneo_inicio",
+        "inscripcion__inscripcion_torneo_id",
+        "posicion_final",
+        "inscripcion__inscripcion_usuario__username",
+    )
+
+    clasificados = []
+    jugadores_clasificados = set()
+    torneos_con_cupo = set()
+
+    for resultado in resultados:
+        torneo_id = resultado.inscripcion.inscripcion_torneo_id
+        jugador_id = resultado.inscripcion.inscripcion_usuario_id
+
+        if torneo_id in torneos_con_cupo:
+            continue
+        if jugador_id in jugadores_clasificados:
+            continue
+
+        clasificados.append(resultado)
+        jugadores_clasificados.add(jugador_id)
+        torneos_con_cupo.add(torneo_id)
+
+        if len(clasificados) == CUPOS_PLAYOFF_LIGA:
+            break
+
+    return clasificados
 
 
 def obtener_ranking_por_juego():

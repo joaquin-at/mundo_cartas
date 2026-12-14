@@ -26,8 +26,8 @@
     </article>
     <article class="panel panel-pad liga-resumen-card">
         <span class="liga-resumen-etiqueta">CLASIFICADOS AL PLAYOFF</span>
-        <strong>{{ clasificados_count }}<span> / 8</span></strong>
-        <progress value="{{ clasificados_count }}" max="8" aria-label="Clasificados al playoff de ocho"></progress>
+        <strong>{{ clasificados_count }}<span> / {{ cupos_playoff }}</span></strong>
+        <progress value="{{ clasificados_count }}" max="{{ cupos_playoff }}" aria-label="Clasificados al playoff de ocho"></progress>
     </article>
 </section>
 
@@ -88,7 +88,7 @@
                             {% if inscripcion.resultado.posicion_final == 1 %}ORO{% elif inscripcion.resultado.posicion_final == 2 %}PLATA{% else %}BRONCE{% endif %}
                         </span>
                         <strong>{{ inscripcion.inscripcion_usuario.get_full_name|default:inscripcion.inscripcion_usuario.username }}</strong>
-                        {% if inscripcion.resultado.posicion_final == 1 %}<span class="liga-podio-clasificado">Clasificado al playoff</span>{% endif %}
+                        {% if inscripcion.clasificado_playoff %}<span class="liga-podio-clasificado">Clasificado al playoff</span>{% endif %}
                         <small>{{ inscripcion.resultado.puntos_torneo_guardados|default:0 }} puntos</small>
                     </article>
                     {% endfor %}
@@ -113,7 +113,7 @@
                                 <td>{% if inscripcion.resultado and inscripcion.resultado.posicion_final %}{{ inscripcion.resultado.posicion_final }}{% else %}—{% endif %}</td>
                                 <td>{% include "gestion/componentes/identidad_usuario.html" with usuario=inscripcion.inscripcion_usuario only %}</td>
                                 <td>{% if inscripcion.resultado and inscripcion.resultado.participo %}{{ inscripcion.resultado.puntos_torneo_guardados|default:0 }}{% else %}—{% endif %}</td>
-                                <td>{% if inscripcion.resultado %}{% if inscripcion.resultado.participo %}Registrado{% else %}No participó{% endif %}{% else %}Pendiente de registrar{% endif %}</td>
+                                <td>{% if inscripcion.clasificado_playoff %}Clasificado al playoff{% elif inscripcion.resultado %}{% if inscripcion.resultado.participo %}Registrado{% else %}No participó{% endif %}{% else %}Pendiente de registrar{% endif %}</td>
                             </tr>
                             {% empty %}
                             <tr><td colspan="4">No hay más jugadores confirmados en este torneo.</td></tr>
@@ -171,9 +171,9 @@
         <div>
             <span class="liga-resumen-etiqueta">RUTA AL PLAYOFF</span>
             <h2>Clasificados por torneo</h2>
-            <p>El ganador de cada torneo finalizado ocupa un lugar de clasificación.</p>
+            <p>Clasifica un jugador distinto por torneo. Si el ganador ya clasificó, ocupa el lugar el siguiente puesto disponible de ese torneo.</p>
         </div>
-        <strong class="liga-clasificados-resumen">{{ clasificados_count }} de 8 lugares</strong>
+        <strong class="liga-clasificados-resumen">{{ clasificados_count }} de {{ cupos_playoff }} lugares</strong>
     </header>
     <div class="table-wrap liga-tabla-wrap">
         <table class="ranking-table liga-clasificacion-tabla">
