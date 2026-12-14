@@ -10,8 +10,9 @@
     <link rel="stylesheet"
           href="{% static 'gestion/recursos/css/main.css' %}?v=20261212-12">
     <link rel="stylesheet"
-          href="{% static 'gestion/recursos/css/perfil/perfil-jugador.css' %}?v=20261212-2">
+          href="{% static 'gestion/recursos/css/perfil/perfil-jugador.css' %}?v=20261213-1">
     <link rel="stylesheet" href="{% static 'gestion/recursos/css/componentes/navbar.css' %}?v=20261212-2">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/componentes/footer-publico.css' %}?v=20261212-9">
     <link rel="stylesheet" href="{% static 'gestion/recursos/css/administracion/usuarios.css' %}?v=20261122-1">
 </head>
 
@@ -43,6 +44,28 @@
                     <h2>Tabla de clasificación</h2>
                 </div>
             </div>
+
+            <form class="ranking-filtros" method="get" action="{% url 'clasificacion' %}">
+                <div class="ranking-filtro-campo">
+                    <label for="filtro-juego-ranking">Juego</label>
+                    <select id="filtro-juego-ranking" name="juego">
+                        <option value="">Todos los juegos</option>
+                        {% for juego in juegos_ranking %}
+                        <option value="{{ juego.id }}" {% if juego_seleccionado == juego.id|stringformat:"s" %}selected{% endif %}>{{ juego.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="ranking-filtro-campo">
+                    <label for="busqueda-ranking">Buscar jugador</label>
+                    <input id="busqueda-ranking" type="search" name="q" value="{{ busqueda }}" maxlength="100" placeholder="Nombre o usuario">
+                </div>
+                <div class="ranking-filtro-acciones">
+                    <button class="button button-primary" type="submit">Filtrar</button>
+                    {% if juego_seleccionado or busqueda %}
+                    <a class="button button-secondary" href="{% url 'clasificacion' %}">Limpiar</a>
+                    {% endif %}
+                </div>
+            </form>
 
             <div class="table-wrap">
                 <table class="ranking-table">
@@ -77,5 +100,6 @@
         </section>
         {% endif %}
     </main>
+    {% include "gestion/componentes/footer_publico.html" %}
 </body>
 </html>

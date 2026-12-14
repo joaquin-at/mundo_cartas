@@ -11,9 +11,6 @@ from torneo.services import sincronizar_cupos_ocupados
 from .models import Venta, DetalleVenta, Pago
 
 
-
-#  OBTENER O CREAR UNA VENTA
-
 def obtener_o_crear_venta(inscripcion_id):
     """
     Obtiene la venta de una inscripción pendiente.
@@ -31,13 +28,11 @@ def obtener_o_crear_venta(inscripcion_id):
             .get(pk=inscripcion_id)
         )
 
-        # La inscripción debe estar pendiente.
         if inscripcion.inscripcion_estado != "Pendiente":
             raise ValidationError(
                 "La inscripción no está pendiente de pago."
             )
 
-        # Comprobar si ya tiene una venta.
         detalle = (
             DetalleVenta.objects
             .select_related("detalle_venta")
@@ -48,7 +43,6 @@ def obtener_o_crear_venta(inscripcion_id):
         if detalle is not None:
             return detalle.detalle_venta
 
-        # Comprobar disponibilidad del torneo.
         torneo = inscripcion.inscripcion_torneo
 
         if torneo.torneo_estado != "Publicado":
@@ -61,17 +55,14 @@ def obtener_o_crear_venta(inscripcion_id):
                 "El torneo no tiene cupos disponibles."
             )
 
-        # Precio guardado cuando el jugador se inscribió.
         precio = inscripcion.inscripcion_precio
 
-        # Crear venta pendiente.
         venta = Venta.objects.create(
             venta_usuario=inscripcion.inscripcion_usuario,
             venta_total=precio,
             venta_estado="Pendiente"
         )
 
-        # Crear detalle de venta.
         DetalleVenta.objects.create(
             detalle_venta=venta,
             detalle_inscripcion=inscripcion,
@@ -81,8 +72,6 @@ def obtener_o_crear_venta(inscripcion_id):
 
         return venta
 
-
-# RESERVAR UN CUPO DURANTE 10 MINUTOS
 
 def reservar_cupo(inscripcion_id):
 
@@ -94,7 +83,6 @@ def reservar_cupo(inscripcion_id):
 
         torneo = inscripcion.inscripcion_torneo
 
-        # Proteger la comprobación de cupos
         Torneo.objects.filter(pk=torneo.pk).update(
             torneo_cuposOcupados=F("torneo_cuposOcupados")
         )
@@ -103,7 +91,6 @@ def reservar_cupo(inscripcion_id):
         torneo.torneo_cuposOcupados = sincronizar_cupos_ocupados(torneo.pk)
         ahora = timezone.now()
 
-        # Comprobar que el torneo está disponible
         if torneo.torneo_estado != "Publicado":
             raise ValidationError(
                 "El torneo no está disponible."
@@ -114,13 +101,11 @@ def reservar_cupo(inscripcion_id):
                 "El torneo ya comenzó."
             )
 
-        # Comprobar que la inscripción está pendiente
         if inscripcion.inscripcion_estado != "Pendiente":
             raise ValidationError(
                 "La inscripción no está pendiente."
             )
 
-        # Contar reservas vigentes y pagos sin resolver
         reservas = Inscripcion.objects.filter(
             inscripcion_torneo=torneo,
             inscripcion_estado="Pendiente",
@@ -146,13 +131,11 @@ def reservar_cupo(inscripcion_id):
             )
         ).distinct().count()
 
-        # Comprobar los cupos ocupados y reservados
         if torneo.torneo_cuposOcupados + reservas >= torneo.torneo_cupoMaximo:
             raise ValidationError(
                 "El torneo no tiene cupos disponibles."
             )
 
-        # Reservar durante 10 minutos
         inscripcion.inscripcion_reserva_hasta = (
             ahora + timedelta(minutes=10)
         )
@@ -163,8 +146,6 @@ def reservar_cupo(inscripcion_id):
 
         return inscripcion
 
-
-# REGISTRAR EL RESULTADO DE WEBPAY
 
 def registrar_resultado_webpay(pago_id, respuesta):
     """
@@ -180,8 +161,6 @@ def registrar_resultado_webpay(pago_id, respuesta):
 
     with transaction.atomic():
 
-        # Bloquear primero la venta, de manera
-        # consistente con iniciar_pago_webpay().
         venta_id = Pago.objects.get(
             pk=pago_id
         ).pago_venta_id
@@ -208,7 +187,6 @@ def registrar_resultado_webpay(pago_id, respuesta):
 
         inscripcion = detalle.detalle_inscripcion
 
-        # Validar identidad y monto.
         if (
             respuesta.get("buy_order")
             != pago.pago_orden_compra
@@ -239,7 +217,27 @@ def registrar_resultado_webpay(pago_id, respuesta):
             "pago_ultima_verificacion",
         ]
 
-        # Un pago aprobado no vuelve a procesarse.
+        def notificar_jugador(mensaje, tipo):
+            from gestion.notificaciones import crear_notificacion
+
+            crear_notificacion(
+                inscripcion.inscripcion_usuario,
+                mensaje,
+                tipo,
+            )
+
+        def marcar_incidencia(mensaje):
+            cambio_a_incidencia = pago.pago_estado != "Incidencia"
+            pago.pago_estado = "Incidencia"
+            pago.save(update_fields=campos_basicos)
+            if cambio_a_incidencia:
+                notificar_jugador(
+                    f"El pago para «{inscripcion.inscripcion_torneo.torneo_nombre}» requiere revisión. "
+                    f"{mensaje} No intentes pagar nuevamente por ahora.",
+                    "warning",
+                )
+            return None
+
         if pago.pago_estado in ("Aprobado", "Devuelto"):
             pago.save(
                 update_fields=[
@@ -250,8 +248,6 @@ def registrar_resultado_webpay(pago_id, respuesta):
             )
             return pago.pago_estado == "Aprobado"
 
-        # Una incidencia ya identificada necesita
-        # resolución controlada, no automática.
         if pago.pago_estado == "Incidencia":
             pago.save(
                 update_fields=[
@@ -262,27 +258,35 @@ def registrar_resultado_webpay(pago_id, respuesta):
             )
             return None
 
-        # INITIALIZED no equivale a un rechazo.
         if estado_transbank == "INITIALIZED":
-
-            if pago.pago_estado == "Pendiente":
+            estaba_pendiente = pago.pago_estado == "Pendiente"
+            if estaba_pendiente:
                 pago.pago_estado = "Revision"
 
             pago.save(update_fields=campos_basicos)
+            if estaba_pendiente:
+                notificar_jugador(
+                    f"Estamos verificando el estado de tu pago para «{inscripcion.inscripcion_torneo.torneo_nombre}». "
+                    "No vuelvas a pagar hasta recibir una confirmación.",
+                    "info",
+                )
             return None
 
 
-        # Pago rechazado por Transbank
         if estado_transbank in (
             "FAILED",
             "REVERSED",
             "NULLIFIED",
         ):
+            avisar_rechazo = pago.pago_estado != "Rechazado"
             pago.pago_estado = "Rechazado"
             pago.save(update_fields=campos_basicos)
+            if avisar_rechazo:
+                notificar_jugador(
+                    f"Transbank no aprobó tu pago para «{inscripcion.inscripcion_torneo.torneo_nombre}». Puedes iniciar un nuevo intento.",
+                    "warning",
+                )
 
-            # Liberar solamente la reserva
-            # correspondiente a este intento
             reserva_hasta = inscripcion.inscripcion_reserva_hasta
 
             if reserva_hasta is not None:
@@ -296,21 +300,14 @@ def registrar_resultado_webpay(pago_id, respuesta):
 
             return False
 
-
-        # Cualquier resultado no confirmado
-        # que no sea de los anteriores debe
-        # examinarse antes de permitir más cobros.
         if (
             estado_transbank != "AUTHORIZED"
             or respuesta.get("response_code") != 0
         ):
-            pago.pago_estado = "Incidencia"
-            pago.save(update_fields=campos_basicos)
-            return None
+            return marcar_incidencia(
+                "Transbank no confirmó si el cobro se realizó."
+            )
 
-        # El pago está autorizado en Transbank.
-        # Comprobar si otra transacción ya pagó
-        # esta venta.
         existe_otro_aprobado = (
             Pago.objects.filter(
                 pago_venta=venta,
@@ -325,13 +322,10 @@ def registrar_resultado_webpay(pago_id, respuesta):
             or venta.venta_estado != "Pendiente"
             or inscripcion.inscripcion_estado != "Pendiente"
         ):
-            pago.pago_estado = "Incidencia"
-            pago.save(update_fields=campos_basicos)
-            return None
+            return marcar_incidencia(
+                "El equipo revisará el cobro antes de actualizar tu inscripción."
+            )
 
-        # Si existe otro intento activo,
-        # no completar automáticamente este
-        # pago antiguo.
         existe_otro_abierto = (
             Pago.objects.filter(
                 pago_venta=venta,
@@ -345,53 +339,39 @@ def registrar_resultado_webpay(pago_id, respuesta):
         )
 
         if existe_otro_abierto:
-            pago.pago_estado = "Incidencia"
-            pago.save(update_fields=campos_basicos)
-            return None
+            return marcar_incidencia(
+                "Hay otro intento de pago que aún debe verificarse."
+            )
 
-
-
-        # Comprobar que el pago tenga una reserva
         reserva_hasta = inscripcion.inscripcion_reserva_hasta
 
         if reserva_hasta is None:
-            pago.pago_estado = "Incidencia"
-            pago.save(update_fields=campos_basicos)
-            return None
+            return marcar_incidencia(
+                "El cupo necesita una revisión manual."
+            )
 
-        # Comprobar que el intento se creó
-        # durante los 10 minutos de la reserva
         reserva_desde = reserva_hasta - timedelta(minutes=10)
 
         if (
             pago.pago_fecha < reserva_desde
             or pago.pago_fecha > reserva_hasta
         ):
-            pago.pago_estado = "Incidencia"
-            pago.save(update_fields=campos_basicos)
-            return None
+            return marcar_incidencia(
+                "El pago se recibió fuera del período de reserva del cupo."
+            )
 
-        # Solo confirmar automáticamente pagos
-        # que todavía tienen su cupo protegido
         if pago.pago_estado not in ("Pendiente", "Revision"):
-            pago.pago_estado = "Incidencia"
-            pago.save(update_fields=campos_basicos)
-            return None
+            return marcar_incidencia(
+                "El equipo revisará este intento antes de actualizar tu inscripción."
+            )
 
-
-        # Confirmar únicamente si el torneo
-        # sigue publicado y tiene cupos.
         torneo = inscripcion.inscripcion_torneo
-
-        # Bloquear el torneo mientras comprobamos los cupos
         Torneo.objects.filter(pk=torneo.pk).update(
             torneo_cuposOcupados=F("torneo_cuposOcupados")
         )
 
         torneo.refresh_from_db()
         torneo.torneo_cuposOcupados = sincronizar_cupos_ocupados(torneo.pk)
-
-        # Contar las reservas de otros jugadores
         otras_reservas = Inscripcion.objects.filter(
             inscripcion_torneo=torneo,
             inscripcion_estado="Pendiente",
@@ -417,22 +397,20 @@ def registrar_resultado_webpay(pago_id, respuesta):
             )
         ).distinct().count()
 
-        # Evitar ocupar un cupo reservado por otro jugador
         if (
             torneo.torneo_cuposOcupados + otras_reservas
             >= torneo.torneo_cupoMaximo
         ):
-            pago.pago_estado = "Incidencia"
-            pago.save(update_fields=campos_basicos)
-            return None
+            return marcar_incidencia(
+                "Se detectó un problema al asignar el cupo."
+            )
 
 
         if torneo.torneo_estado != "Publicado":
-            pago.pago_estado = "Incidencia"
-            pago.save(update_fields=campos_basicos)
-            return None
+            return marcar_incidencia(
+                "El torneo ya no está disponible y el cobro debe revisarse."
+            )
 
-        # Pago autorizado y cupo asignado.
         pago.pago_estado = "Aprobado"
         pago.pago_codigo_autorizacion = str(
             respuesta.get("authorization_code") or ""
@@ -449,8 +427,6 @@ def registrar_resultado_webpay(pago_id, respuesta):
             update_fields=["venta_estado"]
         )
 
-
-        # Confirmar la inscripción y terminar la reserva
         inscripcion.inscripcion_estado = "Confirmada"
         inscripcion.inscripcion_reserva_hasta = None
         inscripcion.save(
@@ -462,7 +438,9 @@ def registrar_resultado_webpay(pago_id, respuesta):
 
         sincronizar_cupos_ocupados(torneo.pk)
 
+        notificar_jugador(
+            f"Tu pago para «{torneo.torneo_nombre}» fue aprobado y tu inscripción quedó confirmada.",
+            "success",
+        )
 
         return True
-
-

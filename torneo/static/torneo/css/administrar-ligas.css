@@ -98,6 +98,73 @@
     text-align: center;
 }
 
+.liga-historial-protegido {
+    margin: 0;
+    padding-top: 10px;
+    border-top: 1px solid #e4e5e8;
+    color: #676b72;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.liga-eliminar {
+    display: grid;
+    gap: 22px;
+    min-width: 0;
+}
+
+.liga-eliminar .admin-page-heading { margin: 0; }
+.liga-eliminar .admin-page-heading h1 { margin-bottom: 0; }
+
+.liga-eliminar-panel {
+    display: grid;
+    gap: 18px;
+    max-width: 980px;
+    padding: clamp(24px, 3vw, 38px);
+}
+
+.liga-eliminar-panel h2 {
+    margin: 0;
+    font-size: clamp(28px, 3.3vw, 42px);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+.liga-eliminar-descripcion,
+.liga-eliminar-aviso p { margin: 0; color: #626873; line-height: 1.65; }
+.liga-eliminar-form { display: grid; gap: 22px; }
+
+.liga-eliminar-confirmacion {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    max-width: 760px;
+    padding: 16px;
+    border: 1px solid #dfe2d2;
+    border-radius: 12px;
+    background: #f5f7ef;
+    color: #252830;
+    line-height: 1.55;
+    cursor: pointer;
+}
+
+.liga-eliminar-confirmacion input {
+    width: 18px;
+    height: 18px;
+    margin: 3px 0 0;
+    accent-color: #202124;
+}
+
+.liga-eliminar-acciones { display: flex; flex-wrap: wrap; gap: 10px; }
+.liga-eliminar-aviso { padding: 16px 18px; border: 1px solid #ead79e; border-radius: 12px; background: #fff8e6; }
+.liga-eliminar-aviso strong { display: block; margin-bottom: 5px; color: #604400; }
+
+.liga-eliminar .button:focus-visible {
+    outline: 3px solid #4e6b13;
+    outline-offset: 3px;
+}
+
 .ligas-admin .button:focus-visible {
     outline: 3px solid #4e6b13;
     outline-offset: 4px;

@@ -242,6 +242,32 @@ def admin_cancelar_torneo(request, pk):
                                 "ningún pago aprobado para esta inscripción."
                             )
 
+                        from gestion.notificaciones import crear_notificacion
+
+                        if pago_cobrado:
+                            mensaje_notificacion = (
+                                f"Se canceló el torneo «{torneo.torneo_nombre}». "
+                                "Tu pago quedó pendiente de devolución; administración te avisará cuando la registre."
+                            )
+                            tipo_notificacion = "warning"
+                        elif pago_pendiente:
+                            mensaje_notificacion = (
+                                f"Se canceló el torneo «{torneo.torneo_nombre}». "
+                                "Tu pago continúa en revisión; no intentes pagar nuevamente."
+                            )
+                            tipo_notificacion = "warning"
+                        else:
+                            mensaje_notificacion = (
+                                f"Se canceló el torneo «{torneo.torneo_nombre}» y tu inscripción quedó anulada."
+                            )
+                            tipo_notificacion = "info"
+
+                        crear_notificacion(
+                            jugador,
+                            mensaje_notificacion,
+                            tipo_notificacion,
+                        )
+
                         cuerpo = (
                             f"Hola {jugador.username},\n\n"
                             f"Te informamos que el torneo "

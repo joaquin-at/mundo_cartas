@@ -1,3 +1,32 @@
+.clasificacion-login-aviso {
+    display: grid;
+    justify-items: start;
+    gap: 14px;
+}
+
+.clasificacion-login-aviso .eyebrow,
+.clasificacion-login-aviso h1,
+.clasificacion-login-aviso p {
+    margin: 0;
+}
+
+.clasificacion-login-aviso h1 {
+    max-width: 900px;
+    font-size: clamp(32px, 5vw, 58px);
+    line-height: 1.08;
+    overflow-wrap: anywhere;
+}
+
+.clasificacion-login-aviso .button {
+    margin-top: 4px;
+}
+
+@media (max-width: 600px) {
+    .clasificacion-login-aviso h1 {
+        font-size: clamp(30px, 9vw, 42px);
+    }
+}
+
 .player-page .page-intro {
     margin-bottom: 16px;
 }
@@ -25,6 +54,88 @@
 .perfil-titulo h2 {
     font-size: 29px;
     margin: 5px 0 0;
+}
+
+.ranking-filtros {
+    display: grid;
+    grid-template-columns: minmax(180px, 0.8fr) minmax(220px, 1.2fr) auto;
+    align-items: end;
+    gap: 14px;
+    margin: 0 0 18px;
+    padding: 16px;
+    border: 1px solid #e0e3dc;
+    border-radius: 12px;
+    background: #f7f8f5;
+}
+
+.ranking-filtro-campo {
+    display: grid;
+    min-width: 0;
+    gap: 7px;
+}
+
+.ranking-filtro-campo label {
+    color: #343832;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.ranking-filtro-campo select,
+.ranking-filtro-campo input {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #cfd3ca;
+    border-radius: 9px;
+    background: #fff;
+    color: #171915;
+    font: inherit;
+}
+
+.ranking-filtro-campo select:focus-visible,
+.ranking-filtro-campo input:focus-visible {
+    outline: 3px solid rgb(164 199 46 / 35%);
+    border-color: #718a2b;
+}
+
+.ranking-filtro-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ranking-filtro-acciones .button {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+    .ranking-filtros {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ranking-filtro-acciones {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 520px) {
+    .ranking-filtros {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 14px;
+    }
+
+    .ranking-filtro-acciones {
+        grid-column: auto;
+    }
+
+    .ranking-filtro-acciones .button {
+        flex: 1;
+    }
 }
 
 .perfil-descripcion {

@@ -217,8 +217,7 @@ def admin_registrar_devolucion(request, pago_id):
                 torneo.torneo_estado == "Cancelado"
                 or inscripcion.inscripcion_estado == "Cancelada"
             ):
-                # La venta se conserva como Pagada hasta que
-                # se registre su devolución.
+
                 if venta.venta_estado in ("Pendiente", "Pagada"):
                     venta.venta_estado = "Cancelada"
                     venta.save(update_fields=["venta_estado"])
@@ -246,6 +245,15 @@ def admin_registrar_devolucion(request, pago_id):
                         "inscripcion_reserva_hasta",
                     ]
                 )
+
+            from gestion.notificaciones import crear_notificacion
+
+            monto_formateado = f"${pago.pago_monto:,}".replace(",", ".")
+            crear_notificacion(
+                venta.venta_usuario,
+                f"Se registró la devolución de {monto_formateado} para el torneo «{torneo.torneo_nombre}».",
+                "success",
+            )
 
         messages.success(
             request,

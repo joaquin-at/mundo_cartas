@@ -2,11 +2,13 @@ from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Count, Q
+from django.db.models.deletion import ProtectedError, RestrictedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
-from ..forms import LigaForm, PuntajeLigaForm
+from ..forms import ConfirmarEliminarLigaForm, LigaForm, PuntajeLigaForm
 from ..models import Inscripcion, Juego, Liga, PuntajeLiga, ResultadoTorneo, Torneo
 from ..services import obtener_clasificacion_liga
 from .permisos import administrador_requerido
@@ -95,6 +97,57 @@ def admin_editar_liga(request, pk):
             "titulo": "Editar liga",
             "texto_boton": "Guardar cambios",
         },
+    )
+
+
+@administrador_requerido
+@require_http_methods(["GET", "POST"])
+def admin_eliminar_liga(request, pk):
+    liga = get_object_or_404(
+        Liga.objects.annotate(total_torneos=Count("torneos")),
+        pk=pk,
+    )
+    if liga.total_torneos:
+        return render(
+            request,
+            "torneo/admin/ligas/admin_eliminar_liga.html",
+            {"liga": liga, "bloqueada": True},
+        )
+
+    form = ConfirmarEliminarLigaForm(
+        request.POST if request.method == "POST" else None
+    )
+    if request.method == "POST" and form.is_valid():
+        try:
+            with transaction.atomic():
+                liga_actualizada = Liga.objects.select_for_update().get(pk=pk)
+                if liga_actualizada.torneos.exists():
+                    return render(
+                        request,
+                        "torneo/admin/ligas/admin_eliminar_liga.html",
+                        {"liga": liga_actualizada, "bloqueada": True},
+                        status=409,
+                    )
+                liga_actualizada.delete()
+        except (ProtectedError, RestrictedError):
+            liga = get_object_or_404(
+                Liga.objects.annotate(total_torneos=Count("torneos")),
+                pk=pk,
+            )
+            return render(
+                request,
+                "torneo/admin/ligas/admin_eliminar_liga.html",
+                {"liga": liga, "bloqueada": True},
+                status=409,
+            )
+
+        messages.success(request, "Liga vacía eliminada correctamente.")
+        return redirect("admin_listar_ligas")
+
+    return render(
+        request,
+        "torneo/admin/ligas/admin_eliminar_liga.html",
+        {"liga": liga, "form": form, "bloqueada": False},
     )
 
 

@@ -1,35 +1,51 @@
 {% extends "gestion/base_admin.html" %}
+{% load static %}
+{% block estilos_extra %}
+<link rel="stylesheet" href="{% static 'torneo/css/resultados.css' %}?v=20261213-2">
+{% endblock %}
 {% block titulo_pagina %}
 Registrar resultado
 {% endblock %}
 {% block contenido %}
 
+<main class="resultado-edicion">
 <section class="admin-page-heading">
     <span class="eyebrow">GESTIÓN DE RESULTADOS</span>
 
     <h1>Registrar resultado</h1>
 
-    <p>
-        Torneo: {{ torneo.torneo_nombre }}
-    </p>
-
-    <p>
-        Jugador: {% include "gestion/componentes/identidad_usuario.html" with usuario=inscripcion.inscripcion_usuario only %}
-    </p>
+    <div class="resultado-edicion-meta">
+        <p><strong>Torneo</strong><span>{{ torneo.torneo_nombre }}</span></p>
+        <p><strong>Jugador</strong><span>{% include "gestion/componentes/identidad_usuario.html" with usuario=inscripcion.inscripcion_usuario only %}</span></p>
+    </div>
 </section>
 
-<section class="panel panel-pad">
-    <form method="post">
+<section class="panel panel-pad resultado-edicion-panel">
+    <form method="post" class="resultado-formulario">
         {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit" class="button button-primary">
-            Guardar resultado
-        </button>
-    </form>
+        {{ form.non_field_errors }}
+        <label class="resultado-participacion" for="{{ form.participo.id_for_label }}">
+            {{ form.participo }}
+            <span>{{ form.participo.label }}</span>
+        </label>
+        {% for error in form.participo.errors %}<p class="form-error" role="alert">{{ error }}</p>{% endfor %}
 
-    <a class="button button-primary"
-       href="{% url 'admin_resultados_detalle' torneo.pk %}">
-        Volver a participantes
-    </a>
+        <div class="resultado-formulario-grid">
+            {% for campo in form %}
+                {% if campo.name != "participo" %}
+                <div class="torneo-campo resultado-campo">
+                    <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                    {{ campo }}
+                    {% for error in campo.errors %}<p class="form-error" role="alert">{{ error }}</p>{% endfor %}
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+        <div class="admin-acciones resultado-formulario-acciones">
+            <button type="submit" class="button button-primary">Guardar resultado</button>
+            <a class="button button-secondary" href="{% url 'admin_resultados_detalle' torneo.pk %}">Volver a participantes</a>
+        </div>
+    </form>
 </section>
+</main>
 {% endblock %}

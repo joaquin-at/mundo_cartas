@@ -124,10 +124,31 @@ def _mostrar_perfil(request, form_perfil=None, form_comentario=None, form_foto=N
         .order_by("-inscripcion_torneo__torneo_inicio")[:3]
     )
 
-    puntos_por_juego = [
+    puntos_totales = [
         fila
         for fila in obtener_ranking_por_juego()
         if fila["jugador_id"] == request.user.pk
+    ]
+    juegos_puntos_por_id = {
+        fila["juego_id"]: fila["juego"]
+        for fila in puntos_totales
+    }
+    juegos_puntos = [
+        {"id": juego_id, "nombre": nombre}
+        for juego_id, nombre in sorted(
+            juegos_puntos_por_id.items(),
+            key=lambda item: _nombre_normalizado(item[1]),
+        )
+    ]
+    juego_puntos_seleccionado = request.GET.get("juego_puntos", "").strip()
+    if juego_puntos_seleccionado not in {str(juego["id"]) for juego in juegos_puntos}:
+        juego_puntos_seleccionado = ""
+    busqueda_puntos = request.GET.get("buscar_puntos", "").strip()[:100]
+    filtro_puntos = _nombre_normalizado(busqueda_puntos)
+    puntos_por_juego = [
+        fila for fila in puntos_totales
+        if (not juego_puntos_seleccionado or str(fila["juego_id"]) == juego_puntos_seleccionado)
+        and (not filtro_puntos or filtro_puntos in _nombre_normalizado(fila["juego"]))
     ]
 
     return render(request, "gestion/perfil/mi_perfil.html", {
@@ -137,6 +158,9 @@ def _mostrar_perfil(request, form_perfil=None, form_comentario=None, form_foto=N
         "ahora": timezone.now(),
         "historial_reciente": historial_reciente,
         "puntos_por_juego": puntos_por_juego,
+        "juegos_puntos": juegos_puntos,
+        "juego_puntos_seleccionado": juego_puntos_seleccionado,
+        "busqueda_puntos": busqueda_puntos,
         "es_jugador": es_jugador,
         "puede_solicitar_desactivacion": es_jugador and not request.user.is_staff and not request.user.is_superuser,
         "form_comentario": form_comentario,
@@ -204,6 +228,21 @@ def cancelar_inscripcion(request, inscripcion_id):
         inscripcion.save(update_fields=["inscripcion_estado", "inscripcion_reserva_hasta"])
         sincronizar_cupos_ocupados(torneo.pk)
 
+        from .notificaciones import crear_notificacion
+
+        if hay_pago_aprobado:
+            crear_notificacion(
+                request.user,
+                f"Cancelaste tu inscripción a «{torneo.torneo_nombre}». El pago quedó pendiente de devolución por administración.",
+                "warning",
+            )
+        else:
+            crear_notificacion(
+                request.user,
+                f"Cancelaste tu inscripción a «{torneo.torneo_nombre}».",
+                "info",
+            )
+
     if hay_pago_aprobado:
         messages.warning(
             request,
@@ -243,12 +282,43 @@ def clasificacion(request):
             {"requiere_login": True},
         )
 
-    ranking = obtener_ranking_por_juego()
+    ranking_completo = obtener_ranking_por_juego()
+    juegos_por_id = {
+        fila["juego_id"]: fila["juego"]
+        for fila in ranking_completo
+    }
+    juegos_ranking = [
+        {"id": juego_id, "nombre": nombre}
+        for juego_id, nombre in sorted(
+            juegos_por_id.items(),
+            key=lambda item: _nombre_normalizado(item[1]),
+        )
+    ]
+    juego_seleccionado = request.GET.get("juego", "").strip()
+    if juego_seleccionado not in {str(juego["id"]) for juego in juegos_ranking}:
+        juego_seleccionado = ""
+    busqueda = request.GET.get("q", "").strip()[:100]
+    filtro_busqueda = _nombre_normalizado(busqueda)
+    ranking = [
+        fila for fila in ranking_completo
+        if (not juego_seleccionado or str(fila["juego_id"]) == juego_seleccionado)
+        and (
+            not filtro_busqueda
+            or filtro_busqueda in _nombre_normalizado(fila["jugador"])
+            or filtro_busqueda in _nombre_normalizado(fila["usuario"].get_full_name())
+        )
+    ]
 
     return render(
         request,
         "gestion/clasificacion/clasificacion.html",
-        {"ranking": ranking, "requiere_login": False},
+        {
+            "ranking": ranking,
+            "juegos_ranking": juegos_ranking,
+            "juego_seleccionado": juego_seleccionado,
+            "busqueda": busqueda,
+            "requiere_login": False,
+        },
     )
 
 
@@ -575,6 +645,7 @@ def admin_responder_comentario(request, pk):
     comentario = get_object_or_404(
         ComentarioSugerencia.objects.select_related("usuario__perfil", "respondido_por"), pk=pk,
     )
+    tenia_respuesta = bool(comentario.respuesta)
     form = RespuestaComentarioForm(
         request.POST if request.method == "POST" else None, instance=comentario,
     )
@@ -586,6 +657,18 @@ def admin_responder_comentario(request, pk):
             comentario.fecha_respuesta = timezone.now()
             comentario.revisado = True
             comentario.save(update_fields=["respuesta", "respondido_por", "fecha_respuesta", "revisado"])
+            if not tenia_respuesta:
+                from .notificaciones import crear_notificacion
+
+                crear_notificacion(
+                    comentario.usuario,
+                    "El equipo de Mundo Cartas respondió tu comentario.",
+                    "info",
+                )
+        messages.success(
+            request,
+            "Respuesta actualizada correctamente." if tenia_respuesta else "Respuesta enviada al jugador.",
+        )
         return _volver_comentarios(request)
     filtros = request.POST.get("filtros", "") if request.method == "POST" else request.GET.get("filtros", "")
     return render(request, "gestion/comentarios/admin_responder_comentario.html", {

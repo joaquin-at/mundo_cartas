@@ -253,6 +253,16 @@ def admin_estado_jugador(request, pk, accion):
             perfil.desactivacion_solicitada_el = None
             perfil.motivo_desactivacion = ""
             perfil.save(update_fields=["desactivacion_solicitada_el", "motivo_desactivacion"])
+            from .notificaciones import crear_notificacion
+
+            mensajes_jugador = {
+                "desactivar": (
+                    "El administrador desactivó tu cuenta. Si crees que es un error, contacta a Mundo Cartas."
+                ),
+                "activar": "Tu cuenta fue reactivada y ya puedes volver a iniciar sesión.",
+                "rechazar": "El administrador rechazó tu solicitud de desactivación. Tu cuenta sigue activa.",
+            }
+            crear_notificacion(jugador, mensajes_jugador[accion], "info")
         mensajes = {
             "desactivar": "Cuenta desactivada. Su historial se conserva.",
             "activar": "Cuenta reactivada correctamente.",
@@ -283,6 +293,23 @@ def solicitar_desactivacion(request):
             perfil.desactivacion_solicitada_el = timezone.now()
             perfil.motivo_desactivacion = form.cleaned_data["motivo"]
             perfil.save(update_fields=["desactivacion_solicitada_el", "motivo_desactivacion"])
+            from .notificaciones import crear_notificacion
+
+            crear_notificacion(
+                request.user,
+                "Tu solicitud para desactivar la cuenta fue enviada al administrador.",
+                "info",
+            )
+            administradores = get_user_model().objects.filter(
+                perfil__rol__nombre="Administrador",
+                is_active=True,
+            )
+            for administrador in administradores.iterator():
+                crear_notificacion(
+                    administrador,
+                    f"{request.user.username} solicitó desactivar su cuenta.",
+                    "info",
+                )
             messages.success(request, "Solicitud enviada. Tu cuenta seguirá activa hasta que el administrador la revise.")
     return redirect("mi_perfil")
 

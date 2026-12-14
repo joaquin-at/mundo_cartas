@@ -45,7 +45,6 @@
             {% for torneo in torneos %}
             <li class="liga-evento {% if torneo_seleccionado.pk == torneo.pk %}is-selected{% endif %} {% if torneo.torneo_estado == 'Finalizado' %}is-finished{% endif %}">
                 <a href="?torneo={{ torneo.pk }}" aria-current="{% if torneo_seleccionado.pk == torneo.pk %}page{% else %}false{% endif %}">
-                    <span class="liga-evento-indicador" aria-hidden="true"></span>
                     <span class="liga-evento-contenido">
                         <strong>{{ torneo.torneo_nombre }}</strong>
                         <small>{{ torneo.torneo_inicio|date:"d M Y · H:i" }}</small>

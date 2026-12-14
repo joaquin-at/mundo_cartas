@@ -147,6 +147,14 @@ def confirmar_inscripcion_gratuita(usuario, torneo_id):
 
         sincronizar_cupos_ocupados(torneo.pk)
 
+        from gestion.notificaciones import crear_notificacion
+
+        crear_notificacion(
+            usuario,
+            f"Tu inscripción al torneo «{torneo.torneo_nombre}» quedó confirmada.",
+            "success",
+        )
+
         return inscripcion
 
 

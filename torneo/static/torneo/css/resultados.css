@@ -4,6 +4,75 @@
     min-width: 0;
 }
 
+.puntuacion-config-panel,
+.resultado-edicion-panel {
+    display: grid;
+    gap: 18px;
+    max-width: 1120px;
+    padding: clamp(22px, 3vw, 36px);
+}
+
+.puntuacion-config-panel h2 { margin: 0; font-size: clamp(24px, 2.5vw, 30px); }
+.puntuacion-config-panel > p { margin: -8px 0 0; color: #626873; line-height: 1.6; }
+
+.resultado-formulario { display: grid; gap: 18px; }
+.resultado-formulario-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 20px;
+}
+
+.resultado-campo { display: grid; align-content: start; gap: 8px; min-width: 0; }
+.resultado-campo label { color: #262930; font-size: 14px; font-weight: 600; }
+.resultado-campo .torneo-input { width: 100%; min-height: 48px; }
+.resultado-campo .form-error { margin: 0; }
+
+.resultado-formulario-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 2px;
+}
+
+.resultado-formulario-acciones .button { min-height: 46px; }
+.resultado-edicion { display: grid; gap: 22px; min-width: 0; }
+.resultado-edicion .admin-page-heading { margin: 0; }
+.resultado-edicion .admin-page-heading h1 { margin-bottom: 12px; }
+.resultado-edicion-meta { display: grid; gap: 8px; }
+.resultado-edicion-meta p { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; color: #626873; }
+.resultado-edicion-meta strong { min-width: 70px; color: #30333a; font-weight: 600; }
+
+.resultado-participacion {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: fit-content;
+    max-width: 100%;
+    padding: 13px 16px;
+    border: 1px solid #dfe2d2;
+    border-radius: 11px;
+    background: #f5f7ef;
+    color: #24262c;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.resultado-participacion input { width: 18px; height: 18px; margin: 0; accent-color: #202124; }
+.resultado-formulario .errorlist { margin: 0; padding: 10px 14px 10px 34px; border: 1px solid #ebcaca; border-radius: 9px; background: #fff3f2; color: #8f2020; }
+
+.puntuacion-config-panel .button:focus-visible,
+.resultado-edicion-panel .button:focus-visible {
+    outline: 3px solid #4e6b13;
+    outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+    .resultado-formulario-grid { grid-template-columns: minmax(0, 1fr); }
+    .resultado-formulario-acciones { align-items: stretch; flex-direction: column; }
+    .resultado-formulario-acciones .button { width: 100%; text-align: center; }
+}
+
 .resultados-cabecera {
     display: flex;
     flex-wrap: wrap;

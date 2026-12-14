@@ -1,4 +1,8 @@
 {% extends "gestion/base_admin.html" %}
+{% load static %}
+{% block estilos_extra %}
+<link rel="stylesheet" href="{% static 'torneo/css/resultados.css' %}?v=20261213-2">
+{% endblock %}
 {% block titulo_pagina %}
 Configurar puntuación
 {% endblock %}
@@ -13,18 +17,18 @@ Configurar puntuación
     </p>
 </section>
 
-<section class="panel panel-pad">
+<section class="panel panel-pad puntuacion-config-panel">
     <h2>{{ regla.nombre }}</h2>
     <p>
         Los cambios se aplicarán a los nuevos resultados.
         Los resultados anteriores conservarán su regla original.
     </p>
 
-    <form method="post">
+    <form method="post" class="resultado-formulario puntuacion-formulario">
         {% csrf_token %}
         {{ form.non_field_errors }}
         {% for campo in form %}
-            <div class="torneo-campo">
+            <div class="torneo-campo resultado-campo">
                 <label for="{{ campo.id_for_label }}">
                     {{ campo.label }}
                 </label>
@@ -36,7 +40,7 @@ Configurar puntuación
             </div>
         {% endfor %}
 
-        <div class="admin-acciones">
+        <div class="admin-acciones resultado-formulario-acciones">
             <button type="submit" class="button button-primary">
                 Guardar cambios
             </button>

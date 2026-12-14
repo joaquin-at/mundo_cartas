@@ -9,7 +9,7 @@
     {% include "gestion/componentes/fuentes.html" %}
 
     <link rel="stylesheet" href="{% static 'gestion/recursos/css/main.css' %}?v=20261212-12">
-    <link rel="stylesheet" href="{% static 'gestion/recursos/css/perfil/perfil-jugador.css' %}?v=20261212-10">
+    <link rel="stylesheet" href="{% static 'gestion/recursos/css/perfil/perfil-jugador.css' %}?v=20261213-1">
     <link rel="stylesheet" href="{% static 'gestion/recursos/css/componentes/navbar.css' %}?v=20261212-2">
     <link rel="stylesheet" href="{% static 'gestion/recursos/css/administracion/usuarios.css' %}?v=20261122-1">
     <link rel="stylesheet" href="{% static 'gestion/recursos/css/administracion/jugadores.css' %}">
@@ -351,6 +351,28 @@
                     <h2>Mis puntos por juego</h2>
                 </div>
             </div>
+
+            <form class="ranking-filtros" method="get" action="{% url 'mi_perfil' %}#mis-puntos">
+                <div class="ranking-filtro-campo">
+                    <label for="filtro-juego-puntos">Juego</label>
+                    <select id="filtro-juego-puntos" name="juego_puntos">
+                        <option value="">Todos mis juegos</option>
+                        {% for juego in juegos_puntos %}
+                        <option value="{{ juego.id }}" {% if juego_puntos_seleccionado == juego.id|stringformat:"s" %}selected{% endif %}>{{ juego.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="ranking-filtro-campo">
+                    <label for="busqueda-puntos">Buscar juego</label>
+                    <input id="busqueda-puntos" type="search" name="buscar_puntos" value="{{ busqueda_puntos }}" maxlength="100" placeholder="Nombre del juego">
+                </div>
+                <div class="ranking-filtro-acciones">
+                    <button class="button button-primary" type="submit">Filtrar</button>
+                    {% if juego_puntos_seleccionado or busqueda_puntos %}
+                    <a class="button button-secondary" href="{% url 'mi_perfil' %}#mis-puntos">Limpiar</a>
+                    {% endif %}
+                </div>
+            </form>
 
             <div class="table-wrap">
                 <table class="ranking-table">
