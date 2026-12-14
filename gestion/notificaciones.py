@@ -1,6 +1,4 @@
 from django.contrib.auth.decorators import login_required
-from django.contrib.messages import constants
-from django.contrib.messages.storage.fallback import FallbackStorage
 from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import redirect
@@ -13,33 +11,27 @@ from .models import Notificacion
 LIMITE_NOTIFICACIONES = 20
 
 
-class MensajesConHistorial(FallbackStorage):
-    def add(self, level, message, extra_tags=""):
-        if not message or int(level) < self.level:
-            return
-        super().add(level, message, extra_tags)
-        if not self.request.user.is_authenticated:
-            return
+def crear_notificacion(usuario, mensaje, tipo="info"):
+    """Guarda un aviso importante dirigido a una persona."""
+    if not usuario or not usuario.is_authenticated:
+        return None
 
-        tipo = {
-            constants.SUCCESS: "success",
-            constants.ERROR: "error",
-            constants.WARNING: "warning",
-        }.get(int(level), "info")
-        with transaction.atomic():
-            Notificacion.objects.create(
-                usuario=self.request.user,
-                mensaje=str(message),
-                tipo=tipo,
-            )
-            antiguas = list(
-                Notificacion.objects.filter(usuario=self.request.user)
-                .values_list("pk", flat=True)[LIMITE_NOTIFICACIONES:]
-            )
-            if antiguas:
-                Notificacion.objects.filter(
-                    usuario=self.request.user, pk__in=antiguas,
-                ).delete()
+    with transaction.atomic():
+        notificacion = Notificacion.objects.create(
+            usuario=usuario,
+            mensaje=str(mensaje),
+            tipo=tipo,
+        )
+        antiguas = list(
+            Notificacion.objects.filter(usuario=usuario)
+            .values_list("pk", flat=True)[LIMITE_NOTIFICACIONES:]
+        )
+        if antiguas:
+            Notificacion.objects.filter(
+                usuario=usuario,
+                pk__in=antiguas,
+            ).delete()
+    return notificacion
 
 
 def notificaciones_navbar(request):

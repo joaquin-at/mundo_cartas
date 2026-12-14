@@ -77,9 +77,6 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'mundoCartas.wsgi.application'
 
-MESSAGE_STORAGE = 'gestion.notificaciones.MensajesConHistorial'
-
-
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
