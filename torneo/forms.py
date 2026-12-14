@@ -166,6 +166,14 @@ class ConfirmarEliminarTorneoForm(forms.Form):
     )
 
 
+class ConfirmarEliminarLigaForm(forms.Form):
+    confirmar_eliminacion = forms.BooleanField(
+        label="Confirmo que deseo eliminar definitivamente esta liga vacía.",
+        required=True,
+        error_messages={"required": "Debes confirmar la eliminación definitiva de la liga."},
+    )
+
+
 class AsistenciaForm(forms.Form):
     asistencia = forms.ChoiceField(choices=[
         ("Presente", "Presente"),
@@ -191,6 +199,14 @@ class ResultadoTorneoForm(forms.ModelForm):
             "empates": "Empates",
             "derrotas": "Derrotas",
             "posicion_final": "Posición final",
+        }
+
+        widgets = {
+            "participo": forms.CheckboxInput(),
+            "victorias": forms.NumberInput(attrs={"class": "torneo-input", "min": "0"}),
+            "empates": forms.NumberInput(attrs={"class": "torneo-input", "min": "0"}),
+            "derrotas": forms.NumberInput(attrs={"class": "torneo-input", "min": "0"}),
+            "posicion_final": forms.NumberInput(attrs={"class": "torneo-input", "min": "1"}),
         }
     
     def clean(self):
@@ -231,4 +247,10 @@ class ReglaPuntuacionTorneoForm(forms.ModelForm):
             "puntos_victoria": "Puntos por victoria",
             "puntos_empate": "Puntos por empate",
             "puntos_derrota": "Puntos por derrota",
+        }
+
+        widgets = {
+            "puntos_victoria": forms.NumberInput(attrs={"class": "torneo-input", "min": "0"}),
+            "puntos_empate": forms.NumberInput(attrs={"class": "torneo-input", "min": "0"}),
+            "puntos_derrota": forms.NumberInput(attrs={"class": "torneo-input", "min": "0"}),
         }

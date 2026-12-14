@@ -1,0 +1,44 @@
+{% extends "gestion/base_admin.html" %}
+{% load static %}
+{% block estilos_extra %}
+<link rel="stylesheet" href="{% static 'torneo/css/administrar-ligas.css' %}?v=20261213-2">
+{% endblock %}
+{% block titulo_pagina %}Eliminar liga{% endblock %}
+{% block contenido %}
+
+<main class="liga-eliminar">
+<section class="admin-page-heading">
+    <span class="eyebrow">GESTIÓN DE LIGAS</span>
+    <h1>Eliminar liga</h1>
+</section>
+
+<section class="panel panel-pad liga-eliminar-panel">
+    <h2>{{ liga.liga_nombre }}</h2>
+    {% if bloqueada %}
+        <div class="liga-eliminar-aviso" role="alert">
+            <strong>Esta liga conserva su historial.</strong>
+            <p>Tiene torneos asociados, por lo que no se puede eliminar. Puedes editarla y marcarla como inactiva.</p>
+        </div>
+        <div class="admin-acciones">
+            <a class="button button-primary" href="{% url 'admin_editar_liga' liga.pk %}">Editar liga</a>
+            <a class="button button-secondary" href="{% url 'admin_listar_ligas' %}">Volver a ligas</a>
+        </div>
+    {% else %}
+        <p class="liga-eliminar-descripcion">Esta liga no tiene torneos asociados. Si la eliminas, no podrás recuperarla desde la aplicación.</p>
+        <form method="post" class="liga-eliminar-form">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            <label class="liga-eliminar-confirmacion" for="{{ form.confirmar_eliminacion.id_for_label }}">
+                {{ form.confirmar_eliminacion }}
+                <span>{{ form.confirmar_eliminacion.label }}</span>
+            </label>
+            {% for error in form.confirmar_eliminacion.errors %}<p class="form-error" role="alert">{{ error }}</p>{% endfor %}
+            <div class="admin-acciones liga-eliminar-acciones">
+                <button class="button button-danger" type="submit">Eliminar liga definitivamente</button>
+                <a class="button button-secondary" href="{% url 'admin_listar_ligas' %}">Volver sin cambios</a>
+            </div>
+        </form>
+    {% endif %}
+</section>
+</main>
+{% endblock %}

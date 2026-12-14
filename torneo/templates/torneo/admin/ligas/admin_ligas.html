@@ -2,7 +2,7 @@
 {% load static %}
 {% block titulo_pagina %}Administrar ligas{% endblock %}
 {% block estilos_extra %}
-<link rel="stylesheet" href="{% static 'torneo/css/administrar-ligas.css' %}?v=20261211-1">
+<link rel="stylesheet" href="{% static 'torneo/css/administrar-ligas.css' %}?v=20261213-1">
 {% endblock %}
 {% block contenido %}
 
@@ -68,7 +68,13 @@
                     <a class="button button-secondary" href="{% url 'admin_detalle_liga' liga.pk %}" aria-label="Ver cronología y resultados de {{ liga.liga_nombre }}">Cronología y resultados</a>
                     <a class="button button-secondary" href="{% url 'admin_listar_torneos' %}?liga={{ liga.pk }}" aria-label="Ver torneos de {{ liga.liga_nombre }}">Ver torneos</a>
                     <a class="button button-secondary" href="{% url 'admin_listar_torneos' %}?asociar_liga={{ liga.pk }}" aria-label="Asociar un torneo a {{ liga.liga_nombre }}">Asociar torneo</a>
+                    {% if liga.total_torneos == 0 %}
+                    <a class="button button-danger" href="{% url 'admin_eliminar_liga' liga.pk %}" aria-label="Eliminar liga vacía {{ liga.liga_nombre }}">Eliminar liga</a>
+                    {% endif %}
                 </div>
+                {% if liga.total_torneos > 0 %}
+                <p class="liga-historial-protegido">Tiene torneos asociados; se conserva su historial.</p>
+                {% endif %}
             </article>
         {% empty %}
             <div class="panel panel-pad ligas-vacio">

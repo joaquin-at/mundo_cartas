@@ -19,6 +19,7 @@ urlpatterns = [
     path("administrar/resultados/<int:pk>/inscripcion/<int:inscripcion_id>/", resultados.admin_registrar_resultado, name="admin_registrar_resultado"),
 
     path("administrar/ligas/<int:liga_id>/torneos/<int:torneo_id>/puntajes/", ligas.admin_puntajes_liga, name="admin_puntajes_liga"),
+    path("administrar/ligas/<int:pk>/eliminar/", ligas.admin_eliminar_liga, name="admin_eliminar_liga"),
     path("administrar/ligas/<int:pk>/", ligas.admin_detalle_liga, name="admin_detalle_liga"),
     path("administrar/ligas/<int:pk>/clasificacion/", ligas.admin_clasificacion_liga, name="admin_clasificacion_liga"),
     path("administrar/puntuacion/", puntuacion.admin_configurar_puntuacion, name="admin_configurar_puntuacion"),
