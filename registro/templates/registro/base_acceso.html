@@ -8,7 +8,7 @@
 
     <link
         rel="stylesheet"
-        href="{% static 'gestion/recursos/css/acceso/login.css' %}?v=20261211-1"
+        href="{% static 'gestion/recursos/css/acceso/login.css' %}?v=20261213-2"
     >
 </head>
 <body class="access-page">
@@ -35,7 +35,26 @@
                 {% for field in form %}
                     <div class="grupo-input">
                         <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
-                        {{ field }}
+                        {% if field.field.widget.input_type == "password" %}
+                            <div class="password-control">
+                                {{ field }}
+                                <button
+                                    class="password-toggle"
+                                    type="button"
+                                    data-password-toggle
+                                    aria-controls="{{ field.id_for_label }}"
+                                    aria-label="Mostrar contraseña"
+                                    aria-pressed="false"
+                                >
+                                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                </button>
+                            </div>
+                        {% else %}
+                            {{ field }}
+                        {% endif %}
                         {% if field.help_text %}
                             <div class="ayuda-campo">
                                 {{ field.help_text }}
@@ -60,5 +79,6 @@
             </div>
         </section>
     </main>
+    <script src="{% static 'gestion/recursos/js/mostrar-contrasena.js' %}?v=20261213-2" defer></script>
 </body>
 </html>
