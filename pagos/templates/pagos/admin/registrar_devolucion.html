@@ -1,52 +1,75 @@
 {% extends "gestion/base_admin.html" %}
+{% load static %}
+
+{% block estilos_extra %}
+<link rel="stylesheet" href="{% static 'pagos/css/registrar-devolucion.css' %}?v=20261213-1">
+{% endblock %}
 
 {% block titulo_pagina %}Registrar devolución{% endblock %}
 
 {% block contenido %}
+<main class="devolucion-admin">
 <section class="admin-page-heading">
     <span class="eyebrow">ADMINISTRACIÓN DE PAGOS</span>
     <h1>Registrar devolución</h1>
     <p>Pago #{{ pago.pk }} · {{ pago.pago_venta.detalle.detalle_inscripcion.inscripcion_torneo.torneo_nombre }}</p>
 </section>
 
-<section class="panel panel-pad">
-    <h2>Datos del pago</h2>
-    <p><strong>Jugador:</strong> {{ pago.pago_venta.venta_usuario.username }}</p>
-    <p><strong>Monto a devolver:</strong> ${{ pago.pago_monto|floatformat:0 }}</p>
-    <p><strong>Orden Webpay:</strong> {{ pago.pago_orden_compra }}</p>
-    <p><strong>Código de autorización:</strong> {{ pago.pago_codigo_autorizacion|default:"No registrado" }}</p>
+<section class="panel panel-pad devolucion-panel">
+    <div class="devolucion-seccion-cabecera">
+        <div>
+            <span class="eyebrow">RESUMEN</span>
+            <h2>Datos del pago</h2>
+        </div>
+        <span class="devolucion-pago-id">Pago #{{ pago.pk }}</span>
+    </div>
+    <dl class="devolucion-datos">
+        <div><dt>Jugador</dt><dd>{{ pago.pago_venta.venta_usuario.username }}</dd></div>
+        <div><dt>Monto a devolver</dt><dd>${{ pago.pago_monto|floatformat:0 }}</dd></div>
+        <div><dt>Orden Webpay</dt><dd>{{ pago.pago_orden_compra }}</dd></div>
+        <div><dt>Código de autorización</dt><dd>{{ pago.pago_codigo_autorizacion|default:"No registrado" }}</dd></div>
+    </dl>
 
     {% if puede_devolver %}
-    <p>
+    <div class="devolucion-instruccion">
+        <strong>Antes de continuar</strong>
+        <p>
         Esta pantalla solo registra la devolución. Primero realiza la devolución
         completa en Transbank y luego ingresa aquí el comprobante.
-    </p>
+        </p>
+    </div>
 
-    <form method="post">
+    <form method="post" class="devolucion-formulario">
         {% csrf_token %}
 
-        <div class="form-field">
+        <div class="devolucion-campo">
             {{ form.referencia.label_tag }}
             {{ form.referencia }}
-            {% if form.referencia.help_text %}<small>{{ form.referencia.help_text }}</small>{% endif %}
-            {{ form.referencia.errors }}
+            {% if form.referencia.help_text %}<small class="devolucion-ayuda">{{ form.referencia.help_text }}</small>{% endif %}
+            {% for error in form.referencia.errors %}<small class="form-error" role="alert">{{ error }}</small>{% endfor %}
         </div>
 
-        <div class="form-field">
+        <label class="devolucion-confirmacion" for="{{ form.confirmar.id_for_label }}">
             {{ form.confirmar }}
-            {{ form.confirmar.label_tag }}
-            {{ form.confirmar.errors }}
-        </div>
+            <span>{{ form.confirmar.label }}</span>
+        </label>
+        {% for error in form.confirmar.errors %}<small class="form-error" role="alert">{{ error }}</small>{% endfor %}
 
-        <button class="button button-primary" type="submit">Guardar devolución</button>
-        <a class="button button-secondary" href="{% url 'admin_incidencias_pagos' %}">Volver</a>
+        <div class="admin-acciones devolucion-acciones">
+            <button class="button button-primary" type="submit">Guardar devolución</button>
+            <a class="button button-secondary" href="{% url 'admin_incidencias_pagos' %}">Volver</a>
+        </div>
     </form>
     {% else %}
-    <p>
+    <div class="devolucion-instruccion devolucion-instruccion-error" role="alert">
+        <strong>No se puede registrar la devolución</strong>
+        <p>
         No se puede registrar una devolución porque Transbank no confirma
         una autorización aprobada para este pago.
-    </p>
+        </p>
+    </div>
     <a class="button button-secondary" href="{% url 'admin_incidencias_pagos' %}">Volver a incidencias</a>
     {% endif %}
 </section>
+</main>
 {% endblock %}

@@ -1,0 +1,105 @@
+.devolucion-admin {
+    display: grid;
+    gap: 22px;
+    min-width: 0;
+}
+
+.devolucion-admin .admin-page-heading { margin: 0; }
+.devolucion-admin .admin-page-heading h1 { margin-bottom: 8px; }
+.devolucion-admin .admin-page-heading p { margin: 0; color: #626873; }
+
+.devolucion-panel {
+    display: grid;
+    gap: 22px;
+    max-width: 1100px;
+    min-width: 0;
+    padding: clamp(22px, 3vw, 34px);
+}
+
+.devolucion-seccion-cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.devolucion-seccion-cabecera h2 {
+    margin: 5px 0 0;
+    font-size: clamp(24px, 2.5vw, 30px);
+}
+
+.devolucion-pago-id {
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: #f0f0f2;
+    color: #40434a;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.devolucion-datos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+}
+
+.devolucion-datos > div {
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid #e1e2e6;
+    border-radius: 11px;
+    background: #f8f8f9;
+}
+
+.devolucion-datos dt { margin-bottom: 5px; color: #68707c; font-size: 13px; }
+.devolucion-datos dd { margin: 0; color: #17181b; font-weight: 600; overflow-wrap: anywhere; }
+
+.devolucion-instruccion {
+    padding: 16px 18px;
+    border: 1px solid #dce5c7;
+    border-radius: 11px;
+    background: #f3f6eb;
+    color: #30362a;
+    line-height: 1.6;
+}
+
+.devolucion-instruccion strong { display: block; margin-bottom: 4px; }
+.devolucion-instruccion p { margin: 0; color: #626873; }
+.devolucion-instruccion-error { border-color: #ebcaca; background: #fff3f2; color: #791e1e; }
+
+.devolucion-formulario { display: grid; gap: 16px; }
+.devolucion-campo { display: grid; gap: 8px; }
+.devolucion-campo label { color: #24262c; font-size: 14px; font-weight: 600; }
+.devolucion-campo .torneo-input { width: 100%; min-height: 48px; }
+.devolucion-ayuda { color: #68707c; font-size: 13px; line-height: 1.5; }
+.devolucion-confirmacion {
+    display: grid;
+    grid-template-columns: 19px minmax(0, 1fr);
+    align-items: start;
+    gap: 11px;
+    max-width: 760px;
+    padding: 14px 16px;
+    border: 1px solid #e1e2e6;
+    border-radius: 11px;
+    background: #fafafa;
+    color: #30333a;
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+.devolucion-confirmacion input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: #202124; }
+.devolucion-acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 2px; }
+.devolucion-admin .form-error { color: #a52626; }
+
+.devolucion-admin .button:focus-visible {
+    outline: 3px solid #4e6b13;
+    outline-offset: 3px;
+}
+
+@media (max-width: 650px) {
+    .devolucion-datos { grid-template-columns: minmax(0, 1fr); }
+    .devolucion-acciones { align-items: stretch; flex-direction: column; }
+    .devolucion-acciones .button { width: 100%; text-align: center; }
+}
