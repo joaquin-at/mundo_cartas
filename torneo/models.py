@@ -57,6 +57,34 @@ class Liga(models.Model):
                 "liga_fin": "La fecha de fin no puede ser anterior a la fecha de inicio.",
             })
 
+        if self.pk:
+            torneos = self.torneos.all()
+            errores = {}
+
+            if self.liga_juego_id and torneos.exclude(
+                torneo_juego_id=self.liga_juego_id,
+            ).exists():
+                errores["liga_juego"] = (
+                    "El juego de la liga debe coincidir con el de todos sus torneos asociados."
+                )
+
+            if self.liga_inicio and torneos.filter(
+                torneo_inicio__date__lt=self.liga_inicio,
+            ).exists():
+                errores["liga_inicio"] = (
+                    "La fecha de inicio no puede ser posterior a la de un torneo asociado."
+                )
+
+            if self.liga_fin and torneos.filter(
+                torneo_inicio__date__gt=self.liga_fin,
+            ).exists():
+                errores["liga_fin"] = (
+                    "La fecha de fin no puede ser anterior a la de un torneo asociado."
+                )
+
+            if errores:
+                raise ValidationError(errores)
+
     def __str__(self):
         return self.liga_nombre
 
