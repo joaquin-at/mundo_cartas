@@ -6,6 +6,8 @@ from django.contrib.auth.models import User
 from django.utils import timezone
 
 # Create your models here.
+MAX_TORNEOS_POR_LIGA = 8
+
 
 class Juego(models.Model):
     TIPOS = [
@@ -78,6 +80,11 @@ class Torneo(models.Model):
     torneo_precio = models.PositiveIntegerField()
     torneo_cupoMaximo = models.PositiveIntegerField(
         validators=[MinValueValidator(1)]
+    )
+    torneo_rondas = models.PositiveSmallIntegerField(
+        blank=True,
+        null=True,
+        validators=[MinValueValidator(1)],
     )
     torneo_cuposOcupados = models.PositiveIntegerField(default=0)
     torneo_estado = models.CharField(
@@ -152,10 +159,57 @@ class Torneo(models.Model):
     def clean(self):
         super().clean()
 
+        liga_guardada_id = None
+        if self.pk:
+            liga_guardada_id = Torneo.objects.filter(pk=self.pk).values_list(
+                "torneo_liga_id",
+                flat=True,
+            ).first()
+            if (
+                liga_guardada_id is not None
+                and liga_guardada_id != self.torneo_liga_id
+            ):
+                raise ValidationError({
+                    "torneo_liga": (
+                        "Un torneo que ya está asociado a una liga no puede "
+                        "cambiarse a otra liga ni quedar sin asociación."
+                    ),
+                })
+        if self.torneo_liga_id and liga_guardada_id is None:
+            torneos_asociados = Torneo.objects.filter(
+                torneo_liga_id=self.torneo_liga_id,
+            ).exclude(pk=self.pk).count()
+            if torneos_asociados >= MAX_TORNEOS_POR_LIGA:
+                raise ValidationError({
+                    "torneo_liga": (
+                        "Una liga puede tener como máximo "
+                        f"{MAX_TORNEOS_POR_LIGA} torneos asociados."
+                    ),
+                })
+
         if self.torneo_estado not in self.estados_permitidos:
             raise ValidationError({
                 "torneo_estado": "El estado seleccionado no está permitido para este torneo.",
             })
+
+        if self.pk and self.torneo_rondas is not None:
+            resultados = ResultadoTorneo.objects.filter(
+                inscripcion__inscripcion_torneo_id=self.pk,
+                participo=True,
+            ).values("victorias", "empates", "derrotas")
+            for resultado in resultados:
+                total_resultados = (
+                    resultado["victorias"]
+                    + resultado["empates"]
+                    + resultado["derrotas"]
+                )
+                if total_resultados > self.torneo_rondas:
+                    raise ValidationError({
+                        "torneo_rondas": (
+                            "No puedes reducir las rondas por debajo de los "
+                            "resultados que ya están registrados."
+                        ),
+                    })
 
         self.torneo_nombre = " ".join((self.torneo_nombre or "").split())
         if not self.torneo_nombre:
@@ -351,6 +405,11 @@ class Inscripcion(models.Model):
             )
 
 class ResultadoTorneo(models.Model):
+    torneo = models.ForeignKey(
+        "torneo.Torneo",
+        on_delete=models.PROTECT,
+        related_name="resultados",
+    )
     inscripcion = models.OneToOneField(
         "torneo.Inscripcion",
         on_delete=models.PROTECT,
@@ -386,6 +445,22 @@ class ResultadoTorneo(models.Model):
         blank=True,
     )
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["torneo", "posicion_final"],
+                condition=Q(posicion_final__isnull=False),
+                name="unique_torneo_posicion",
+            ),
+        ]
+
+    def save(self, *args, **kwargs):
+        if self.inscripcion_id:
+            self.torneo_id = Inscripcion.objects.filter(
+                pk=self.inscripcion_id,
+            ).values_list("inscripcion_torneo_id", flat=True).first()
+        super().save(*args, **kwargs)
+
     def _puntos_para_validar_posicion(self):
         puntos_victoria = self.puntos_victoria_aplicados
         puntos_empate = self.puntos_empate_aplicados
@@ -412,13 +487,44 @@ class ResultadoTorneo(models.Model):
 
     def clean(self):
         super().clean()
+        inscripcion = None
+        if self.inscripcion_id:
+            inscripcion = Inscripcion.objects.select_related(
+                "inscripcion_torneo",
+            ).filter(pk=self.inscripcion_id).first()
+
+            if inscripcion:
+                if self.torneo_id is None:
+                    self.torneo_id = inscripcion.inscripcion_torneo_id
+                elif self.torneo_id != inscripcion.inscripcion_torneo_id:
+                    raise ValidationError({
+                        "torneo": "El torneo debe coincidir con el torneo de la inscripción.",
+                    })
+
+            if self.participo and inscripcion:
+                rondas = inscripcion.inscripcion_torneo.torneo_rondas
+                if rondas is not None:
+                    resultados_registrados = (
+                        (self.victorias or 0)
+                        + (self.empates or 0)
+                        + (self.derrotas or 0)
+                    )
+                    if resultados_registrados > rondas:
+                        raise ValidationError({
+                            "victorias": (
+                                "La suma de victorias, empates y derrotas no puede "
+                                f"superar las {rondas} rondas de este torneo."
+                            ),
+                        })
+
         if self.posicion_final is None:
             return
         if self.posicion_final < 1:
             raise ValidationError({
                 "posicion_final": "La posición final debe ser mayor que cero.",
             })
-        inscripcion = Inscripcion.objects.filter(pk=self.inscripcion_id).first()
+        if inscripcion is None:
+            inscripcion = Inscripcion.objects.filter(pk=self.inscripcion_id).first()
         if inscripcion is None:
             return
         jugadores_confirmados = Inscripcion.objects.filter(

@@ -2,7 +2,7 @@ from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
@@ -149,13 +149,19 @@ def admin_registrar_resultado(request, pk, inscripcion_id):
             )
         else:
             resultado.puntos_torneo_guardados = None
-        resultado.save()
-
-        messages.success(
-            request,
-            "Resultado guardado correctamente.",
-        )
-        return redirect("admin_resultados_detalle", pk=torneo.pk)
+        try:
+            resultado.save()
+        except IntegrityError:
+            form.add_error(
+                "posicion_final",
+                "Esa posición ya está asignada a otro jugador de este torneo.",
+            )
+        else:
+            messages.success(
+                request,
+                "Resultado guardado correctamente.",
+            )
+            return redirect("admin_resultados_detalle", pk=torneo.pk)
     return render(request, "torneo/admin/resultados/admin_resultado_form.html", {
         "torneo": torneo,
         "inscripcion": inscripcion,

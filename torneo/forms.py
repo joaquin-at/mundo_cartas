@@ -14,6 +14,7 @@ class TorneoForm(forms.ModelForm):
             "torneo_inicio",
             "torneo_precio",
             "torneo_cupoMaximo",
+            "torneo_rondas",
             "torneo_estado",
             "torneo_juego",
             "torneo_liga",
@@ -24,12 +25,14 @@ class TorneoForm(forms.ModelForm):
             "torneo_inicio": "Fecha y hora",
             "torneo_precio": "Precio de inscripción",
             "torneo_cupoMaximo": "Cupo máximo",
+            "torneo_rondas": "Cantidad de rondas",
             "torneo_estado": "Estado",
             "torneo_juego": "Juego",
             "torneo_liga": "Liga (opcional)",
         }
 
         help_texts = {
+            "torneo_rondas": "Opcional. Si indicas las rondas, se limita la suma de victorias, empates y derrotas a ese número.",
             "torneo_liga": "Al asociarlo a una liga, la fecha del torneo debe estar dentro de las fechas de inicio y fin de esa liga.",
         }
 
@@ -38,6 +41,7 @@ class TorneoForm(forms.ModelForm):
                 format="%Y-%m-%dT%H:%M",
                 attrs={"type": "datetime-local"}
             ),
+            "torneo_rondas": forms.NumberInput(attrs={"min": 1, "step": 1}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -182,6 +186,19 @@ class AsistenciaForm(forms.Form):
 
 
 class ResultadoTorneoForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        inscripcion_id = getattr(self.instance, "inscripcion_id", None)
+        inscripcion = self.instance.inscripcion if inscripcion_id else None
+        if inscripcion:
+            rondas = inscripcion.inscripcion_torneo.torneo_rondas
+            if rondas:
+                texto = f"No puedes registrar más de {rondas} resultados en total."
+            else:
+                texto = "El torneo no tiene límite de resultados por rondas."
+            for campo in ("victorias", "empates", "derrotas"):
+                self.fields[campo].help_text = texto
+
     class Meta:
         model = ResultadoTorneo
 

@@ -9,8 +9,19 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
 from ..forms import ConfirmarEliminarLigaForm, LigaForm, PuntajeLigaForm
-from ..models import Inscripcion, Juego, Liga, PuntajeLiga, ResultadoTorneo, Torneo
-from ..services import obtener_clasificacion_liga
+from ..models import (
+    MAX_TORNEOS_POR_LIGA,
+    Inscripcion,
+    Juego,
+    Liga,
+    PuntajeLiga,
+    Torneo,
+)
+from ..services import (
+    CUPOS_PLAYOFF_LIGA,
+    obtener_clasificacion_liga,
+    obtener_clasificados_playoff,
+)
 from .permisos import administrador_requerido
 
 @administrador_requerido
@@ -53,6 +64,7 @@ def admin_listar_ligas(request):
             "estados": Liga.ESTADOS,
             "busqueda": busqueda,
             "filtros": urlencode(filtros),
+            "max_torneos_liga": MAX_TORNEOS_POR_LIGA,
         },
     )
 
@@ -164,19 +176,11 @@ def admin_detalle_liga(request, pk):
         )
     )
 
-    clasificados = list(
-        ResultadoTorneo.objects.filter(
-            inscripcion__inscripcion_torneo__torneo_liga=liga,
-            inscripcion__inscripcion_torneo__torneo_estado="Finalizado",
-            inscripcion__inscripcion_estado="Confirmada",
-            participo=True,
-            posicion_final=1,
-        ).select_related(
-            "inscripcion__inscripcion_usuario__perfil",
-            "inscripcion__inscripcion_torneo",
-        ).order_by("inscripcion__inscripcion_torneo__torneo_inicio")
-    )
+    clasificados = obtener_clasificados_playoff(liga)
     clasificacion = obtener_clasificacion_liga(liga)
+    inscripciones_clasificadas = {
+        resultado.inscripcion_id for resultado in clasificados
+    }
     clasificados_por_torneo = {
         resultado.inscripcion.inscripcion_torneo_id: resultado.inscripcion.inscripcion_usuario
         for resultado in clasificados
@@ -218,6 +222,9 @@ def admin_detalle_liga(request, pk):
                 "resultado_torneo_nuevo",
                 None,
             )
+            inscripcion.clasificado_playoff = (
+                inscripcion.pk in inscripciones_clasificadas
+            )
             participantes.append(inscripcion)
         participantes.sort(
             key=lambda inscripcion: (
@@ -250,6 +257,9 @@ def admin_detalle_liga(request, pk):
             "torneo_seleccionado": torneo_seleccionado,
             "clasificados": clasificados,
             "clasificados_count": len(clasificados),
+            "cupos_playoff": CUPOS_PLAYOFF_LIGA,
+            "max_torneos_liga": MAX_TORNEOS_POR_LIGA,
+            "total_torneos_liga": len(torneos),
             "clasificacion": clasificacion,
             "torneos_finalizados_count": sum(
                 torneo.torneo_estado == "Finalizado" for torneo in torneos

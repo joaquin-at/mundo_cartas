@@ -120,16 +120,19 @@ USE_TZ = True
 
 # En desarrollo, los correos aparecen en la consola del servidor.
 # En producción, configura EMAIL_HOST y las credenciales en .env.
-EMAIL_BACKEND = os.getenv(
-    'EMAIL_BACKEND',
-    'django.core.mail.backends.console.EmailBackend'
-    if DEBUG else 'django.core.mail.backends.smtp.EmailBackend',
-)
 EMAIL_HOST = os.getenv('EMAIL_HOST', '')
 EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
 EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
 EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True') == 'True'
+EMAIL_BACKEND = os.getenv('EMAIL_BACKEND') or (
+    'django.core.mail.backends.smtp.EmailBackend'
+    if (
+        not DEBUG
+        or (EMAIL_HOST and EMAIL_HOST_USER and EMAIL_HOST_PASSWORD)
+    )
+    else 'django.core.mail.backends.console.EmailBackend'
+)
 DEFAULT_FROM_EMAIL = os.getenv(
     'DEFAULT_FROM_EMAIL',
     'Mundo Cartas <noreply@mundocartas.cl>',
@@ -152,8 +155,9 @@ LOGIN_URL = "iniciar_sesion"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-# Reintentos de Webpay en ambiente de integración.
-# No habilitar automáticamente en producción sin
-# validar las reglas y tiempos del comercio.
-WEBPAY_PERMITIR_REINTENTOS_TEST = True
+# Tiempo de reserva del cupo para completar el pago antes de permitir reintento.
 WEBPAY_MINUTOS_PARA_EXPIRAR = 5
+
+# Solo el ambiente de integración puede expirar intentos INITIALIZED por tiempo.
+# En producción, un estado incierto requiere conciliación antes de reintentar.
+WEBPAY_PERMITIR_REINTENTOS_TEST = True

@@ -13,7 +13,13 @@ Administrar torneos
     <div>
         <span class="eyebrow">GESTIÓN DE TORNEOS</span>
         <h1>Administrar torneos</h1>
-        {% if liga_objetivo %}<p>Selecciona un torneo para asociarlo a la liga {{ liga_objetivo.liga_nombre }}.</p>{% endif %}
+        {% if liga_objetivo %}
+            {% if total_torneos_liga_objetivo >= max_torneos_liga %}
+            <p>La liga {{ liga_objetivo.liga_nombre }} ya alcanzó el máximo de {{ max_torneos_liga }} torneos asociados.</p>
+            {% else %}
+            <p>Selecciona un torneo para asociarlo a la liga {{ liga_objetivo.liga_nombre }} ({{ total_torneos_liga_objetivo }} de {{ max_torneos_liga }}).</p>
+            {% endif %}
+        {% endif %}
         {% if liga_filtro %}<p>Mostrando torneos asociados a la liga {{ liga_filtro.liga_nombre }}.</p>{% endif %}
         <p>Consulta y administra los torneos registrados.</p>
     </div>
@@ -76,9 +82,11 @@ Administrar torneos
                     Participantes y asistencia
                 </a>
                 {% if liga_objetivo %}
-                <a class="button button-primary {% if not torneo.puede_cancelarse %}torneo-accion-ancha{% endif %}" href="{% url 'admin_actualizar_torneo' torneo.pk %}?liga={{ liga_objetivo.pk }}">
-                    Asociar a esta liga
-                </a>
+                    {% if not torneo.torneo_liga_id and total_torneos_liga_objetivo < max_torneos_liga %}
+                    <a class="button button-primary {% if not torneo.puede_cancelarse %}torneo-accion-ancha{% endif %}" href="{% url 'admin_actualizar_torneo' torneo.pk %}?liga={{ liga_objetivo.pk }}">
+                        Asociar a esta liga
+                    </a>
+                    {% endif %}
                 {% else %}
                 <a class="button button-primary {% if not torneo.puede_cancelarse %}torneo-accion-ancha{% endif %}" href="{% url 'admin_actualizar_torneo' torneo.pk %}">
                     Actualizar

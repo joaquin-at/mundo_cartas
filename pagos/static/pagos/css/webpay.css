@@ -9,9 +9,9 @@
     justify-content: center;
     padding: 24px;
     box-sizing: border-box;
-    background: #0b1120;
-    color: #f8fafc;
-    font-family: Arial, sans-serif;
+    background: #f4f4f2;
+    color: #101114;
+    font-family: inherit;
 }
 
 .payment-card {
@@ -19,14 +19,14 @@
     max-width: 440px;
     padding: 45px 30px;
     text-align: center;
-    background: #151f32;
-    border: 1px solid #2a3950;
+    background: #ffffff;
+    border: 1px solid #e4e5e8;
     border-radius: 20px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 12px 36px rgba(10, 12, 15, 0.07);
 }
 
 .payment-brand {
-    color: #a5b4fc;
+    color: #676b72;
     font-size: 13px;
     font-weight: bold;
     letter-spacing: 3px;
@@ -37,8 +37,8 @@
     width: 58px;
     height: 58px;
     margin: 0 auto 30px;
-    border: 5px solid #334155;
-    border-top-color: #818cf8;
+    border: 5px solid #e4e5e8;
+    border-top-color: #101114;
     border-radius: 50%;
     animation: girar 0.9s linear infinite;
 }
@@ -52,11 +52,12 @@
 .payment-card h1 {
     margin: 0 0 15px;
     font-size: 26px;
-    color: #ffffff;
+    color: #101114;
+    font-family: Oswald, "Arial Narrow", sans-serif;
 }
 
 .payment-description {
-    color: #cbd5e1;
+    color: #676b72;
     font-size: 15px;
     line-height: 1.7;
     margin-bottom: 28px;
@@ -65,31 +66,36 @@
 .payment-security {
     padding: 14px;
     border-radius: 10px;
-    background: #1e293b;
-    color: #94a3b8;
+    background: #f4f4f2;
+    color: #676b72;
     font-size: 13px;
     margin-bottom: 25px;
+    border: 1px solid #e4e5e8;
 }
 
 .payment-button {
     width: 100%;
     padding: 13px;
-    border: none;
+    border: 1px solid #050505;
     border-radius: 10px;
-    background: #6366f1;
+    background: #050505;
     color: #ffffff;
     font-size: 15px;
     font-weight: bold;
     cursor: pointer;
+    transition: color 180ms ease, background-color 180ms ease,
+        border-color 180ms ease;
 }
 
 .payment-button:hover {
-    background: #4f46e5;
+    background: #ffffff;
+    border-color: #050505;
+    color: #050505;
 }
 
 .payment-footer {
     margin-top: 25px;
-    color: #64748b;
+    color: #85858f;
     font-size: 12px;
 }
 

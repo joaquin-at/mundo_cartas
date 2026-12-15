@@ -1,4 +1,5 @@
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import F, Q
@@ -137,7 +138,9 @@ def reservar_cupo(inscripcion_id):
             )
 
         inscripcion.inscripcion_reserva_hasta = (
-            ahora + timedelta(minutes=10)
+            ahora + timedelta(
+                minutes=settings.WEBPAY_MINUTOS_PARA_EXPIRAR
+            )
         )
 
         inscripcion.save(
@@ -290,7 +293,9 @@ def registrar_resultado_webpay(pago_id, respuesta):
             reserva_hasta = inscripcion.inscripcion_reserva_hasta
 
             if reserva_hasta is not None:
-                reserva_desde = reserva_hasta - timedelta(minutes=10)
+                reserva_desde = reserva_hasta - timedelta(
+                    minutes=settings.WEBPAY_MINUTOS_PARA_EXPIRAR
+                )
 
                 if reserva_desde <= pago.pago_fecha <= reserva_hasta:
                     inscripcion.inscripcion_reserva_hasta = None
@@ -350,7 +355,9 @@ def registrar_resultado_webpay(pago_id, respuesta):
                 "El cupo necesita una revisión manual."
             )
 
-        reserva_desde = reserva_hasta - timedelta(minutes=10)
+        reserva_desde = reserva_hasta - timedelta(
+            minutes=settings.WEBPAY_MINUTOS_PARA_EXPIRAR
+        )
 
         if (
             pago.pago_fecha < reserva_desde

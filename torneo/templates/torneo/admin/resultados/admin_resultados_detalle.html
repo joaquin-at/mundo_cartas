@@ -16,7 +16,7 @@ Resultados del torneo
     <h1>{{ torneo.torneo_nombre }}</h1>
     <p>
         Jugadores con inscripción confirmada
-        en este torneo.
+        en este torneo. Rondas registradas: {{ torneo.torneo_rondas|default:"Sin definir" }}.
     </p>
 </section>
 

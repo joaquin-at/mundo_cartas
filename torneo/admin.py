@@ -38,6 +38,7 @@ class TorneoAdmin(admin.ModelAdmin):
         "torneo_juego",
         "torneo_liga",
         "torneo_inicio",
+        "torneo_rondas",
         "torneo_estado",
     )
     list_filter = ("torneo_estado", "torneo_juego")
@@ -67,6 +68,7 @@ class InscripcionAdmin(admin.ModelAdmin):
 
 @admin.register(ResultadoTorneo)
 class ResultadoTorneoAdmin(admin.ModelAdmin):
+    readonly_fields = ("torneo",)
     list_display = (
         "inscripcion",
         "participo",

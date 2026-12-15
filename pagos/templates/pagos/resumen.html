@@ -25,6 +25,7 @@
         href="{% static 'css/torneos.css' %}"
     >
     <link rel="stylesheet" href="{% static 'gestion/recursos/css/componentes/footer-publico.css' %}?v=20261212-9">
+    <link rel="stylesheet" href="{% static 'pagos/css/resumen.css' %}?v=20261214-1">
 </head>
 
 <body>
@@ -82,20 +83,18 @@
             </p>
 
 
-            <form method="post" action="{% url 'iniciar_pago_webpay' inscripcion.id %}">
-                {% csrf_token %}
-                <button type="submit" class="button button-primary">
-                    Pagar
-                </button>
-            </form>
+            <div class="payment-summary-actions">
+                <form method="post" action="{% url 'iniciar_pago_webpay' inscripcion.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="button button-primary payment-action-pagar">
+                        Pagar
+                    </button>
+                </form>
 
-
-            <a
-                href="{% url 'listar_torneos' %}"
-                class="button button-primary"
-            >
-                Volver a torneos
-            </a>
+                <a href="{% url 'listar_torneos' %}" class="button button-primary">
+                    Volver a torneos
+                </a>
+            </div>
 
         </section>
 
