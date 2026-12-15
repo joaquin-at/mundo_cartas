@@ -32,7 +32,7 @@ class TorneoForm(forms.ModelForm):
         }
 
         help_texts = {
-            "torneo_rondas": "Opcional. Si indicas las rondas, se limita la suma de victorias, empates y derrotas a ese número.",
+            "torneo_rondas": "Obligatorio. La suma de victorias, empates y derrotas de cada jugador no puede superar este número.",
             "torneo_liga": "Al asociarlo a una liga, la fecha del torneo debe estar dentro de las fechas de inicio y fin de esa liga.",
         }
 
@@ -192,10 +192,7 @@ class ResultadoTorneoForm(forms.ModelForm):
         inscripcion = self.instance.inscripcion if inscripcion_id else None
         if inscripcion:
             rondas = inscripcion.inscripcion_torneo.torneo_rondas
-            if rondas:
-                texto = f"No puedes registrar más de {rondas} resultados en total."
-            else:
-                texto = "El torneo no tiene límite de resultados por rondas."
+            texto = f"No puedes registrar más de {rondas} resultados en total."
             for campo in ("victorias", "empates", "derrotas"):
                 self.fields[campo].help_text = texto
 

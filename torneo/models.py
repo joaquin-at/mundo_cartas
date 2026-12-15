@@ -82,8 +82,6 @@ class Torneo(models.Model):
         validators=[MinValueValidator(1)]
     )
     torneo_rondas = models.PositiveSmallIntegerField(
-        blank=True,
-        null=True,
         validators=[MinValueValidator(1)],
     )
     torneo_cuposOcupados = models.PositiveIntegerField(default=0)
@@ -192,7 +190,7 @@ class Torneo(models.Model):
                 "torneo_estado": "El estado seleccionado no está permitido para este torneo.",
             })
 
-        if self.pk and self.torneo_rondas is not None:
+        if self.pk:
             resultados = ResultadoTorneo.objects.filter(
                 inscripcion__inscripcion_torneo_id=self.pk,
                 participo=True,
@@ -503,19 +501,18 @@ class ResultadoTorneo(models.Model):
 
             if self.participo and inscripcion:
                 rondas = inscripcion.inscripcion_torneo.torneo_rondas
-                if rondas is not None:
-                    resultados_registrados = (
-                        (self.victorias or 0)
-                        + (self.empates or 0)
-                        + (self.derrotas or 0)
-                    )
-                    if resultados_registrados > rondas:
-                        raise ValidationError({
-                            "victorias": (
-                                "La suma de victorias, empates y derrotas no puede "
-                                f"superar las {rondas} rondas de este torneo."
-                            ),
-                        })
+                resultados_registrados = (
+                    (self.victorias or 0)
+                    + (self.empates or 0)
+                    + (self.derrotas or 0)
+                )
+                if resultados_registrados > rondas:
+                    raise ValidationError({
+                        "victorias": (
+                            "La suma de victorias, empates y derrotas no puede "
+                            f"superar las {rondas} rondas de este torneo."
+                        ),
+                    })
 
         if self.posicion_final is None:
             return
