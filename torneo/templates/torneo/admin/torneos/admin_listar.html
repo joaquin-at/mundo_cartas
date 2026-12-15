@@ -4,7 +4,7 @@
 Administrar torneos
 {% endblock %}
 {% block estilos_extra %}
-<link rel="stylesheet" href="{% static 'torneo/css/administrar-torneos.css' %}?v=20261211-3">
+<link rel="stylesheet" href="{% static 'torneo/css/administrar-torneos.css' %}?v=20261215-1">
 {% endblock %}
 {% block contenido %}
 
@@ -78,23 +78,24 @@ Administrar torneos
             </dl>
 
             <div class="admin-acciones">
-                <a class="button button-secondary torneo-accion-ancha" href="{% url 'admin_resultados_detalle' torneo.pk %}">
-                    Participantes y asistencia
-                </a>
                 {% if liga_objetivo %}
                     {% if not torneo.torneo_liga_id and total_torneos_liga_objetivo < max_torneos_liga %}
-                    <a class="button button-primary {% if not torneo.puede_cancelarse %}torneo-accion-ancha{% endif %}" href="{% url 'admin_actualizar_torneo' torneo.pk %}?liga={{ liga_objetivo.pk }}">
+                    <a class="button button-primary" href="{% url 'admin_actualizar_torneo' torneo.pk %}?liga={{ liga_objetivo.pk }}">
                         Asociar a esta liga
                     </a>
                     {% endif %}
                 {% else %}
-                <a class="button button-primary {% if not torneo.puede_cancelarse %}torneo-accion-ancha{% endif %}" href="{% url 'admin_actualizar_torneo' torneo.pk %}">
+                <a class="button button-primary" href="{% url 'admin_actualizar_torneo' torneo.pk %}">
                     Actualizar
                 </a>
                 {% endif %}
 
+                <a class="button button-secondary" href="{% url 'admin_resultados_detalle' torneo.pk %}">
+                    Participantes y asistencia
+                </a>
+
                 {% if torneo.torneo_liga %}
-                <a class="button button-secondary torneo-accion-ancha" href="{% url 'admin_puntajes_liga' torneo.torneo_liga_id torneo.pk %}">
+                <a class="button button-secondary" href="{% url 'admin_puntajes_liga' torneo.torneo_liga_id torneo.pk %}">
                     Puntajes de liga
                 </a>
                 {% endif %}
@@ -102,7 +103,7 @@ Administrar torneos
                 {% if torneo.puede_cancelarse %}
                 <a class="button button-secondary" href="{% url 'admin_cancelar_torneo' torneo.pk %}">Cancelar torneo</a>
                 {% endif %}
-                <a class="button button-danger torneo-accion-ancha" href="{% url 'admin_eliminar_torneo' torneo.pk %}">Eliminar definitivamente</a>
+                <a class="button button-danger" href="{% url 'admin_eliminar_torneo' torneo.pk %}">Eliminar definitivamente</a>
             </div>
         </article>
     {% empty %}
