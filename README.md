@@ -67,6 +67,24 @@ pipenv run python -c "import secrets; print(secrets.token_urlsafe(50))"
 
 Abre `.env`, pega la clave generada y conserva `DEBUG=True` para desarrollo local. El backend de correo de consola muestra los correos en la terminal.
 
+### Envío real de correos
+
+Para que los avisos de cancelación de torneos lleguen a los jugadores, configura en `.env` los datos SMTP de una cuenta o proveedor de correo:
+
+```dotenv
+EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+EMAIL_HOST=smtp.del-proveedor.cl
+EMAIL_PORT=587
+EMAIL_HOST_USER=cuenta-que-envia
+EMAIL_HOST_PASSWORD=clave-o-clave-de-aplicacion
+EMAIL_USE_TLS=True
+DEFAULT_FROM_EMAIL=Mundo Cartas <cuenta-que-envia>
+```
+
+Con `DEBUG=True`, el proyecto elige el envío SMTP cuando encuentra host, usuario y clave; si no, muestra los mensajes en la consola. Si tu `.env` ya tiene `EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend`, reemplázalo por la línea SMTP del ejemplo o elimina esa línea para que el proyecto detecte las credenciales.
+
+El jugador debe tener su dirección correcta en su cuenta. La clave SMTP va solo en `.env`; no la publiques ni la agregues a Git. Al cancelar un torneo, el sistema intenta enviar un correo a cada jugador afectado. Si falta una dirección o falla el servidor de correo, muestra un aviso al administrador y conserva la notificación dentro de la plataforma; no reintenta automáticamente el correo fallido.
+
 ### 3. Crear la base de datos y el usuario administrador
 
 ```powershell
