@@ -15,14 +15,18 @@
 
 <div class="admin-acciones liga-detalle-acciones">
     <a class="button button-secondary" href="{% url 'admin_listar_ligas' %}">Volver a ligas</a>
+    {% if total_torneos_liga < max_torneos_liga %}
     <a class="button button-primary" href="{% url 'admin_listar_torneos' %}?asociar_liga={{ liga.pk }}">Asociar torneo existente</a>
+    {% else %}
+    <span class="liga-historial-protegido">Límite de {{ max_torneos_liga }} torneos alcanzado</span>
+    {% endif %}
 </div>
 
 <section class="liga-resumen-grid" aria-label="Avance de la liga">
     <article class="panel panel-pad liga-resumen-card">
         <span class="liga-resumen-etiqueta">TORNEOS FINALIZADOS</span>
-        <strong>{{ torneos_finalizados_count }}<span> / 8</span></strong>
-        <progress value="{{ torneos_finalizados_count }}" max="8" aria-label="Torneos finalizados de ocho"></progress>
+        <strong>{{ torneos_finalizados_count }}<span> / {{ max_torneos_liga }}</span></strong>
+        <progress value="{{ torneos_finalizados_count }}" max="{{ max_torneos_liga }}" aria-label="Torneos finalizados de {{ max_torneos_liga }}"></progress>
     </article>
     <article class="panel panel-pad liga-resumen-card">
         <span class="liga-resumen-etiqueta">CLASIFICADOS AL PLAYOFF</span>
@@ -131,7 +135,9 @@
             <div class="liga-aviso-vacio">
                 <strong>La cronología comenzará cuando asocies torneos a esta liga.</strong>
                 <span>Después de finalizar un torneo, podrás consultar aquí sus resultados y al jugador clasificado.</span>
+                {% if total_torneos_liga < max_torneos_liga %}
                 <a class="button button-primary" href="{% url 'admin_listar_torneos' %}?asociar_liga={{ liga.pk }}">Asociar un torneo</a>
+                {% endif %}
             </div>
         {% endif %}
     </section>

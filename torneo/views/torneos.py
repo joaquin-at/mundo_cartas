@@ -12,7 +12,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from ..forms import ConfirmarEliminarTorneoForm, TorneoForm
-from ..models import Inscripcion, Juego, Liga, Torneo
+from ..models import MAX_TORNEOS_POR_LIGA, Inscripcion, Juego, Liga, Torneo
 from ..services import sincronizar_cupos_ocupados
 from .permisos import administrador_requerido
 
@@ -39,6 +39,9 @@ def admin_listar_torneos(request):
     asociar_liga_id = request.GET.get("asociar_liga", "")
     if asociar_liga_id.isdigit():
         liga_objetivo = get_object_or_404(Liga, pk=int(asociar_liga_id))
+    total_torneos_liga_objetivo = (
+        liga_objetivo.torneos.count() if liga_objetivo else 0
+    )
 
     juegos = list(Juego.objects.order_by("juego_nombre"))
     juego_seleccionado = request.GET.get("juego", "")
@@ -68,6 +71,8 @@ def admin_listar_torneos(request):
             "torneos": torneos,
             "liga_filtro": liga_filtro,
             "liga_objetivo": liga_objetivo,
+            "total_torneos_liga_objetivo": total_torneos_liga_objetivo,
+            "max_torneos_liga": MAX_TORNEOS_POR_LIGA,
             "juegos": juegos,
             "juego_seleccionado": juego_seleccionado,
             "busqueda": busqueda,

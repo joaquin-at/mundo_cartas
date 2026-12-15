@@ -9,7 +9,14 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
 from ..forms import ConfirmarEliminarLigaForm, LigaForm, PuntajeLigaForm
-from ..models import Inscripcion, Juego, Liga, PuntajeLiga, Torneo
+from ..models import (
+    MAX_TORNEOS_POR_LIGA,
+    Inscripcion,
+    Juego,
+    Liga,
+    PuntajeLiga,
+    Torneo,
+)
 from ..services import (
     CUPOS_PLAYOFF_LIGA,
     obtener_clasificacion_liga,
@@ -57,6 +64,7 @@ def admin_listar_ligas(request):
             "estados": Liga.ESTADOS,
             "busqueda": busqueda,
             "filtros": urlencode(filtros),
+            "max_torneos_liga": MAX_TORNEOS_POR_LIGA,
         },
     )
 
@@ -250,6 +258,8 @@ def admin_detalle_liga(request, pk):
             "clasificados": clasificados,
             "clasificados_count": len(clasificados),
             "cupos_playoff": CUPOS_PLAYOFF_LIGA,
+            "max_torneos_liga": MAX_TORNEOS_POR_LIGA,
+            "total_torneos_liga": len(torneos),
             "clasificacion": clasificacion,
             "torneos_finalizados_count": sum(
                 torneo.torneo_estado == "Finalizado" for torneo in torneos

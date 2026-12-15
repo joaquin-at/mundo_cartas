@@ -6,6 +6,8 @@ from django.contrib.auth.models import User
 from django.utils import timezone
 
 # Create your models here.
+MAX_TORNEOS_POR_LIGA = 8
+
 
 class Juego(models.Model):
     TIPOS = [
@@ -157,6 +159,7 @@ class Torneo(models.Model):
     def clean(self):
         super().clean()
 
+        liga_guardada_id = None
         if self.pk:
             liga_guardada_id = Torneo.objects.filter(pk=self.pk).values_list(
                 "torneo_liga_id",
@@ -170,6 +173,17 @@ class Torneo(models.Model):
                     "torneo_liga": (
                         "Un torneo que ya está asociado a una liga no puede "
                         "cambiarse a otra liga ni quedar sin asociación."
+                    ),
+                })
+        if self.torneo_liga_id and liga_guardada_id is None:
+            torneos_asociados = Torneo.objects.filter(
+                torneo_liga_id=self.torneo_liga_id,
+            ).exclude(pk=self.pk).count()
+            if torneos_asociados >= MAX_TORNEOS_POR_LIGA:
+                raise ValidationError({
+                    "torneo_liga": (
+                        "Una liga puede tener como máximo "
+                        f"{MAX_TORNEOS_POR_LIGA} torneos asociados."
                     ),
                 })
 
