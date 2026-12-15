@@ -8,6 +8,7 @@ from django.db import transaction
 from django.db.models import F, Q
 from django.db.models.deletion import ProtectedError, RestrictedError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from ..forms import ConfirmarEliminarTorneoForm, TorneoForm
@@ -103,17 +104,32 @@ def admin_actualizar_torneo(request, pk):
     initial = {}
     liga_id = request.GET.get("liga", "")
     if liga_id.isdigit():
-        initial["torneo_liga"] = get_object_or_404(Liga, pk=int(liga_id))
+        liga_objetivo = get_object_or_404(Liga, pk=int(liga_id))
+        if torneo.torneo_liga_id and torneo.torneo_liga_id != liga_objetivo.pk:
+            messages.error(
+                request,
+                "Este torneo ya está asociado a otra liga y no se puede volver a asociar."
+            )
+            return redirect(f"{reverse('admin_listar_torneos')}?asociar_liga={liga_objetivo.pk}")
+        initial["torneo_liga"] = liga_objetivo
     form = TorneoForm(instance=torneo, initial=initial)
     if request.method == "POST":
         form = TorneoForm(request.POST, instance=torneo)
         if form.is_valid():
-            form.save()
-            messages.success(
-                request,
-                "Torneo actualizado correctamente."
-            )
-            return redirect("admin_listar_torneos")
+            liga_seleccionada = form.cleaned_data.get("torneo_liga")
+            liga_seleccionada_id = liga_seleccionada.pk if liga_seleccionada else None
+            if torneo.torneo_liga_id and liga_seleccionada_id != torneo.torneo_liga_id:
+                form.add_error(
+                    "torneo_liga",
+                    "Este torneo ya está asociado a una liga y no se puede cambiar a otra."
+                )
+            else:
+                form.save()
+                messages.success(
+                    request,
+                    "Torneo actualizado correctamente."
+                )
+                return redirect("admin_listar_torneos")
     return render(
         request,
         "torneo/admin/torneos/admin_torneo_formulario.html",

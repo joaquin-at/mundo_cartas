@@ -76,9 +76,15 @@ Administrar torneos
                     Participantes y asistencia
                 </a>
                 {% if liga_objetivo %}
-                <a class="button button-primary {% if not torneo.puede_cancelarse %}torneo-accion-ancha{% endif %}" href="{% url 'admin_actualizar_torneo' torneo.pk %}?liga={{ liga_objetivo.pk }}">
-                    Asociar a esta liga
-                </a>
+                    {% if torneo.torneo_liga_id == liga_objetivo.pk %}
+                    <span class="button button-secondary torneo-accion-ancha" aria-disabled="true">Ya asociado a esta liga</span>
+                    {% elif torneo.torneo_liga_id %}
+                    <span class="button button-secondary torneo-accion-ancha" aria-disabled="true">Asociado a {{ torneo.torneo_liga.liga_nombre }}</span>
+                    {% else %}
+                    <a class="button button-primary {% if not torneo.puede_cancelarse %}torneo-accion-ancha{% endif %}" href="{% url 'admin_actualizar_torneo' torneo.pk %}?liga={{ liga_objetivo.pk }}">
+                        Asociar a esta liga
+                    </a>
+                    {% endif %}
                 {% else %}
                 <a class="button button-primary {% if not torneo.puede_cancelarse %}torneo-accion-ancha{% endif %}" href="{% url 'admin_actualizar_torneo' torneo.pk %}">
                     Actualizar
