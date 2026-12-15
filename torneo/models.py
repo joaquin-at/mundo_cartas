@@ -391,6 +391,11 @@ class Inscripcion(models.Model):
             )
 
 class ResultadoTorneo(models.Model):
+    torneo = models.ForeignKey(
+        "torneo.Torneo",
+        on_delete=models.PROTECT,
+        related_name="resultados",
+    )
     inscripcion = models.OneToOneField(
         "torneo.Inscripcion",
         on_delete=models.PROTECT,
@@ -426,6 +431,22 @@ class ResultadoTorneo(models.Model):
         blank=True,
     )
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["torneo", "posicion_final"],
+                condition=Q(posicion_final__isnull=False),
+                name="unique_torneo_posicion",
+            ),
+        ]
+
+    def save(self, *args, **kwargs):
+        if self.inscripcion_id:
+            self.torneo_id = Inscripcion.objects.filter(
+                pk=self.inscripcion_id,
+            ).values_list("inscripcion_torneo_id", flat=True).first()
+        super().save(*args, **kwargs)
+
     def _puntos_para_validar_posicion(self):
         puntos_victoria = self.puntos_victoria_aplicados
         puntos_empate = self.puntos_empate_aplicados
@@ -453,12 +474,20 @@ class ResultadoTorneo(models.Model):
     def clean(self):
         super().clean()
         inscripcion = None
-        if self.participo and self.inscripcion_id:
+        if self.inscripcion_id:
             inscripcion = Inscripcion.objects.select_related(
                 "inscripcion_torneo",
             ).filter(pk=self.inscripcion_id).first()
 
             if inscripcion:
+                if self.torneo_id is None:
+                    self.torneo_id = inscripcion.inscripcion_torneo_id
+                elif self.torneo_id != inscripcion.inscripcion_torneo_id:
+                    raise ValidationError({
+                        "torneo": "El torneo debe coincidir con el torneo de la inscripción.",
+                    })
+
+            if self.participo and inscripcion:
                 rondas = inscripcion.inscripcion_torneo.torneo_rondas
                 if rondas is not None:
                     resultados_registrados = (
