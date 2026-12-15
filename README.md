@@ -141,7 +141,7 @@ El proyecto no configura un proceso automático para ejecutar este comando peri�
 
 - Webpay está configurado con credenciales de integración de pruebas; no procesa cobros reales.
 - La plataforma identifica hasta ocho clasificados distintos para la liga, pero todavía no administra los partidos ni los resultados del cuadro de eliminación directa.
-- Los resultados validan posiciones y su orden según puntos, pero no comparan la suma de victorias, empates y derrotas con una cantidad de rondas del torneo.
+- Los resultados validan posiciones y su orden según puntos. La cantidad de rondas es opcional; cuando se indica, la suma de victorias, empates y derrotas no puede superarla.
 - El progreso de la liga muestra el objetivo de ocho torneos, pero el sistema todavía no impide asociar más de ocho.
 - El envío real de correos requiere configurar un servidor SMTP en `.env`.
 

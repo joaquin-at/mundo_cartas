@@ -17,6 +17,7 @@ Registrar resultado
     <div class="resultado-edicion-meta">
         <p><strong>Torneo</strong><span>{{ torneo.torneo_nombre }}</span></p>
         <p><strong>Jugador</strong><span>{% include "gestion/componentes/identidad_usuario.html" with usuario=inscripcion.inscripcion_usuario only %}</span></p>
+        <p><strong>Rondas del torneo</strong><span>{{ torneo.torneo_rondas|default:"Sin definir" }}</span></p>
     </div>
 </section>
 
@@ -36,6 +37,7 @@ Registrar resultado
                 <div class="torneo-campo resultado-campo">
                     <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
                     {{ campo }}
+                    {% if campo.help_text %}<small>{{ campo.help_text }}</small>{% endif %}
                     {% for error in campo.errors %}<p class="form-error" role="alert">{{ error }}</p>{% endfor %}
                 </div>
                 {% endif %}
