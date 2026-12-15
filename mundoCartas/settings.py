@@ -152,8 +152,9 @@ LOGIN_URL = "iniciar_sesion"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-# Reintentos de Webpay en ambiente de integración.
-# No habilitar automáticamente en producción sin
-# validar las reglas y tiempos del comercio.
-WEBPAY_PERMITIR_REINTENTOS_TEST = True
+# Tiempo de reserva del cupo para completar el pago antes de permitir reintento.
 WEBPAY_MINUTOS_PARA_EXPIRAR = 5
+
+# Solo el ambiente de integración puede expirar intentos INITIALIZED por tiempo.
+# En producción, un estado incierto requiere conciliación antes de reintentar.
+WEBPAY_PERMITIR_REINTENTOS_TEST = True

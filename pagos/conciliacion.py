@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 INTERVALO_REVISION = timedelta(minutes=5)
 INTERVALO_EXPIRADOS = timedelta(hours=1)
 VENTANA_CONSULTA = timedelta(days=7)
-MINUTOS_PARA_PAGAR = 10
+MINUTOS_PARA_PAGAR = settings.WEBPAY_MINUTOS_PARA_EXPIRAR
 
 
 def expirar_inscripciones_pendientes():
@@ -172,7 +172,7 @@ def puede_expirar_intento(pago):
     minutos = getattr(
         settings,
         "WEBPAY_MINUTOS_PARA_EXPIRAR",
-        30,
+        MINUTOS_PARA_PAGAR,
     )
 
     antiguedad = timezone.now() - pago.pago_fecha
