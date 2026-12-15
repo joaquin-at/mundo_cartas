@@ -157,6 +157,22 @@ class Torneo(models.Model):
     def clean(self):
         super().clean()
 
+        if self.pk:
+            liga_guardada_id = Torneo.objects.filter(pk=self.pk).values_list(
+                "torneo_liga_id",
+                flat=True,
+            ).first()
+            if (
+                liga_guardada_id is not None
+                and liga_guardada_id != self.torneo_liga_id
+            ):
+                raise ValidationError({
+                    "torneo_liga": (
+                        "Un torneo que ya está asociado a una liga no puede "
+                        "cambiarse a otra liga ni quedar sin asociación."
+                    ),
+                })
+
         if self.torneo_estado not in self.estados_permitidos:
             raise ValidationError({
                 "torneo_estado": "El estado seleccionado no está permitido para este torneo.",
