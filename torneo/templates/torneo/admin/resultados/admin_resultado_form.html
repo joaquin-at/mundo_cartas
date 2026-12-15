@@ -17,7 +17,7 @@ Registrar resultado
     <div class="resultado-edicion-meta">
         <p><strong>Torneo</strong><span>{{ torneo.torneo_nombre }}</span></p>
         <p><strong>Jugador</strong><span>{% include "gestion/componentes/identidad_usuario.html" with usuario=inscripcion.inscripcion_usuario only %}</span></p>
-        <p><strong>Rondas del torneo</strong><span>{{ torneo.torneo_rondas|default:"Sin definir" }}</span></p>
+        <p><strong>Rondas del torneo</strong><span>{{ torneo.torneo_rondas }}</span></p>
     </div>
 </section>
 
